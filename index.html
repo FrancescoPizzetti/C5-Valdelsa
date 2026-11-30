@@ -8340,7 +8340,7 @@ function likeBtn(n){
 }
 
 var notiziaAperta = 0;
-
+var vistaSingola = 0;
 function dataIT(d){
   var s = String(d||"");
   if(s.indexOf("-") !== -1){
@@ -8355,11 +8355,13 @@ function toggleNotizia(id){
   renderNotizie();
 }
 function apriNotiziaDaBanner(id){
+  vistaSingola = id;
   notiziaAperta = id;
   renderNotizie();
   show('notizie');
-}
+  }
 function apriListaNotizie(){
+  vistaSingola = 0;
   notiziaAperta = 0;
   renderNotizie();
   show('notizie');

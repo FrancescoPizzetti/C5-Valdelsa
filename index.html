@@ -8384,7 +8384,21 @@ function cardNotizia(n){
   h += "</div>";
   return h;
 }
-
+function disegnaBanner(x){
+  var pallini = "";
+  for(var k=0;k<notizie.length;k++){
+    pallini += "<span style='display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 3px;background:"+(k===idxBanner?"#facc15":"#555")+"'></span>";
+  }
+  var h = "<div class='card' style='border-color:#facc15;cursor:pointer' onclick=\"apriNotiziaDaBanner("+x.id+")\">";
+  h += "<div class='small'> ULTIME NOTIZIE • "+escNotizia(x.categoria)+" • "+escNotizia(dataIT(x.data))+"</div>";
+  h += "<h2 style='margin:6px 0'>"+escNotizia(x.titolo)+"</h2>";
+  h += "<p style='margin:0;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>"+escNotizia(String(x.testo||"").replace(/\n/g,' '))+"</p>";
+  h += "<p class='small' style='margin:8px 0 0;color:#facc15'>Tocca per leggere tutta →</p>";
+  h += "<div style='display:flex;align-items:center;justify-content:space-between;margin-top:10px'><div>"+pallini+"</div><div class='small' style='margin:0'>"+(idxBanner+1)+" di "+notizie.length+"</div></div>";
+  h += "<div style='height:4px;background:#333;border-radius:99px;overflow:hidden;margin-top:8px'><div style='height:100%;background:#facc15;animation:caricaBanner 3.5s linear forwards'></div></div>";
+  h += "</div><style>@keyframes caricaBanner{from{width:0}to{width:100%}}</style>";
+  return h;
+}
 function renderNotizie(){
   var banner = el('bannerNotizie');
   if(banner){
@@ -8392,7 +8406,7 @@ function renderNotizie(){
     else{
       if(idxBanner >= notizie.length) idxBanner = 0;
       var n = notizie[idxBanner];
-      banner.innerHTML = "<div class='card' style='border-color:#facc15;cursor:pointer' onclick=\"apriNotiziaDaBanner("+n.id+")\"><div class='small'> ULTIME NOTIZIE• "+escNotizia(n.categoria)+" • "+escNotizia(dataIT(n.data))+"</div><h2 style='margin:6px 0'>"+escNotizia(n.titolo)+"</h2><p style='margin:0;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>"+escNotizia((n.testo||"").replace(/\n/g,' '))+"</p><p class='small' style='margin:8px 0 0;color:#facc15'>Tocca per leggere tutta →</p></div>";
+      banner.innerHTML = disegnaBanner(n);
     }
   }
   var lista = el('listaNotizie');

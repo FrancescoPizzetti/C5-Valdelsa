@@ -631,6 +631,14 @@ div:has(> img){
 <div class="label">GIORNATA</div><input id="fDispGiornata" type="number" value="1">
 <div class="label">SQUADRA</div><select id="fDispSquadra" onchange="dispRefreshStoricoSelects()"></select>
 <div class="label">GIOCATORE</div><select id="fDispGiocatore"></select>
+<label class="checkBox"><input type="checkbox" id="fDispSoloSquadra" onchange="dispToggleSoloSquadra()"><div><b>Provvedimento solo alla squadra, senza giocatore</b><br><small>Se spunti, il giocatore non serve più e sotto compaiono i campi per la squadra.</small></div></label>
+<div id="fDispSoloBox" style="display:none">
+  <div class="label">TIPO PROVVEDIMENTO SQUADRA</div><select id="fDispTipoProv"><option>Multa</option><option>Punti penalità Coppa Disciplina</option><option>Punti penalità in classifica</option><option>Richiamo</option><option>Altro provvedimento</option></select>
+  <div class="label">QUANTO / VALORE (es. 25 oppure 5)</div><input id="fDispValoreProv" type="text" placeholder="Es: 25">
+  <div class="label">MULTA € (se è multa, altrimenti lascia 0)</div><input id="fDispMultaProv" type="number" value="0" min="0">
+  <div class="label">ARTICOLO</div><input id="fDispArtProv" placeholder="Es: 5.11">
+  <div class="label">MOTIVO</div><input id="fDispMotivoProv" placeholder="Es: Ritardo di 20 minuti">
+</div>
 <button class="big" type="button" onclick="rossoAggiungiManuale()">+ AGGIUNGI ROSSO A MANO - DA GESTIRE</button>
 <div id="dispStoricoList"></div>
 </div>
@@ -7902,13 +7910,155 @@ function rossoPunti(giornate,aTempo,isCoppa){ var p=0; if(aTempo) p=15; else { p
 function rossoTrova(matchIdx,cardIdx){ var list=[window.matches||[],window.coppaMatches||[]]; for(var li=0;li<list.length;li++){ for(var mi=0;mi<list[li].length;mi++){ var m=list[li][mi]; if(!m||!m.cards) continue; for(var ci=0;ci<m.cards.length;ci++){ if(mi===matchIdx && ci===cardIdx && list[li]===window.matches) return {m:m,card:m.cards[ci],isCoppa:false}; if(mi===matchIdx && ci===cardIdx && list[li]===window.coppaMatches) return {m:m,card:m.cards[ci],isCoppa:true}; } } } return null; }
 function rossoMostraCampi(id){ var sel=el('rossoTipo_'+id); if(!sel) return; var v=sel.value; var g=el('rossoGiornateBox_'+id); var f=el('rossoFinoAlBox_'+id); var mo=el('rossoMotivoBox_'+id); if(g) g.style.display=(v==='multi')?'block':'none'; if(f) f.style.display=(v==='aTempo')?'block':'none'; if(mo) mo.style.display=(v==='aTempo')?'block':'none'; }
 function rossoSalvaGestione(matchIdx,cardIdx,isCoppaStr){ var isCoppa=(isCoppaStr==='1'); var id=matchIdx+'_'+cardIdx+'_'+(isCoppa?'1':'0'); var tipo=el('rossoTipo_'+id)?el('rossoTipo_'+id).value:'1'; var giornate=1; var aTempo=false; var finoAl=''; var motivo=''; if(tipo==='multi'){ giornate=parseInt(el('rossoGiornate_'+id)?el('rossoGiornate_'+id).value||0:0,10)||0; if(giornate<2){ alert('Per più giornate metti almeno 2'); return; } } if(tipo==='aTempo'){ aTempo=true; giornate=0; finoAl=el('rossoFinoAl_'+id)?el('rossoFinoAl_'+id).value:''; motivo=el('rossoMotivo_'+id)?el('rossoMotivo_'+id).value:''; if(!finoAl){ alert('Se è a tempo, prima metti Fino a quando è espulso'); return; } if(!motivo){ alert('Se è a tempo, poi metti il Motivo / Infrazione Art.'); return; } } var trov=rossoTrova(matchIdx,cardIdx); if(!trov){ alert('Non trovo più quel rosso'); return; } var punti=rossoPunti(giornate,aTempo,isCoppa); trov.card.gestito=true; trov.card.giornate=giornate; trov.card.aTempo=aTempo; trov.card.finoAl=finoAl; trov.card.motivo=motivo; trov.card.puntiGestiti=punti; if(punti>0){ if(disciplina[trov.card.team]===undefined||disciplina[trov.card.team]===null) disciplina[trov.card.team]=baseDisciplina(); disciplina[trov.card.team]-=punti; } save(); dispRefreshStoricoList(); dispRender(); alert('Gestito: '+punti+' punti tolti a '+trov.card.team); }
-function rossoAggiungiManuale(){ var comp=el('fDispComp')?el('fDispComp').value:''; var giornata=parseInt(el('fDispGiornata')?el('fDispGiornata').value||0:0,10)||0; var squadra=el('fDispSquadra')?el('fDispSquadra').value:''; var nome=el('fDispGiocatore')?el('fDispGiocatore').value:''; if(!squadra||!nome||!giornata){ alert('Scegli competizione, giornata, squadra e giocatore'); return; } var lista=(comp==='Serie A'||comp==='Serie B'||comp==='Serie B1'||comp==='Serie B2')?window.matches:window.coppaMatches; var m=null; for(var i=0;i<lista.length;i++){ if(parseInt(lista[i].giornata||0,10)===giornata && (lista[i].casa===squadra||lista[i].tras===squadra)){ m=lista[i]; break; } } if(!m){ alert('Non trovo una partita di '+comp+' giornata '+giornata+' per '+squadra+'. Prima crea la partita, poi aggiungi il rosso a mano.'); return; } if(!m.cards) m.cards=[]; m.cards.push({n:nome,team:squadra,tipo:'rosso',gestito:false,giornate:0,aTempo:false,finoAl:'',motivo:'',puntiGestiti:0}); save(); dispRefreshStoricoList(); dispRender(); alert('Rosso a mano aggiunto, da gestire. 0 punti per ora.'); }
+function rossoAggiungiManuale(){
+  var comp=el('fDispComp')?el('fDispComp').value:'';
+  var giornata=parseInt(el('fDispGiornata')?el('fDispGiornata').value||0:0,10)||0;
+  var squadra=el('fDispSquadra')?el('fDispSquadra').value:'';
+  var nome=el('fDispGiocatore')?el('fDispGiocatore').value:'';
+  var soloSq=el('fDispSoloSquadra') && el('fDispSoloSquadra').checked;
+  // NUOVO 1.6 - SOLO SQUADRA: non serve giocatore, non serve partita
+  if(soloSq){
+    if(!squadra){ alert('Scegli la squadra'); return; }
+    var tipoProv=el('fDispTipoProv')?el('fDispTipoProv').value:'Multa';
+    var valore=el('fDispValoreProv')?el('fDispValoreProv').value:'':'';
+    var articolo=el('fDispArtProv')?el('fDispArtProv').value:'':'';
+    var motivoSq=el('fDispMotivoProv')?el('fDispMotivoProv').value:'':'';
+    var multaSq=parseFloat(el('fDispMultaProv')?el('fDispMultaProv').value||0:0)||0;
+    if(!window.squalificheDisciplinari) window.squalificheDisciplinari=[];
+    squalificheDisciplinari.push({squadra:squadra, n:'', soloSquadra:true, tipoProv:tipoProv, valore:valore, articolo:articolo, motivo:motivoSq, multa:multaSq, giornate:0, aTempo:false, finoAl:'', punti:0});
+    save(); dispRefreshStoricoList(); dispRender();
+    alert('Provvedimento solo squadra salvato per '+squadra+'. Punti disciplina non toccati in automatico.');
+    return;
+  }
+  if(!squadra||!nome||!giornata){ alert('Scegli competizione, giornata, squadra e giocatore'); return; }
+  var lista=(comp==='Serie A'||comp==='Serie B'||comp==='Serie B1'||comp==='Serie B2')?window.matches:window.coppaMatches;
+  var m=null;
+  for(var i=0;i<lista.length;i++){ if(parseInt(lista[i].giornata||0,10)===giornata && (lista[i].casa===squadra||lista[i].tras===squadra)){ m=lista[i]; break; } }
+  if(!m){ alert('Non trovo una partita di '+comp+' giornata '+giornata+' per '+squadra+'. Prima crea la partita, poi aggiungi il rosso a mano.'); return; }
+  if(!m.cards) m.cards=[];
+  m.cards.push({n:nome,team:squadra,tipo:'rosso',gestito:false,giornate:0,aTempo:false,finoAl:'',motivo:'',puntiGestiti:0});
+  save(); dispRefreshStoricoList(); dispRender();
+  alert('Rosso a mano aggiunto, da gestire. 0 punti per ora.');
+}
+function dispToggleSoloSquadra(){
+  var chk=el('fDispSoloSquadra');
+  var box=el('fDispSoloBox');
+  var selGi=el('fDispGiocatore');
+  if(box) box.style.display=(chk&&chk.checked)?'block':'none';
+  if(selGi) selGi.disabled=!!(chk&&chk.checked);
+}
 function dispSalvaStorico(){ rossoAggiungiManuale(); }
 function dispDelStorico(){ return; }
 function dispConvertiStoricoATempo(){ alert('Usa Gestione rossi qui sotto: scegli A tempo, poi Fino al, poi Motivo.'); }
 function dispConvertiCardATempo(){ alert('Usa Gestione rossi qui sotto: scegli A tempo, poi Fino al, poi Motivo.'); }
 function dispRefreshStoricoSelects(){ var selSq=document.getElementById('fDispSquadra'); var selGi=document.getElementById('fDispGiocatore'); if(selSq){ var curSq=selSq.value; var ns=(typeof teamNames==='function'?teamNames():[]); var h=''; for(var i=0;i<ns.length;i++) h+="<option value='"+ns[i]+"'>"+ns[i]+"</option>"; selSq.innerHTML=h; if(curSq) selSq.value=curSq; } if(selGi){ var sq2=selSq?selSq.value:''; var list=(window.players||[]).filter(function(p){ return p.t===sq2; }); var curG=selGi.value; var hg=''; for(var j=0;j<list.length;j++) hg+="<option value=\""+escAttr(list[j].n)+"\">"+list[j].n+"</option>"; if(!list.length) hg+="<option value=''>Nessun giocatore in rosa</option>"; selGi.innerHTML=hg; if(curG) selGi.value=curG; } }
-function dispRefreshStoricoList(){ dispRefreshStoricoSelects(); var box=document.getElementById('dispStoricoList'); if(!box) return; var gruppi={}; var righe=[]; var liste=[{arr:window.matches||[],coppa:false},{arr:window.coppaMatches||[],coppa:true}]; for(var li=0;li<liste.length;li++){ for(var mi=0;mi<liste[li].arr.length;mi++){ var m=liste[li].arr[mi]; if(!m||!m.cards) continue; for(var ci=0;ci<m.cards.length;ci++){ var c=m.cards[ci]; if(c.tipo!=='rosso' && c.tipo!=='doppio') continue; var comp=dispCompDiPartita(m); var gior=liste[li].coppa?(m.fase||m.coppa||'COPPA'):((m.giornata||'')+'ª GIORNATA'); var k=comp+'|'+gior; if(!gruppi[k]) gruppi[k]=[]; gruppi[k].push({m:m,mi:mi,ci:ci,c:c,coppa:liste[li].coppa}); } } } var h=''; var chiavi=Object.keys(gruppi).sort(); if(!chiavi.length) h="<p class='small'>Nessun rosso da gestire. I gialli non si vedono qui.</p>"; chiavi.forEach(function(k){ var parti=k.split('|'); h+="<div class='giornataTitle'>"+parti[0]+" - "+parti[1]+"</div>"; gruppi[k].forEach(function(r){ var id=r.mi+'_'+r.ci+'_'+(r.coppa?'1':'0'); var gest=rossoIsGestito(r.c); h+="<div class='row'><div><small><b>"+r.c.n+"</b> ("+r.c.team+") - "+(r.c.tipo==='doppio'?'Doppio giallo':'Rosso diretto')+" - "+(gest?'Gestito: '+(r.c.aTempo?('A tempo fino al '+(r.c.finoAl||'')+' - '+(r.c.motivo||'')):((r.c.giornate||1)+' giornata/e - '+(r.c.puntiGestiti||0)+' pt')):'<b>DA GESTIRE - 0 pt</b>')+"</small></div></div>"; if(!gest){ h+="<div class='card'><div class='label'>TIPO</div><select id='rossoTipo_"+id+"' onchange=\"rossoMostraCampi('"+id+"')\"><option value='1'>1 giornata - 3 pt</option><option value='multi'>Più giornate - 3 pt a giornata, max 15</option><option value='aTempo'>A tempo - 15 pt fissi</option></select><div id='rossoGiornateBox_"+id+"' style='display:none'><div class='label'>QUANTE GIORNATE?</div><input id='rossoGiornate_"+id+"' type='number' value='2' min='2'></div><div id='rossoFinoAlBox_"+id+"' style='display:none'><div class='label'>FINO A QUANDO È ESPULSO</div><input id='rossoFinoAl_"+id+"' type='date'></div><div id='rossoMotivoBox_"+id+"' style='display:none'><div class='label'>MOTIVO / INFRAZIONE ART.</div><input id='rossoMotivo_"+id+"' placeholder='Es: Art. 6.7 - Offese verso ufficiale di gara'></div><button class='big' type='button' onclick=\"rossoSalvaGestione("+r.mi+","+r.ci+",'"+(r.coppa?'1':'0')+"')\">SALVA GESTIONE - SCALA PUNTI</button></div>"; } }); }); box.innerHTML=h; }
+function dispRefreshStoricoList(){
+  dispRefreshStoricoSelects();
+  var box=document.getElementById('dispStoricoList');
+  if(!box) return;
+  var gruppi={};
+  var liste=[{arr:window.matches||[],coppa:false},{arr:window.coppaMatches||[],coppa:true}];
+  for(var li=0;li<liste.length;li++){
+    for(var mi=0;mi<liste[li].arr.length;mi++){
+      var m=liste[li].arr[mi];
+      if(!m||!m.cards) continue;
+      for(var ci=0;ci<m.cards.length;ci++){
+        var c=m.cards[ci];
+        if(c.tipo!=='rosso' && c.tipo!=='doppio') continue;
+        var comp=dispCompDiPartita(m);
+        var gior=liste[li].coppa?(m.fase||m.coppa||'COPPA'):((m.giornata||'')+'ª GIORNATA');
+        var k=comp+'|'+gior;
+        if(!gruppi[k]) gruppi[k]=[];
+        gruppi[k].push({m:m,mi:mi,ci:ci,c:c,coppa:liste[li].coppa});
+      }
+    }
+  }
+  var h='';
+  var chiavi=Object.keys(gruppi).sort();
+  if(!chiavi.length) h="<p class='small'>Nessun rosso da gestire. I gialli non si vedono qui.</p>";
+  chiavi.forEach(function(k){
+    var parti=k.split('|');
+    h+="<div class='giornataTitle'>"+parti[0]+" - "+parti[1]+"</div>";
+    gruppi[k].forEach(function(r){
+      var id=r.mi+'_'+r.ci+'_'+(r.coppa?'1':'0');
+      var gest=rossoIsGestito(r.c);
+      h+="<div class='row'><div><small><b>"+r.c.n+"</b> ("+r.c.team+") - "+(r.c.tipo==='doppio'?'Doppio giallo':'Rosso diretto')+" - "+(gest?'Gestito: '+(r.c.aTempo?('A tempo fino al '+(r.c.finoAl||'')+' - '+(r.c.motivo||'')):((r.c.giornate||1)+' giornata/e - '+(r.c.puntiGestiti||0)+' pt')):'<b>DA GESTIRE - 0 pt</b>')+"</small></div></div>";
+      if(!gest){
+        h+="<div class='card'><div class='label'>TIPO</div><select id='rossoTipo_"+id+"' onchange=\"rossoMostraCampi('"+id+"')\"><option value='1'>1 giornata - 3 pt</option><option value='multi'>Più giornate - 3 pt a giornata, max 15</option><option value='aTempo'>A tempo - 15 pt fissi</option></select><div id='rossoGiornateBox_"+id+"' style='display:none'><div class='label'>QUANTE GIORNATE?</div><input id='rossoGiornate_"+id+"' type='number' value='2' min='2'></div><div id='rossoFinoAlBox_"+id+"' style='display:none'><div class='label'>FINO A QUANDO È ESPULSO</div><input id='rossoFinoAl_"+id+"' type='date'></div><div id='rossoMotivoBox_"+id+"' style='display:none'><div class='label'>MOTIVO / INFRAZIONE ART.</div><input id='rossoMotivo_"+id+"' placeholder='Es: Art. 6.7 - Offese verso ufficiale di gara'></div><button class='big' type='button' onclick=\"rossoSalvaGestione("+r.mi+","+r.ci+",'"+(r.coppa?'1':'0')+"')\">SALVA GESTIONE - SCALA PUNTI</button></div>";
+      } else {
+        // NUOVO 1.6 - MODIFICA ROSSO GESTITO, senza ricalcolo automatico
+        h+="<div style='display:flex;gap:6px;margin:4px 0'><button type='button' style='background:#facc15;color:#000;font-weight:900;border:0;padding:8px 12px;border-radius:8px;cursor:pointer' onclick=\"rossoApriModifica("+r.mi+","+r.ci+",'"+(r.coppa?'1':'0')+"')\">✏️ MODIFICA</button></div>";
+        h+="<div id='rossoModBox_"+id+"' style='display:none'></div>";
+      }
+    });
+  });
+  // NUOVO 1.6 - PROVVEDIMENTI SOLO SQUADRA in questa stessa schermata
+  var provSq=(window.squalificheDisciplinari||[]).filter(function(s){ return s.soloSquadra; });
+  if(provSq.length){
+    h+="<div class='giornataTitle'>PROVVEDIMENTI SOLO SQUADRA</div>";
+    provSq.forEach(function(s,idx){
+      var idxGlob=(window.squalificheDisciplinari||[]).indexOf(s);
+      h+="<div class='row'><div><small><b>"+s.squadra+"</b> - "+(s.tipoProv||'Provvedimento')+" - "+(s.valore||'')+(s.multa?" - Multa € "+s.multa:"")+(s.articolo?" - Art. "+s.articolo:"")+(s.motivo?" - "+s.motivo:"")+"</small></div><button class='del' type='button' onclick='delSqualificaDisciplinare("+idxGlob+")'>X</button></div>";
+    });
+  }
+  box.innerHTML=h;
+}
+function rossoApriModifica(mi,ci,isCoppaStr){
+  var isCoppa=(isCoppaStr==='1');
+  var id=mi+'_'+ci+'_'+(isCoppa?'1':'0');
+  var box=el('rossoModBox_'+id);
+  if(!box) return;
+  if(box.style.display==='block'){ box.style.display='none'; box.innerHTML=''; return; }
+  var trov=rossoTrova(mi,ci);
+  if(!trov){ alert('Non trovo più quel rosso'); return; }
+  var c=trov.card;
+  var tipoSel=c.aTempo?'aTempo':((parseInt(c.giornate||0,10)||0)>1?'multi':'1');
+  box.style.display='block';
+  box.innerHTML="<div class='card'><div class='label'>MODIFICA - TIPO (non tocca i punti da solo)</div>"
+    +"<select id='rossoModTipo_"+id+"' onchange=\"rossoModMostraCampi('"+id+"')\"><option value='1' "+(tipoSel==='1'?'selected':'')+">1 giornata</option><option value='multi' "+(tipoSel==='multi'?'selected':'')+">Più giornate</option><option value='aTempo' "+(tipoSel==='aTempo'?'selected':'')+">A tempo</option></select>"
+    +"<div id='rossoModGiornateBox_"+id+"' style='display:"+(tipoSel==='multi'?'block':'none')+"'><div class='label'>QUANTE GIORNATE?</div><input id='rossoModGiornate_"+id+"' type='number' value='"+(c.giornate||2)+"' min='2'></div>"
+    +"<div id='rossoModFinoAlBox_"+id+"' style='display:"+(tipoSel==='aTempo'?'block':'none')+"'><div class='label'>FINO A QUANDO È ESPULSO</div><input id='rossoModFinoAl_"+id+"' type='date' value='"+(c.finoAl||'')+"'></div>"
+    +"<div id='rossoModMotivoBox_"+id+"' style='display:"+(tipoSel==='aTempo'?'block':'none')+"'><div class='label'>MOTIVO / INFRAZIONE ART.</div><input id='rossoModMotivo_"+id+"' value=\""+(c.motivo||'').replace(/\"/g,'')+"\"></div>"
+    +"<label class='checkBox'><input type='checkbox' id='rossoModPuntiChk_"+id+"' onchange=\"rossoModTogglePunti('"+id+"')\"><div><b>Assegnare punti disciplina in più?</b><br><small>Se non spunti, la Disciplina non si tocca. Se spunti, scrivi +3 o -3.</small></div></label>"
+    +"<div id='rossoModPuntiBox_"+id+"' style='display:none'><div class='label'>PUNTI DISCIPLINA (+ / - , es. 3 oppure -3)</div><input id='rossoModPunti_"+id+"' type='number' value='0'></div>"
+    +"<button class='big' type='button' onclick=\"rossoSalvaModifica("+mi+","+ci+",'"+(isCoppa?'1':'0')+"')\">SALVA MODIFICA</button></div>";
+}
+function rossoModMostraCampi(id){
+  var v=el('rossoModTipo_'+id)?el('rossoModTipo_'+id).value:'1';
+  var g=el('rossoModGiornateBox_'+id), f=el('rossoModFinoAlBox_'+id), mo=el('rossoModMotivoBox_'+id);
+  if(g) g.style.display=(v==='multi')?'block':'none';
+  if(f) f.style.display=(v==='aTempo')?'block':'none';
+  if(mo) mo.style.display=(v==='aTempo')?'block':'none';
+}
+function rossoModTogglePunti(id){
+  var chk=el('rossoModPuntiChk_'+id), box=el('rossoModPuntiBox_'+id);
+  if(box) box.style.display=(chk&&chk.checked)?'block':'none';
+}
+function rossoSalvaModifica(mi,ci,isCoppaStr){
+  var id=mi+'_'+ci+'_'+(isCoppaStr==='1'?'1':'0');
+  var tipo=el('rossoModTipo_'+id)?el('rossoModTipo_'+id).value:'1';
+  var giornate=1, aTempo=false, finoAl='', motivo='';
+  if(tipo==='multi'){ giornate=parseInt(el('rossoModGiornate_'+id)?el('rossoModGiornate_'+id).value||0:0,10)||0; if(giornate<2){ alert('Per più giornate metti almeno 2'); return; } }
+  if(tipo==='aTempo'){ aTempo=true; giornate=0; finoAl=el('rossoModFinoAl_'+id)?el('rossoModFinoAl_'+id).value:''; motivo=el('rossoModMotivo_'+id)?el('rossoModMotivo_'+id).value:''; if(!finoAl){ alert('Se è a tempo, prima metti Fino a quando è espulso'); return; } if(!motivo){ alert('Se è a tempo, poi metti il Motivo / Infrazione Art.'); return; } }
+  // Se era a 1 giornata e non è a tempo, il motivo resta quello vecchio
+  var trov=rossoTrova(mi,ci);
+  if(!trov){ alert('Non trovo più quel rosso'); return; }
+  if(tipo!=='aTempo' && trov.card.motivo) motivo=trov.card.motivo;
+  trov.card.giornate=giornate; trov.card.aTempo=aTempo; trov.card.finoAl=finoAl; trov.card.motivo=motivo; trov.card.gestito=true;
+  // NUOVO 1.6 - Punti SOLO se spunti la casella, anche negativi. Altrimenti zero tocchi.
+  var chk=el('rossoModPuntiChk_'+id);
+  if(chk && chk.checked){
+    var delta=parseInt(el('rossoModPunti_'+id)?el('rossoModPunti_'+id).value||0:0,10)||0;
+    if(delta!==0){
+      var sq=trov.card.team;
+      if(disciplina[sq]===undefined||disciplina[sq]===null) disciplina[sq]=baseDisciplina();
+      disciplina[sq]+=delta;
+      alert('Modifica salvata. Disciplina '+sq+': '+(delta>0?'+':'')+delta+' punti. Nuovo totale: '+disciplina[sq]);
+    }
+  }
+  save(); dispRefreshStoricoList(); dispRender();
+  if(!(chk&&chk.checked)) alert('Modifica salvata. Punti disciplina non toccati.');
+}
 </script>
 <script>
 // PALMARES - Top 5, calcolato sempre da teamTitles

@@ -8416,7 +8416,12 @@ function renderNotizie(){
     if(!notizie || notizie.length === 0) lista.innerHTML = "<p class='small'>Nessuna notizia ancora.</p>";
     else {
       var h = "";
-      for(var i=0;i<notizie.length;i++) h += cardNotizia(notizie[i]);
+      if(vistaSingola){
+  h += "<button type='button' onclick=\"show('home')\" style='margin-bottom:10px'>← Torna alla Home</button>";
+  for(var i=0;i<notizie.length;i++){ if(notizie[i].id === vistaSingola) h += cardNotizia(notizie[i]); }
+} else {
+  for(var i=0;i<notizie.length;i++) h += cardNotizia(notizie[i]);
+      }
       lista.innerHTML = h;
     }
   }

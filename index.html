@@ -8392,7 +8392,7 @@ function renderNotizie(){
     else{
       if(idxBanner >= notizie.length) idxBanner = 0;
       var n = notizie[idxBanner];
-      banner.innerHTML = "<div class='card' style='border-color:#facc15;cursor:pointer' onclick=\"apriNotiziaDaBanner(\"+n.id+\")\"><div class='small'> ULTIME NOTIZIE• "+escNotizia(n.categoria)+" • "+escNotizia(dataIT(n.data))+"</div><h2 style='margin:6px 0'>"+escNotizia(n.titolo)+"</h2><p style='margin:0;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>"+escNotizia((n.testo||"").replace(/\n/g,' '))+"</p><p class='small' style='margin:8px 0 0;color:#facc15'>Tocca per leggere tutta →</p></div>";
+      banner.innerHTML = "<div class='card' style='border-color:#facc15;cursor:pointer' onclick=\"apriNotiziaDaBanner("+n.id+")\"><div class='small'> ULTIME NOTIZIE• "+escNotizia(n.categoria)+" • "+escNotizia(dataIT(n.data))+"</div><h2 style='margin:6px 0'>"+escNotizia(n.titolo)+"</h2><p style='margin:0;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>"+escNotizia((n.testo||"").replace(/\n/g,' '))+"</p><p class='small' style='margin:8px 0 0;color:#facc15'>Tocca per leggere tutta →</p></div>";
     }
   }
   var lista = el('listaNotizie');
@@ -8430,7 +8430,7 @@ if(!timerBanner){
     if(banner && notizie && notizie.length > 0){
       if(idxBanner >= notizie.length) idxBanner = 0;
       var nb = notizie[idxBanner];
-      banner.innerHTML = "<div class='card' style='border-color:#facc15;cursor:pointer' onclick=\"apriNotiziaDaBanner(\"+nb.id+\")\"><div class='small'> ULTIME NOTIZIE • "+escNotizia(nb.categoria)+" • "+escNotizia(dataIT(nb.data))+"</div><h2 style='margin:6px 0'>"+escNotizia(nb.titolo)+"</h2><p style='margin:0;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>"+escNotizia(String(nb.testo||"").replace(/\n/g,' '))+"</p><p class='small' style='margin:8px 0 0;color:#facc15'>Tocca per leggere tutta →</p></div>";
+      banner.innerHTML = "<div class='card' style='border-color:#facc15;cursor:pointer' onclick=\"apriNotiziaDaBanner("+nb.id+")\"><div class='small'> ULTIME NOTIZIE • "+escNotizia(nb.categoria)+" • "+escNotizia(dataIT(nb.data))+"</div><h2 style='margin:6px 0'>"+escNotizia(nb.titolo)+"</h2><p style='margin:0;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>"+escNotizia(String(nb.testo||"").replace(/\n/g,' '))+"</p><p class='small' style='margin:8px 0 0;color:#facc15'>Tocca per leggere tutta →</p></div>";
     }
   }, 3500);
   setTimeout(renderNotizie, 800);

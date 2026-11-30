@@ -464,14 +464,14 @@ div:has(> img){
 </div>
 <div id="adminSec-notizie" style="display:none">
   <div class="card"><h2>📰 Nuova Notizia</h2>
-    <input id="nTitolo" placeholder="Titolo banner">
+    <input id="nTitolo" placeholder="Titolo libero, scrivi quello che vuoi">
     <select id="nCategoria"><option>Pre-partita</option><option>Post-partita</option><option>Comunicato</option></select>
     <textarea id="nApertura" rows="2" placeholder="Frase di apertura libera, facoltativa. Se la lasci vuota, il sito usa quella automatica o nessuna."></textarea>
     <input id="nNome" placeholder="Nome, es. Fabrizio Colozza">
     <input id="nRuolo" placeholder="Ruolo, es. Mister">
     <input id="nSquadra" placeholder="Squadra, es. Atletico Madrink">
     <input id="nAvversario" placeholder="Contro, es. El Dorado">
-    <textarea id="nTesto" rows="6" placeholder="Testo completo..."></textarea>
+    <textarea id="nTesto" rows="6" placeholder="Testo libero, scrivi quello che vuoi..."></textarea>
     <input id="nFoto" placeholder="Link foto, facoltativo">
     <button class="big" onclick="salvaNotizia()">PUBBLICA NOTIZIA</button>
     <p class="small">Solo Titolo + Testo sono obbligatori. Tutto il resto è libero e facoltativo.</p>
@@ -707,6 +707,7 @@ ids.push('albo');
 ids.push('disp');
 ids.push('contatti');
 ids.push('chiSiamo');
+ids.push('notizie');
 ids.push('admin');
 for(var i=0;i<ids.length;i++){
 var e=el(ids[i]);
@@ -2483,6 +2484,7 @@ if(d.settings)settings=Object.assign(settings,d.settings);
 if(d.storico)storico=d.storico;
 if(d.squalificheDisciplinari) squalificheDisciplinari=d.squalificheDisciplinari;
 if(d.dispStorico) dispStorico=d.dispStorico;
+if(d.notizie) notizie=d.notizie;
 }
 }catch(e){}
 try{
@@ -2552,6 +2554,7 @@ payload.settings=settings;
 payload.storico=storico;
 payload.squalificheDisciplinari=squalificheDisciplinari;
 payload.dispStorico=dispStorico;
+payload.notizie=notizie;
 var res=await fetch(DB,{method:"PUT",body:JSON.stringify(payload)});
 if(!res.ok){alert("Firebase errore "+res.status);}
 if(el('sync'))el('sync').textContent="● LIVE";
@@ -8255,5 +8258,139 @@ function rossoSalvaModifica(mi,ci,isCoppaStr){
   setInterval(sistemaStaff, 800);
   setTimeout(sistemaStaff, 800);
 })();
+</script>
+<script>
+// NOTIZIE 1.6 - tutto libero
+var notizie = notizie || [];
+var idxBanner = 0;
+var timerBanner = null;
+
+function escNotizia(s){
+  return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function salvaNotizia(){
+  var titolo = el('nTitolo') ? el('nTitolo').value.trim() : "";
+  var testo = el('nTesto') ? el('nTesto').value.trim() : "";
+  if(!titolo){ alert("Scrivi il titolo, è libero ma serve."); return; }
+  if(!testo){ alert("Scrivi il testo, è libero ma serve."); return; }
+  var n = {
+    id: Date.now(),
+    titolo: titolo,
+    testo: testo,
+    categoria: el('nCategoria') ? el('nCategoria').value : "",
+    apertura: el('nApertura') ? el('nApertura').value.trim() : "",
+    nome: el('nNome') ? el('nNome').value.trim() : "",
+    ruolo: el('nRuolo') ? el('nRuolo').value.trim() : "",
+    squadra: el('nSquadra') ? el('nSquadra').value.trim() : "",
+    avversario: el('nAvversario') ? el('nAvversario').value.trim() : "",
+    foto: el('nFoto') ? el('nFoto').value.trim() : "",
+    data: new Date().toISOString().slice(0,10),
+    likes: 0
+  };
+  notizie.unshift(n);
+  if(el('nTitolo')) el('nTitolo').value = "";
+  if(el('nApertura')) el('nApertura').value = "";
+  if(el('nNome')) el('nNome').value = "";
+  if(el('nRuolo')) el('nRuolo').value = "";
+  if(el('nSquadra')) el('nSquadra').value = "";
+  if(el('nAvversario')) el('nAvversario').value = "";
+  if(el('nTesto')) el('nTesto').value = "";
+  if(el('nFoto')) el('nFoto').value = "";
+  save();
+  renderNotizie();
+  alert("Notizia pubblicata!");
+  showAdmin('notizie');
+}
+
+function aperturaNotizia(n){
+  if(n.apertura) return n.apertura;
+  if(n.nome || n.ruolo || n.squadra){
+    var s = "";
+    if(n.nome) s += n.nome;
+    if(n.ruolo) s += ", " + n.ruolo;
+    if(n.squadra) s += " " + n.squadra;
+    if(n.avversario) s += ", contro " + n.avversario;
+    return s;
+  }
+  return "";
+}
+
+function toggleLike(id){
+  try{
+    var key = "c5_like_" + id;
+    var gia = localStorage.getItem(key) === "1";
+    for(var i=0;i<notizie.length;i++){
+      if(notizie[i].id === id){
+        if(gia){ notizie[i].likes = Math.max(0,(notizie[i].likes||0)-1); localStorage.removeItem(key); }
+        else { notizie[i].likes = (notizie[i].likes||0)+1; localStorage.setItem(key,"1"); }
+        break;
+      }
+    }
+    save();
+    renderNotizie();
+  }catch(e){ renderNotizie(); }
+}
+
+function likeBtn(n){
+  var mio = "";
+  try{ mio = localStorage.getItem("c5_like_"+n.id) === "1" ? " ❤️" : " 🤍"; }catch(e){}
+  return "<button type='button' style='background:#111;color:#fff;border:1px solid #facc15;border-radius:999px;padding:8px 14px;cursor:pointer' onclick='toggleLike("+n.id+")'>"+mio+" "+(n.likes||0)+" like</button>";
+}
+
+function cardNotizia(n){
+  var ap = aperturaNotizia(n);
+  var h = "<div class='card' style='margin-bottom:12px'><div class='small'>"+escNotizia(n.categoria)+" • "+escNotizia(n.data)+"</div>";
+  h += "<h2 style='margin:6px 0'>"+escNotizia(n.titolo)+"</h2>";
+  if(ap) h += "<p style='font-style:italic;opacity:.9'>"+escNotizia(ap)+"</p>";
+  if(n.foto) h += "<img src='"+escNotizia(n.foto)+"' style='width:100%;border-radius:12px;margin:8px 0' onerror=\"this.style.display='none'\">";
+  h += "<p style='white-space:pre-wrap;line-height:1.6'>"+escNotizia(n.testo)+"</p>";
+  h += "<div style='margin-top:10px'>"+likeBtn(n)+"</div></div>";
+  return h;
+}
+
+function renderNotizie(){
+  var banner = el('bannerNotizie');
+  if(banner){
+    if(!notizie || notizie.length === 0){ banner.innerHTML = ""; }
+    else{
+      if(idxBanner >= notizie.length) idxBanner = 0;
+      var n = notizie[idxBanner];
+      banner.innerHTML = "<div class='card' style='border-color:#facc15;cursor:pointer' onclick=\"show('notizie')\"><div class='small'>📰 ULTIMA NOTIZIA • "+escNotizia(n.categoria)+" • "+escNotizia(n.data)+"</div><h2 style='margin:6px 0'>"+escNotizia(n.titolo)+"</h2><p style='margin:0;opacity:.85'>"+escNotizia((n.testo||"").slice(0,140))+"...</p><div style='margin-top:10px' onclick='event.stopPropagation()'>"+likeBtn(n)+"</div></div>";
+    }
+  }
+  var lista = el('listaNotizie');
+  if(lista){
+    if(!notizie || notizie.length === 0) lista.innerHTML = "<p class='small'>Nessuna notizia ancora.</p>";
+    else {
+      var h = "";
+      for(var i=0;i<notizie.length;i++) h += cardNotizia(notizie[i]);
+      lista.innerHTML = h;
+    }
+  }
+  var adminLista = el('adminListaNotizie');
+  if(adminLista){
+    if(!notizie || notizie.length === 0) adminLista.innerHTML = "<p class='small'>Nessuna notizia.</p>";
+    else {
+      var a = "";
+      for(var j=0;j<notizie.length;j++){
+        a += "<div class='row'><div><b>"+escNotizia(notizie[j].titolo)+"</b><br><span class='small'>❤️ "+(notizie[j].likes||0)+" • "+escNotizia(notizie[j].data)+"</span></div><button class='del' type='button' onclick='eliminaNotizia("+notizie[j].id+")'>Elimina</button></div>";
+      }
+      adminLista.innerHTML = a;
+    }
+  }
+}
+
+function eliminaNotizia(id){
+  if(!confirm("Eliminare questa notizia?")) return;
+  notizie = notizie.filter(function(x){ return x.id !== id; });
+  save();
+  renderNotizie();
+}
+
+if(!timerBanner){
+  timerBanner = setInterval(function(){ idxBanner++; renderNotizie(); }, 3500);
+  setTimeout(renderNotizie, 800);
+}
 </script>
 </html>

@@ -8339,14 +8339,40 @@ function likeBtn(n){
   return "<button type='button' style='background:#111;color:#fff;border:1px solid #facc15;border-radius:999px;padding:8px 14px;cursor:pointer' onclick='toggleLike("+n.id+")'>"+mio+" "+(n.likes||0)+" like</button>";
 }
 
+var notiziaAperta = 0;
+
+function dataIT(d){
+  var s = String(d||"");
+  if(s.indexOf("-") !== -1){
+    var p = s.slice(0,10).split("-");
+    if(p.length === 3) return p[2]+"/"+p[1]+"/"+p[0];
+  }
+  return s;
+}
+
+function toggleNotizia(id){
+  notiziaAperta = (notiziaAperta === id) ? 0 : id;
+  renderNotizie();
+}
+
 function cardNotizia(n){
-  var ap = aperturaNotizia(n);
-  var h = "<div class='card' style='margin-bottom:12px'><div class='small'>"+escNotizia(n.categoria)+" • "+escNotizia(n.data)+"</div>";
-  h += "<h2 style='margin:6px 0'>"+escNotizia(n.titolo)+"</h2>";
-  if(ap) h += "<p style='font-style:italic;opacity:.9'>"+escNotizia(ap)+"</p>";
-  if(n.foto) h += "<img src='"+escNotizia(n.foto)+"' style='width:100%;border-radius:12px;margin:8px 0' onerror=\"this.style.display='none'\">";
-  h += "<p style='white-space:pre-wrap;line-height:1.6'>"+escNotizia(n.testo)+"</p>";
-  h += "<div style='margin-top:10px'>"+likeBtn(n)+"</div></div>";
+  var aperta = (notiziaAperta === n.id);
+  var primaRiga = String(n.testo||"").replace(/\n/g,' ');
+  var h = "<div class='card' style='margin-bottom:10px;cursor:pointer' onclick='toggleNotizia("+n.id+")'>";
+  h += "<div class='small'>"+escNotizia(n.categoria)+" • "+escNotizia(dataIT(n.data))+"</div>";
+  h += "<h2 style='margin:6px 0;font-size:18px'>"+escNotizia(n.titolo)+"</h2>";
+  if(!aperta){
+    h += "<p style='margin:0;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>"+escNotizia(primaRiga)+"</p>";
+    h += "<p class='small' style='margin:8px 0 0;color:#facc15'>Tocca per leggere tutta →</p>";
+  } else {
+    var ap = aperturaNotizia(n);
+    if(ap) h += "<p style='font-style:italic;opacity:.9'>"+escNotizia(ap)+"</p>";
+    if(n.foto) h += "<img src='"+escNotizia(n.foto)+"' style='width:100%;border-radius:12px;margin:8px 0' onclick='event.stopPropagation()' onerror=\"this.style.display='none'\">";
+    h += "<p style='white-space:pre-wrap;line-height:1.6'>"+escNotizia(n.testo)+"</p>";
+    h += "<div style='margin-top:10px' onclick='event.stopPropagation()'>"+likeBtn(n)+"</div>";
+    h += "<p class='small' style='margin:10px 0 0;color:#facc15'>Tocca per chiudere ↑</p>";
+  }
+  h += "</div>";
   return h;
 }
 
@@ -8357,7 +8383,7 @@ function renderNotizie(){
     else{
       if(idxBanner >= notizie.length) idxBanner = 0;
       var n = notizie[idxBanner];
-      banner.innerHTML = "<div class='card' style='border-color:#facc15;cursor:pointer' onclick=\"show('notizie')\"><div class='small'> ULTIME NOTIZIE• "+escNotizia(n.categoria)+" • "+escNotizia(n.data)+"</div><h2 style='margin:6px 0'>"+escNotizia(n.titolo)+"</h2><p style='margin:0;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>"+escNotizia((n.testo||"").replace(/\n/g,' '))+"</p><p class='small' style='margin:8px 0 0;color:#facc15'>Tocca per leggere tutta →</p></div>";
+      banner.innerHTML = "<div class='card' style='border-color:#facc15;cursor:pointer' onclick=\"show('notizie')\"><div class='small'> ULTIME NOTIZIE• "+escNotizia(n.categoria)+" • "+escNotizia(dataIT(n.data))+"</div><h2 style='margin:6px 0'>"+escNotizia(n.titolo)+"</h2><p style='margin:0;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>"+escNotizia((n.testo||"").replace(/\n/g,' '))+"</p><p class='small' style='margin:8px 0 0;color:#facc15'>Tocca per leggere tutta →</p></div>";
     }
   }
   var lista = el('listaNotizie');
@@ -8375,7 +8401,7 @@ function renderNotizie(){
     else {
       var a = "";
       for(var j=0;j<notizie.length;j++){
-        a += "<div class='row'><div><b>"+escNotizia(notizie[j].titolo)+"</b><br><span class='small'>❤️ "+(notizie[j].likes||0)+" • "+escNotizia(notizie[j].data)+"</span></div><button class='del' type='button' onclick='eliminaNotizia("+notizie[j].id+")'>Elimina</button></div>";
+        a += "<div class='row'><div><b>"+escNotizia(notizie[j].titolo)+"</b><br><span class='small'>❤️ "+(notizie[j].likes||0)+" • "+escNotizia(dataIT(notizie[j].data))+"</span></div><button class='del' type='button' onclick='eliminaNotizia("+notizie[j].id+")'>Elimina</button></div>";
       }
       adminLista.innerHTML = a;
     }
@@ -8388,9 +8414,16 @@ function eliminaNotizia(id){
   save();
   renderNotizie();
 }
-
 if(!timerBanner){
-  timerBanner = setInterval(function(){ idxBanner++; renderNotizie(); }, 3500);
+  timerBanner = setInterval(function(){
+    idxBanner++;
+    var banner = el('bannerNotizie');
+    if(banner && notizie && notizie.length > 0){
+      if(idxBanner >= notizie.length) idxBanner = 0;
+      var nb = notizie[idxBanner];
+      banner.innerHTML = "<div class='card' style='border-color:#facc15;cursor:pointer' onclick=\"show('notizie')\"><div class='small'> ULTIME NOTIZIE • "+escNotizia(nb.categoria)+" • "+escNotizia(dataIT(nb.data))+"</div><h2 style='margin:6px 0'>"+escNotizia(nb.titolo)+"</h2><p style='margin:0;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>"+escNotizia(String(nb.testo||"").replace(/\n/g,' '))+"</p><p class='small' style='margin:8px 0 0;color:#facc15'>Tocca per leggere tutta →</p></div>";
+    }
+  }, 3500);
   setTimeout(renderNotizie, 800);
 }
 </script>

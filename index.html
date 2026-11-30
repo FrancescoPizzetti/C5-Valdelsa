@@ -8166,4 +8166,74 @@ function rossoSalvaModifica(mi,ci,isCoppaStr){
   };
 })();
 </script>
+<style>
+/* V8 - IL NOSTRO STAFF */
+#schedaStaff{
+  position:fixed !important; inset:0 !important; z-index:999999 !important;
+  background:#000 !important; color:#fff; overflow-y:auto;
+  padding:18px 16px 30px;
+}
+#schedaStaff .chiudiStaff{
+  background:#FFD700; color:#000; border:none; border-radius:10px;
+  padding:10px 16px; font-weight:900; cursor:pointer; margin-bottom:14px;
+}
+#schedaStaff .imgStaff{
+  width:100%; border-radius:14px; display:block; margin-bottom:16px;
+  border:1px solid #333;
+}
+#schedaStaff .titoloStaff{
+  text-align:center; font-size:26px; font-weight:900;
+  color:#FFD700; margin-bottom:22px; line-height:1.2;
+}
+</style>
+<script>
+// V8 - IL NOSTRO STAFF, prima di LE NOSTRE COMPETIZIONI
+(function(){
+  if(window.__staffV8) return;
+  window.__staffV8 = true;
+
+  var IMG_STAFF = "organigramma-v2.jpg";
+
+  function apriStaff(){
+    var vecchio = document.getElementById("schedaStaff");
+    if(vecchio) vecchio.remove();
+    var div = document.createElement("div");
+    div.id = "schedaStaff";
+    div.innerHTML =
+      "<button class='chiudiStaff' type='button'>← TORNA INDIETRO</button>" +
+      "<div class='titoloStaff'>IL NOSTRO STAFF</div>" +
+      "<img class='imgStaff' src='" + IMG_STAFF + "' onerror=\"this.style.display='none'\" />";
+    div.querySelector(".chiudiStaff").addEventListener("click", function(){
+      div.remove();
+      document.body.classList.remove("comp-aperta");
+    });
+    document.body.appendChild(div);
+    document.body.classList.add("comp-aperta");
+    window.scrollTo(0,0);
+  }
+
+  function sistemaStaff(){
+    var box = document.getElementById("chiSiamo");
+    if(!box || box.classList.contains("hidden")) return;
+    var card = box.querySelector(".card") || box;
+    if(document.getElementById("btnStaffV8")) return;
+    var btn = document.createElement("button");
+    btn.id = "btnStaffV8";
+    btn.className = "btnCompetizioni";
+    btn.type = "button";
+    btn.textContent = "👥 Il nostro Staff";
+    btn.addEventListener("click", apriStaff);
+    // Mettilo PRIMA di Le nostre competizioni, non dopo
+    var btnComp = document.getElementById("btnCompFINALE");
+    if(btnComp && btnComp.parentElement === card){
+      card.insertBefore(btn, btnComp);
+    } else {
+      card.appendChild(btn);
+    }
+  }
+
+  setInterval(sistemaStaff, 800);
+  setTimeout(sistemaStaff, 800);
+})();
+</script>
 </html>

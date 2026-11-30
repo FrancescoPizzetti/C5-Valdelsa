@@ -230,12 +230,13 @@ div:has(> img){
 <div class="drawer" id="drawer">
 <h3>☰ MENÙ LEGA</h3>
 <button type="button" onclick="goMenu('chiSiamo')">ℹ️ Chi Siamo</button>
+<button type="button" onclick="goMenu('notizie')">📰 Tutte le Notizie</button>
 <button type="button" onclick="goMenu('team')">👥 Squadre e Rose</button>
 <button type="button" onclick="goMenu('albo')">👑 Albo d'oro</button>
 <button type="button" onclick="goMenu('disp')">⚖️ Disposizioni Disciplinari</button>
 <button type="button" onclick="goMenu('contatti')">📞 Contatti</button>
 <button type="button" onclick="goMenu('admin')">🔒 Admin</button>
-<p class="small" style="text-align:center;margin-top:14px;opacity:0.6">Versione 1.5 • by FCAM</p>
+<p class="small" style="text-align:center;margin-top:14px;opacity:0.6">Versione 1.6 • by FCAM</p>
 </div>
 <header>
 <div class="homeLogosRow">
@@ -251,11 +252,12 @@ div:has(> img){
 <button class="big" type="button" style="background:#000;color:#facc15" onclick="installApp()">📱 AGGIUNGI ALLA SCHERMATA HOME</button>
 <p class="small" style="color:#333" id="installHint">Premi il bottone e segui le istruzioni.</p>
 </div>
+<div id="bannerNotizie"></div>
 <div class="card"><div class="p3-title"><h2>PROSSIME PARTITE</h2><button class="p3-btn" type="button" onclick="show('cal')">MOSTRA ALTRO</button></div><p class="small">Primo giorno utile - in ordine di orario</p><div id="nextMatch" style="display:none">Caricamento...</div><div id="upcomingMatches"></div><div style="text-align:center;margin-top:10px"><button class="p3-btn" type="button" onclick="show('cal')">MOSTRA ALTRO</button></div></div>
 <div class="card"><h2>ULTIMI RISULTATI</h2><div id="pastMatches"></div></div>
-<div class="card"><div class="p3-title"><h2>CLASSIFICA HOME - TOP 5</h2><button class="p3-btn-ghost" type="button" onclick="show('class')">VEDI CLASSIFICA INTEGRALE</button></div><div class="p3-tabs"><button id="p3tabA" class="on" type="button" onclick="p3home('A')">SERIE A</button><button id="p3tabB" type="button" onclick="p3home('B')">SERIE B</button></div><div id="p3boxA"><div id="top5"></div></div><div id="p3boxB" style="display:none"><div id="top5B"></div></div></div>
-<div class="versionFooter">Versione 1.5 • by FCAM</div>
+<div class="versionFooter">Versione 1.6 • by FCAM</div>
 </div>
+<div id="notizie" class="hidden"><div class="card"><h2>📰 Tutte le Notizie</h2><div id="listaNotizie"></div></div></div>
 <div id="chiSiamo" class="hidden"><div class="card"><h2>ℹ️ Chi Siamo</h2><img id="chiSiamoImg" style="width:100%;max-height:320px;object-fit:cover;border-radius:14px;display:none"><div id="chiSiamoText" style="white-space:pre-wrap;margin-top:12px;line-height:1.6"></div></div></div>
 <div id="cal" class="hidden">
 <div class="card"><h2>📅 CALENDARIO</h2>
@@ -443,6 +445,7 @@ div:has(> img){
 <div class="card" style="border-color:#facc15">
 <h2 style="margin:0 0 10px">🧭 DOVE VUOI ANDARE?</h2>
 <div class="subnav" style="flex-wrap:wrap">
+<button type="button" id="btnAdm-notizie" onclick="showAdmin('notizie')">📰 Gestione Notizie</button>
 <button type="button" id="btnAdm-squadre" onclick="showAdmin('squadre')">🫂 Gest. Squadre</button>
 <button type="button" id="btnAdm-albo" onclick="showAdmin('albo')">👑 Albo d'oro</button>
 <button type="button" id="btnAdm-promo" onclick="showAdmin('promo')">⬆️⬇️ Promozioni</button>
@@ -458,6 +461,22 @@ div:has(> img){
 <button type="button" id="btnAdm-contatti" onclick="showAdmin('contatti')">📞 Contatti</button>
 <button type="button" id="btnAdm-sistema" onclick="showAdmin('sistema')">🔑 Sistema</button>
 </div>
+</div>
+<div id="adminSec-notizie" style="display:none">
+  <div class="card"><h2>📰 Nuova Notizia</h2>
+    <input id="nTitolo" placeholder="Titolo banner">
+    <select id="nCategoria"><option>Pre-partita</option><option>Post-partita</option><option>Comunicato</option></select>
+    <textarea id="nApertura" rows="2" placeholder="Frase di apertura libera, facoltativa. Se la lasci vuota, il sito usa quella automatica o nessuna."></textarea>
+    <input id="nNome" placeholder="Nome, es. Fabrizio Colozza">
+    <input id="nRuolo" placeholder="Ruolo, es. Mister">
+    <input id="nSquadra" placeholder="Squadra, es. Atletico Madrink">
+    <input id="nAvversario" placeholder="Contro, es. El Dorado">
+    <textarea id="nTesto" rows="6" placeholder="Testo completo..."></textarea>
+    <input id="nFoto" placeholder="Link foto, facoltativo">
+    <button class="big" onclick="salvaNotizia()">PUBBLICA NOTIZIA</button>
+    <p class="small">Solo Titolo + Testo sono obbligatori. Tutto il resto è libero e facoltativo.</p>
+  </div>
+  <div class="card"><h2>📋 Notizie pubblicate</h2><div id="adminListaNotizie"></div></div>
 </div>
 <div id="adminSec-grafica">
 <div class="card"><h2>🖼️ Loghi Home - 2 Slot</h2>
@@ -707,6 +726,7 @@ function showAdmin(which){
 curAdmin=which;
 var secs=[];
 secs.push('grafica');
+secs.push('notizie');
 secs.push('squadre');
 secs.push('albo');
 secs.push('promo');

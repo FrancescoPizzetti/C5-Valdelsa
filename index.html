@@ -2511,6 +2511,7 @@ if(disciplina[nn[i]]===undefined)disciplina[nn[i]]=baseDisciplina();
 fillYears();
 applySettings();
 render();
+renderNotizie();
 }
 async function save(){
 try{
@@ -8356,7 +8357,7 @@ function renderNotizie(){
     else{
       if(idxBanner >= notizie.length) idxBanner = 0;
       var n = notizie[idxBanner];
-      banner.innerHTML = "<div class='card' style='border-color:#facc15;cursor:pointer' onclick=\"show('notizie')\"><div class='small'> ULTIME NOTIZIE• "+escNotizia(n.categoria)+" • "+escNotizia(n.data)+"</div><h2 style='margin:6px 0'>"+escNotizia(n.titolo)+"</h2><p style='margin:0;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>"+escNotizia((n.testo||"").replace(/\\n/g,' '))+"</p><p class='small' style='margin:8px 0 0;color:#facc15'>Tocca per leggere tutta →</p></div>";
+      banner.innerHTML = "<div class='card' style='border-color:#facc15;cursor:pointer' onclick=\"show('notizie')\"><div class='small'> ULTIME NOTIZIE• "+escNotizia(n.categoria)+" • "+escNotizia(n.data)+"</div><h2 style='margin:6px 0'>"+escNotizia(n.titolo)+"</h2><p style='margin:0;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>"+escNotizia((n.testo||"").replace(/\n/g,' '))+"</p><p class='small' style='margin:8px 0 0;color:#facc15'>Tocca per leggere tutta →</p></div>";
     }
   }
   var lista = el('listaNotizie');

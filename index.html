@@ -7736,7 +7736,7 @@ function dispRender(){
   }catch(e){ return true; }
     }
     try{
-      (window.squalificheDisciplinari||[]).forEach(function(s){
+      (window.squalificheDisciplinari||[]).forEach(function(s){if(s.soloSquadra) return;
         if(!s.aTempo) return;
         if(!dispATempoStessaComp(s.squadra||"")) return;
         var k = (s.n||"")+"|"+(s.squadra||"");
@@ -7802,7 +7802,7 @@ ev.forEach(function(e){
   });
 });
 try{
-  (window.squalificheDisciplinari||[]).forEach(function(s){
+  (window.squalificheDisciplinari||[]).forEach(function(s){if(s.soloSquadra) return;
     if(s.aTempo){
       var prossimeAT = dispProssimePartiteSquadra(s.squadra||"", 1);
       if(prossimeAT.length && dispParseData(s.finoAl||"") && prossimeAT[0].data.getTime() <= dispParseData(s.finoAl||"").getTime()){
@@ -7853,11 +7853,20 @@ try{
 });
   try{
     (window.squalificheDisciplinari||[]).forEach(function(s){
-      var _txt2 = (s.aTempo?"Squalifica a tempo":(s.giornate||1)+" giornata/e di squalifica")+" a "+(s.n||"")+" ("+(s.squadra||"")+")";
-      if(s.articolo) _txt2 += " per infrazione all'Art."+s.articolo;
-      else if(s.motivo) _txt2 += " per "+s.motivo;
-      if(s.multa) _txt2 += " - Multa € "+s.multa;
-      if(s.finoAl) _txt2 += " - fino al "+s.finoAl;
+      var _txt2 = "";
+if(s.soloSquadra){
+  _txt2 = (s.tipoProv||"Provvedimento")+" a "+(s.squadra||"");
+  if(s.valore) _txt2 += " - "+s.valore;
+  if(s.multa) _txt2 += " - Multa € "+s.multa;
+  if(s.articolo) _txt2 += " per infrazione all'Art."+s.articolo;
+  if(s.motivo) _txt2 += " - "+s.motivo;
+} else {
+  _txt2 = (s.aTempo?"Squalifica a tempo":(s.giornate||1)+" giornata/e di squalifica")+" a "+(s.n||"")+" ("+(s.squadra||"")+")";
+  if(s.articolo) _txt2 += " per infrazione all'Art."+s.articolo;
+  else if(s.motivo) _txt2 += " per "+s.motivo;
+  if(s.multa) _txt2 += " - Multa € "+s.multa;
+  if(s.finoAl) _txt2 += " - fino al "+s.finoAl;
+}
       (_prov["PROV|"]=(_prov["PROV|"]||[])).push({testo:_txt2});
     });
   }catch(e){}
@@ -7920,9 +7929,9 @@ function rossoAggiungiManuale(){
   if(soloSq){
     if(!squadra){ alert('Scegli la squadra'); return; }
     var tipoProv=el('fDispTipoProv')?el('fDispTipoProv').value:'Multa';
-    var valore=el('fDispValoreProv')?el('fDispValoreProv').value:'':'';
-    var articolo=el('fDispArtProv')?el('fDispArtProv').value:'':'';
-    var motivoSq=el('fDispMotivoProv')?el('fDispMotivoProv').value:'':'';
+    var valore=el('fDispValoreProv')?el('fDispValoreProv').value:'';
+var articolo=el('fDispArtProv')?el('fDispArtProv').value:'';
+var motivoSq=el('fDispMotivoProv')?el('fDispMotivoProv').value:'';
     var multaSq=parseFloat(el('fDispMultaProv')?el('fDispMultaProv').value||0:0)||0;
     if(!window.squalificheDisciplinari) window.squalificheDisciplinari=[];
     squalificheDisciplinari.push({squadra:squadra, n:'', soloSquadra:true, tipoProv:tipoProv, valore:valore, articolo:articolo, motivo:motivoSq, multa:multaSq, giornate:0, aTempo:false, finoAl:'', punti:0});

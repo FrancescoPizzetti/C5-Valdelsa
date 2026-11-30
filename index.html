@@ -2280,6 +2280,9 @@ function delSqualificaDisciplinare(idx){
   if(disciplina[s.squadra]!==undefined && disciplina[s.squadra]!==null) disciplina[s.squadra]+=s.punti;
   squalificheDisciplinari.splice(idx,1);
   save();
+try{ dispRefreshStoricoList(); }catch(e){}
+try{ dispRender(); }catch(e){}
+try{ refreshSqualificheDisc(); }catch(e){}
 }
 function refreshSqualificheDisc(){
   var selSq=el('fSqDisc');
@@ -2307,7 +2310,11 @@ function refreshSqualificheDisc(){
     var hb="";
     for(var k=0;k<squalificheDisciplinari.length;k++){
       var s=squalificheDisciplinari[k];
-      hb+="<div class='row'><div><small>"+s.squadra+" - <b>"+s.n+"</b> - "+(s.aTempo?"A tempo":""+s.giornate+" giornate")+(s.finoAl?" - fino al "+s.finoAl:"")+" - "+s.punti+" pt - "+(s.motivo||"")+"</small></div><button class='del' type='button' onclick='delSqualificaDisciplinare("+k+")'>X</button></div>";
+      if(s.soloSquadra){
+  hb+="<div class='row'><div><small><b>"+s.squadra+"</b> - "+(s.tipoProv||"Provvedimento")+(s.valore?" - "+s.valore:"")+(s.multa?" - Multa € "+s.multa:"")+(s.articolo?" - Art. "+s.articolo:"")+(s.motivo?" - "+s.motivo:"")+"</small></div><button class='del' type='button' onclick='delSqualificaDisciplinare("+k+")'>X</button></div>";
+} else {
+  hb+="<div class='row'><div><small>"+s.squadra+" - <b>"+s.n+"</b> - "+(s.aTempo?"A tempo":""+s.giornate+" giornate")+(s.finoAl?" - fino al "+s.finoAl:"")+" - "+s.punti+" pt - "+(s.motivo||"")+"</small></div><button class='del' type='button' onclick='delSqualificaDisciplinare("+k+")'>X</button></div>";
+  }
     }
     if(!squalificheDisciplinari.length) hb+="<p class='small'>Nessuna squalifica disciplinare.</p>";
     box.innerHTML=hb;

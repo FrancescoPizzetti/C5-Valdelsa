@@ -235,7 +235,6 @@ div:has(> img){
 <button type="button" onclick="goMenu('albo')">👑 Albo d'oro</button>
 <button type="button" onclick="goMenu('disp')">⚖️ Disposizioni Disciplinari</button>
 <button type="button" onclick="goMenu('contatti')">📞 Contatti</button>
-<button type="button" onclick="goMenu('admin')">🔒 Admin</button>
 <p class="small" style="text-align:center;margin-top:14px;opacity:0.6">Versione 1.6 • by FCAM</p>
 </div>
 <header>
@@ -722,6 +721,21 @@ function goMenu(id){
 chiudiDrawer();
 show(id);
 }
+var tapLogo = 0;
+var tapLogoTimer = null;
+function tapSegretoLogo(){
+  tapLogo++;
+  clearTimeout(tapLogoTimer);
+  tapLogoTimer = setTimeout(function(){ tapLogo = 0; }, 2000);
+  if(tapLogo >= 5){
+    tapLogo = 0;
+    show('admin');
+  }
+}
+var logo1 = document.getElementById('headerLogo1');
+var logo2 = document.getElementById('headerLogo2');
+if(logo1){ logo1.style.cursor = 'pointer'; logo1.addEventListener('click', tapSegretoLogo); }
+if(logo2){ logo2.style.cursor = 'pointer'; logo2.addEventListener('click', tapSegretoLogo); }
 var curAdmin='sistema';
 function showAdmin(which){
 curAdmin=which;

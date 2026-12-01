@@ -8420,7 +8420,14 @@ function renderNotizie(){
   h += "<button type='button' onclick=\"show('home')\" style='margin-bottom:10px'>← Torna alla Home</button>";
   for(var i=0;i<notizie.length;i++){ if(notizie[i].id === vistaSingola) h += cardNotizia(notizie[i]); }
 } else {
-  for(var i=0;i<notizie.length;i++) h += cardNotizia(notizie[i]);
+  var giornoPrec = "";
+  for(var i=0;i<notizie.length;i++){
+    if(notizie[i].data !== giornoPrec){
+      giornoPrec = notizie[i].data;
+      h += "<div style='background:#c81e1e;color:#fff;font-weight:800;padding:7px 12px;border-radius:10px;margin:14px 0 8px'>"+giornoPrec+"</div>";
+    }
+    h += cardNotizia(notizie[i]);
+  }
       }
       lista.innerHTML = h;
     }

@@ -8478,4 +8478,225 @@ if(!timerBanner){
   setTimeout(renderNotizie, 800);
 }
 </script>
+<script>
+// FIX v3 - Filtro Albo d'Oro Admin - SUPER SICURO
+// Regole: 1) Mai scrive su dati, 2) Mai cancella righe, 3) Se dubita, MOSTRA, 4) Se c'è un errore, si spegne da solo
+(function(){
+  'use strict';
+  try{
+    if(window.__fixAlboV3) return;
+    window.__fixAlboV3 = true;
+
+    // ---------- UTILITY SICURE ----------
+    function txt(el){
+      try{ return (el && el.textContent || '').replace(/\s+/g,' ').trim(); }catch(e){ return ''; }
+    }
+
+    function normalizza(s){
+      try{
+        return (s||'').toLowerCase()
+          .normalize('NFD').replace(/[\u0300-\u036f]/g,'') // toglie accenti: à -> a
+          .replace(/[^a-z0-9]/g,'');
+      }catch(e){ return (s||'').toLowerCase(); }
+    }
+
+    // Prende il testo della riga SENZA bottoni, così la X non rompe mai il parsing
+    function testoRigaPulito(riga){
+      try{
+        var clone = riga.cloneNode(true);
+        var bottoni = clone.querySelectorAll('button, a, [data-delete], .delete, .btn-delete');
+        bottoni.forEach(function(b){ b.remove(); });
+        var t = txt(clone);
+        // Togli eventuali X residue alla fine, solo se sono da sole
+        t = t.replace(/\s+[x×❌]\s*$/i,'').trim();
+        return t;
+      }catch(e){ return txt(riga); }
+    }
+
+    function trofeoDiRiga(riga){
+      var t = testoRigaPulito(riga);
+      if(!t) return ''; // vuoto = non so, poi mostro
+      // Formato atteso: "Squadra - TROFEO ANNO" oppure "Giocatore - TROFEO ANNO"
+      // Prendo l'ultimo " - " per non rompermi se la squadra ha " - " nel nome
+      var idx = t.lastIndexOf(' - ');
+      if(idx === -1) return '';
+      var dopo = t.slice(idx + 3).trim();
+      // Togli l'anno finale: 2022, 2022-23, 2022/23
+      dopo = dopo.replace(/\s+\d{4}(?:[-/]\d{2,4})?\s*$/,'').trim();
+      return dopo;
+    }
+
+    function corrisponde(trofeoRiga, filtro){
+      if(!filtro) return true;
+      if(!trofeoRiga) return true; // FAIL-OPEN: se non capisco il trofeo, lo MOSTRO
+      if(trofeoRiga === filtro) return true;
+      var a = normalizza(trofeoRiga), b = normalizza(filtro);
+      if(a && a === b) return true;
+      // Alias Mitropa - unico alias consentito
+      var isMitropaA = (a === 'coppamitropa' || a === 'mitropacup' || a === 'mitropa');
+      var isMitropaB = (b === 'coppamitropa' || b === 'mitropacup' || b === 'mitropa');
+      if(isMitropaA && isMitropaB) return true;
+      // Serie B include B1 e B2, SOLO se filtri Serie B generica
+      if(b === 'serieb' && (a === 'serieb' || a === 'serieb1' || a === 'serieb2')) return true;
+      return false;
+    }
+
+    // Crea option in modo sicuro, senza innerHTML
+    function creaOption(valore, testo){
+      var o = document.createElement('option');
+      o.value = valore;
+      o.textContent = testo;
+      return o;
+    }
+
+    function creaFiltro(listId, selectId, selectSorgenteId, labelText){
+      var list = document.getElementById(listId);
+      if(!list) return false;
+      if(document.getElementById(selectId)) return true; // già creato
+
+      var sorg = document.getElementById(selectSorgenteId);
+      if(!sorg) return false; // senza sorgente non creo niente, non rompo
+
+      var wrap = document.createElement('div');
+      wrap.style.cssText = 'background:#222;padding:10px;border-radius:10px;margin:8px 0';
+      wrap.setAttribute('data-fix-albo','filtro');
+
+      var lab = document.createElement('div');
+      lab.className = 'label';
+      lab.style.margin = '0 0 6px';
+      lab.textContent = labelText;
+      wrap.appendChild(lab);
+
+      var sel = document.createElement('select');
+      sel.id = selectId;
+      sel.setAttribute('data-fix-albo','select');
+      sel.appendChild(creaOption('', 'Tutti i trofei - mostra tutto'));
+
+      var visti = {};
+      for(var i=0;i<sorg.options.length;i++){
+        var v = sorg.options[i].value || sorg.options[i].textContent;
+        if(!v) continue;
+        var k = normalizza(v);
+        if(visti[k]) continue;
+        visti[k] = true;
+        sel.appendChild(creaOption(v, v));
+      }
+      // Se la tendina sorgente non ha opzioni, non creo filtro inutile
+      if(sel.options.length <= 1) return false;
+
+      sel.addEventListener('change', function(){ applicaLista(listId, selectId); });
+
+      var cont = document.createElement('div');
+      cont.id = selectId + '_cont';
+      cont.className = 'small';
+      cont.style.marginTop = '6px';
+      cont.setAttribute('data-fix-albo','contatore');
+
+      wrap.appendChild(sel);
+      wrap.appendChild(cont);
+      list.parentNode.insertBefore(wrap, list);
+      return true;
+    }
+
+    function applicaLista(listId, selectId){
+      try{
+        var list = document.getElementById(listId);
+        var sel = document.getElementById(selectId);
+        if(!list || !sel) return;
+        var filtro = sel.value || '';
+        var righe = list.querySelectorAll(':scope > .row');
+        if(righe.length === 0) righe = list.querySelectorAll('.row');
+        if(righe.length === 0) return; // lista vuota o struttura diversa: non faccio niente
+
+        var tot = 0, vis = 0;
+        righe.forEach(function(r){
+          // Non toccare mai il filtro stesso se per sbaglio è dentro la lista
+          if(r.hasAttribute && r.hasAttribute('data-fix-albo')) return;
+          tot++;
+          // Memorizza il trofeo una sola volta, così non riparsa ogni volta
+          if(!r.hasAttribute('data-trofeo-calcolato')){
+            var tr = trofeoDiRiga(r);
+            r.setAttribute('data-trofeo-calcolato', tr);
+          }
+          var trofeo = r.getAttribute('data-trofeo-calcolato') || '';
+          var ok = corrisponde(trofeo, filtro);
+          // Ripristina display originale se mostro, altrimenti nascondi
+          if(ok){
+            if(r.dataset.displayOriginale !== undefined){
+              r.style.display = r.dataset.displayOriginale;
+            } else {
+              r.style.display = '';
+            }
+            vis++;
+          } else {
+            if(r.dataset.displayOriginale === undefined){
+              r.dataset.displayOriginale = r.style.display || '';
+            }
+            r.style.display = 'none';
+          }
+        });
+
+        var cont = document.getElementById(selectId + '_cont');
+        if(cont){
+          cont.textContent = filtro ? ('Mostrati ' + vis + ' di ' + tot + ' - ' + filtro) : ('Mostrati tutti (' + tot + ')');
+        }
+      }catch(e){
+        // Se qualcosa va storto qui, non blocco il resto del sito
+        console.warn('Filtro Albo: errore non bloccante', e);
+      }
+    }
+
+    function applicaTutto(){
+      applicaLista('alboAdminList','filtroAlboTeam');
+      applicaLista('alboIndAdminList','filtroAlboInd');
+    }
+
+    function init(){
+      var a = creaFiltro('alboAdminList','filtroAlboTeam','fAlboTrofeo','FILTRA LISTA SOTTO - TROFEO DI SQUADRA');
+      var b = creaFiltro('alboIndAdminList','filtroAlboInd','fIndTrofeo','FILTRA LISTA SOTTO - TROFEO INDIVIDUALE');
+      if(a || b){
+        applicaTutto();
+        osservaListe();
+        return true;
+      }
+      return false;
+    }
+
+    var osservatoriAttivi = false;
+    function osservaListe(){
+      if(osservatoriAttivi) return;
+      osservatoriAttivi = true;
+      ['alboAdminList','alboIndAdminList'].forEach(function(listId){
+        var list = document.getElementById(listId);
+        if(!list || !window.MutationObserver) return;
+        var obs = new MutationObserver(function(){
+          // Quando Assegna o X ridisegnano la lista, i nuovi nodi non hanno data-trofeo-calcolato,
+          // quindi applicaLista li ricalcola e riapplica il filtro corrente. Il filtro NON si resetta.
+          applicaTutto();
+        });
+        obs.observe(list, {childList:true, subtree:false});
+      });
+    }
+
+    function avvia(){
+      if(init()) return;
+      // Admin non ancora disegnato: aspetto che compaia, senza setInterval infinito
+      if(!window.MutationObserver){ setTimeout(init, 1000); return; }
+      var obs = new MutationObserver(function(){
+        if(init()) obs.disconnect();
+      });
+      obs.observe(document.body, {childList:true, subtree:true});
+      // Sicurezza: se dopo 10s Admin non c'è, stacco e non rompo niente
+      setTimeout(function(){ try{ obs.disconnect(); }catch(e){} }, 10000);
+    }
+
+    if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', avvia);
+    else avvia();
+
+  }catch(e){
+    // Fail totale: se anche l'avvio va in errore, il sito continua a funzionare senza filtro
+    console.warn('Filtro Albo v3 disattivato per sicurezza', e);
+  }
+})();
+</script>
 </html>

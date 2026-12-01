@@ -8391,9 +8391,9 @@ function disegnaBanner(x){
   for(var k=0;k<notizie.length;k++){
     pallini += "<span style='display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 3px;background:"+(k===idxBanner?"#facc15":"#555")+"'></span>";
   }
-  var h = "<div class='card' style='border-color:#facc15;cursor:pointer' onclick=\"apriNotiziaDaBanner("+x.id+")\">";
+  var h = "<div class='card' style='border-color:#facc15;cursor:pointer;height:208px;box-sizing:border-box' onclick=\"apriNotiziaDaBanner("+x.id+")\">";
   h += "<div class='small'> ULTIME NOTIZIE • "+escNotizia(x.categoria)+" • "+escNotizia(dataIT(x.data))+"</div>";
-  h += "<h2 style='margin:6px 0'>"+escNotizia(x.titolo)+"</h2>";
+  h += "<h2 style='margin:6px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>"+escNotizia(x.titolo)+"</h2>";
   h += "<p style='margin:0;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>"+escNotizia(String(x.testo||"").replace(/\n/g,' '))+"</p>";
   h += "<p class='small' style='margin:8px 0 0;color:#facc15'>Tocca per leggere tutta →</p>";
   h += "<div style='display:flex;align-items:center;justify-content:space-between;margin-top:10px'><div>"+pallini+"</div><div class='small' style='margin:0'>"+(idxBanner+1)+" di "+notizie.length+"</div></div>";

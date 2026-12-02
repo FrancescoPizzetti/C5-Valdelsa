@@ -8400,9 +8400,10 @@ function cardNotizia(n){
   h += "</div>";
   return h;
 }
+function notizieBanner(){ return (notizie||[]).slice(0,5); }
 function disegnaBanner(x){
   var pallini = "";
-  for(var k=0;k<notizie.length;k++){
+  for(var k=0;k<notizieBanner().length;k++){
     pallini += "<span style='display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 3px;background:"+(k===idxBanner?"#facc15":"#555")+"'></span>";
   }
   var h = "<div class='card' style='border-color:#facc15;cursor:pointer;height:208px;box-sizing:border-box' onclick=\"apriNotiziaDaBanner("+x.id+")\">";
@@ -8410,7 +8411,7 @@ function disegnaBanner(x){
   h += "<h2 style='margin:6px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>"+escNotizia(x.titolo)+"</h2>";
   h += "<p style='margin:0;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>"+escNotizia(String(x.testo||"").replace(/\n/g,' '))+"</p>";
   h += "<p class='small' style='margin:8px 0 0;color:#facc15'>Tocca per leggere tutta →</p>";
-  h += "<div style='display:flex;align-items:center;justify-content:space-between;margin-top:10px'><div>"+pallini+"</div><div class='small' style='margin:0'>"+(idxBanner+1)+" di "+notizie.length+"</div></div>";
+  h += "<div style='display:flex;align-items:center;justify-content:space-between;margin-top:10px'><div>"+pallini+"</div><div class='small' style='margin:0'>"+(idxBanner+1)+" di "+notizieBanner().length+</div></div>";
   h += "<div style='height:4px;background:#333;border-radius:99px;overflow:hidden;margin-top:8px'><div style='height:100%;background:#facc15;animation:caricaBanner 3.5s linear forwards'></div></div>";
   h += "</div><style>@keyframes caricaBanner{from{width:0}to{width:100%}}</style>";
   return h;
@@ -8420,8 +8421,8 @@ function renderNotizie(){
   if(banner){
     if(!notizie || notizie.length === 0){ banner.innerHTML = ""; }
     else{
-      if(idxBanner >= notizie.length) idxBanner = 0;
-      var n = notizie[idxBanner];
+    if(idxBanner >= notizieBanner().length) idxBanner = 0;
+var n = notizieBanner()[idxBanner];
       banner.innerHTML = disegnaBanner(n);
     }
   }
@@ -8470,8 +8471,8 @@ if(!timerBanner){
     idxBanner++;
     var banner = el('bannerNotizie');
     if(banner && notizie && notizie.length > 0){
-      if(idxBanner >= notizie.length) idxBanner = 0;
-      var nb = notizie[idxBanner];
+      if(idxBanner >= notizieBanner().length) idxBanner = 0;
+var nb = notizieBanner()[idxBanner];
       banner.innerHTML = disegnaBanner(nb);
     }
   }, 3500);

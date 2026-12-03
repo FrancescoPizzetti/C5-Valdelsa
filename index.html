@@ -8060,8 +8060,6 @@ if(s.soloSquadra){
   }catch(e){}
   var _chiaviP = Object.keys(_prov).sort(function(a,b){ return (parseInt(a,10)||9999)-(parseInt(b,10)||9999); });
   if(!_chiaviP.length) html += "<p class='small'>Nessun provvedimento.</p>";
-  _chiaviP.forEach(function(k){
-    if(k==="PROV|"){
     _chiaviP.forEach(function(k){
   if(!_prov[k]) return;
   if(k==="PROV|"){

@@ -5046,7 +5046,12 @@ function compDi(m, isCoppa){
 function classeComp(comp){
   if(!comp) return 'a';
   if(comp.indexOf('Serie B')===0) return 'b';
-  if(comp.indexOf('Coppa')===0 || comp.indexOf('Conference')===0) return 'coppa';
+  if(comp.indexOf('Supercoppa')===0) return 'supercoppa';
+  if(comp.indexOf('Conference')===0) return 'conference';
+  if(comp.indexOf('Coppa Campioni')===0) return 'coppa-campioni';
+  if(comp.indexOf('Coppa Mitropa')===0) return 'coppa-mitropa';
+  if(comp.indexOf('Coppa di Lega')===0) return 'coppa-lega';
+  if(comp.indexOf('Coppa')===0) return 'coppa';
   return 'a';
 }
 function _isRiposa(nome){
@@ -5791,14 +5796,13 @@ var ka=k(a),kb=k(b);return ka<kb?-1:ka>kb?1:0;
 
   function mostraSettimana(){
     var sett = getSettimana();
-    var arr = window.matches || [];
+        var arr = (window.matches || []).concat(window.coppaMatches || []);
     var filt = [];
     for(var i=0;i<arr.length;i++){
       var d = parseData(arr[i] && arr[i].data);
       if(d && d>=sett.lun && d<=sett.dom) filt.push(arr[i]);
     }
-    filt.sort(function(a,b){ return (parseData(a.data)||new Date(0)) - (parseData(b.data)||new Date(0)); });
-
+    filt.sort(function(a,b){ return String((parseData(a.data)||new Date(0)).getTime() + "-" + (a.ora||"")).localeCompare(String((parseData(b.data)||new Date(0)).getTime() + "-" + (b.ora||""))); });
     var perGiorno = {}; var ordine = [];
     var nomi = ["Domenica","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato"];
     filt.forEach(function(m){
@@ -5822,7 +5826,7 @@ var ka=k(a),kb=k(b);return ka<kb?-1:ka>kb?1:0;
         var lista = perGiorno[g.k];
         h += "<div class='giornoTitolo'>" + nomi[g.d.getDay()] + " " + g.k + " • " + lista.length + (lista.length===1?" partita":" partite") + "</div>";
         lista.forEach(function(m){
-          var fase = m.fase || m.lega || "";
+          var fase = m.coppa ? (m.coppa + (m.fase ? " - " + m.fase : "")) : (m.fase || m.lega || "");
           var logo = getLogoLega(fase);
           var badge = logo ? "<img class='logo-lega' src='"+logo+"' onerror=\"this.style.display='none'\" />" : "<b>"+fase+"</b>";
           var ris = (m.stato==="Giocata") ? "<b>"+(m.golC==null?"":m.golC)+" - "+(m.golT==null?"":m.golT)+"</b>" : "<span class='small'>"+(m.ora||"")+"</span>";
@@ -8809,4 +8813,43 @@ var nb = notizieBanner()[idxBanner];
   }
 })();
 </script>
+<style>
+/* Loghi coppe in Home - uno per ogni coppa */
+#upcomingMatches .mComp.coppa-lega, #pastMatches .mComp.coppa-lega,
+#upcomingMatches .mComp.coppa-campioni, #pastMatches .mComp.coppa-campioni,
+#upcomingMatches .mComp.coppa-mitropa, #pastMatches .mComp.coppa-mitropa,
+#upcomingMatches .mComp.conference, #pastMatches .mComp.conference,
+#upcomingMatches .mComp.supercoppa, #pastMatches .mComp.supercoppa,
+#upcomingMatches .mComp.coppa, #pastMatches .mComp.coppa{
+  background-color: transparent !important;
+  background-size: contain !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  font-size: 0 !important;
+  color: transparent !important;
+}
+#upcomingMatches .mComp.coppa-lega, #pastMatches .mComp.coppa-lega{
+  background-image: url("coppa-di-lega.png") !important;
+}
+#upcomingMatches .mComp.coppa-campioni, #pastMatches .mComp.coppa-campioni{
+  background-image: url("coppa-campioni.png") !important;
+}
+#upcomingMatches .mComp.coppa-mitropa, #pastMatches .mComp.coppa-mitropa{
+  background-image: url("coppa-mitropa.png") !important;
+}
+#upcomingMatches .mComp.conference, #pastMatches .mComp.conference{
+  background-image: url("conference-cup.png") !important;
+}
+#upcomingMatches .mComp.supercoppa, #pastMatches .mComp.supercoppa{
+  background-image: url("supercoppa.png") !important;
+}
+#upcomingMatches .mComp.coppa, #pastMatches .mComp.coppa{
+  background-image: url("coppa-di-lega.png") !important;
+}
+</style>
 </html>

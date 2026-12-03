@@ -5078,14 +5078,21 @@ function normData(d){
         });
       }catch(e){}
       function chiaveOrd(d, o){
-  var s = String(d || '').trim();
-  var p = s.split(/[\/-]/);
-  var iso = s;
-  if(p.length === 3 && p[0].length !== 4) iso = p[2] + '-' + p[1] + '-' + p[0];
-  var oo = String(o || '00:00').trim().split(':');
-  var min = (parseInt(oo[0], 10) || 0) * 60 + (parseInt(oo[1], 10) || 0);
-  return iso + '-' + (min < 1000 ? '0' : '') + min;
-      }
+  var s = String(d || '') + ' ' + String(o || '');
+  var dm = s.match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/);
+  var dm2 = s.match(/(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/);
+  var gg = '00', mm = '00', aa = '9999';
+  if(dm){ gg = dm[1]; mm = dm[2]; aa = dm[3]; }
+  else if(dm2){ aa = dm2[1]; mm = dm2[2]; gg = dm2[3]; }
+  if(gg.length === 1) gg = '0' + gg;
+  if(mm.length === 1) mm = '0' + mm;
+  var om = s.match(/(\d{1,2}):(\d{2})/);
+  var min = 0;
+  if(om) min = (parseInt(om[1], 10) || 0) * 60 + (parseInt(om[2], 10) || 0);
+  var ms = '' + min;
+  while(ms.length < 4) ms = '0' + ms;
+  return aa + '-' + mm + '-' + gg + '-' + ms;
+  }
       list.sort(function(a,b){ var ka = chiaveOrd(a.data, a.ora), kb = chiaveOrd(b.data, b.ora); return ka < kb ? -1 : ka > kb ? 1 : 0; });
       list=list.slice(0,4);
       var h='';

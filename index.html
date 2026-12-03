@@ -3252,29 +3252,7 @@ el('nextMatch').innerHTML=txt;
 el('nextMatch').innerHTML="Nessuna partita in programma";
 }
 }
-if(el('upcomingMatches')){
-var dataNext=prossimaDataPartite();
-if(!dataNext){
-el('upcomingMatches').innerHTML="<p class='small'>Nessuna partita in programma.</p>";
-}else{
-var listNext=matches.filter(function(m){return m.stato==="Programmata"&&m.data===dataNext;});
-var listCoppaNext=coppaMatches.filter(function(m){return m.stato==="Programmata"&&m.data===dataNext;});
-var htmlNext="<div class='giornataTitle'>"+formatDataIT(dataNext)+"</div>";
-for(var un=0;un<listNext.length;un++){
-var mm=listNext[un];
-htmlNext+="<div class='row'><div><b>"+mm.casa+" vs "+mm.tras+"</b>";
-htmlNext+="<br><span class='small'>Giornata "+(mm.giornata||1)+" - "+mm.ora+" - "+mm.luogo+"</span></div>";
-htmlNext+="<span class='badge'>Da giocare</span></div>";
-}
-for(var uc=0;uc<listCoppaNext.length;uc++){
-var mc=listCoppaNext[uc];
-htmlNext+="<div class='row'><div><b>"+mc.casa+" vs "+mc.tras+"</b>";
-htmlNext+="<br><span class='small'>"+mc.coppa+" - "+mc.fase+"</span></div>";
-htmlNext+="<span class='badge'>Da giocare</span></div>";
-}
-el('upcomingMatches').innerHTML=htmlNext;
-}
-}
+// PROSSIME PARTITE gestite solo da ridisegnaHome, per non sovrascrivere l'ordine per ora
 if(el('pastMatches')){
 var hp="";
 for(var pm=0;pm<gioc.length;pm++){

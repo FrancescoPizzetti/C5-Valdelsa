@@ -5071,7 +5071,7 @@ function normData(d){
             if(!mm || !mm.casa || !mm.tras || !mm.data) return;
             if(mm.stato && mm.stato!=='Programmata') return;
             if(_isRiposa(mm.casa) || _isRiposa(mm.tras)) return;
-            var gia = list.some(function(x){ return x.casa===mm.casa && x.tras===mm.tras; });
+            var gia = list.some(function(x){ return x.casa === mm.casa && x.tras === mm.tras && String(x.data) === String(mm.data) && String(x.ora) === String(mm.ora); });
             if(gia) return;
             list.push({data:mm.data, ora:mm.ora||'', casa:mm.casa, tras:mm.tras, luogo:mm.luogo||'', giornata:'', comp:'Coppa di Lega', coppa:true, fase:mm.fase || 'Ottavi di Finale'});
           });

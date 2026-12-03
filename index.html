@@ -5087,6 +5087,18 @@ function normData(d){
         if(m && m.stato==='Programmata' && m.data && !_isRiposa(m.casa) && !_isRiposa(m.tras))
           list.push({data:m.data, ora:m.ora||'', casa:m.casa, tras:m.tras, luogo:m.luogo||'', giornata:'', comp:compDi(m,true), coppa:true, fase:m.fase||''});
       });
+          try{
+        (window.legaBracket && legaBracket.rounds || []).forEach(function(round, r){
+          (round || []).forEach(function(mm){
+            if(!mm || !mm.casa || !mm.tras || !mm.data) return;
+            if(mm.stato && mm.stato!=='Programmata') return;
+            if(_isRiposa(mm.casa) || _isRiposa(mm.tras)) return;
+            var gia = list.some(function(x){ return x.casa===mm.casa && x.tras===mm.tras; });
+            if(gia) return;
+            list.push({data:mm.data, ora:mm.ora||'', casa:mm.casa, tras:mm.tras, luogo:mm.luogo||'', giornata:'', comp:'Coppa di Lega', coppa:true, fase:mm.fase || 'Ottavi di Finale'});
+          });
+        });
+      }catch(e){}
             list.sort(function(a,b){return String(normData(a.data)+a.ora).localeCompare(String(normData(b.data)+b.ora));});
       list=list.slice(0,4);
       var h='';
@@ -5805,6 +5817,16 @@ var ka=k(a),kb=k(b);return ka<kb?-1:ka>kb?1:0;
   function mostraSettimana(){
     var sett = getSettimana();
         var arr = (window.matches || []).concat(window.coppaMatches || []);
+            try{
+          (window.legaBracket && legaBracket.rounds || []).forEach(function(round){
+            (round || []).forEach(function(mm){
+              if(!mm || !mm.casa || !mm.tras || !mm.data) return;
+              var gia = arr.some(function(x){ return x && x.casa===mm.casa && x.tras===mm.tras; });
+              if(gia) return;
+              arr.push({casa:mm.casa, tras:mm.tras, data:mm.data, ora:mm.ora||'', luogo:mm.luogo||'', campo:mm.luogo||'', coppa:'Coppa di Lega', fase:mm.fase || 'Ottavi di Finale', stato:mm.stato || 'Programmata', golC:mm.golC, golT:mm.golT});
+            });
+          });
+        }catch(e){}
     var filt = [];
     for(var i=0;i<arr.length;i++){
       var d = parseData(arr[i] && arr[i].data);

@@ -8062,6 +8062,9 @@ if(s.soloSquadra){
   if(!_chiaviP.length) html += "<p class='small'>Nessun provvedimento.</p>";
   _chiaviP.forEach(function(k){
     if(k==="PROV|"){
+    _chiaviP.forEach(function(k){
+  if(!_prov[k]) return;
+  if(k==="PROV|"){
       html += "<div class='giornataTitle'>PROVVEDIMENTI DISCIPLINARI</div>";
       _prov[k].forEach(function(t){ html += "<div class='row'><div>"+t.testo+"</div></div>"; });
       return;

@@ -2531,20 +2531,21 @@ r+="</div>";
 return r;
 }
 function prossimaDataPartite(){
-var oggi=new Date().toISOString().slice(0,10);
-var date=[];
-for(var i=0;i<matches.length;i++){
-if(matches[i].stato==="Programmata"&&matches[i].data)date.push(matches[i].data);
-}
-for(var j=0;j<coppaMatches.length;j++){
-if(coppaMatches[j].stato==="Programmata"&&coppaMatches[j].data)date.push(coppaMatches[j].data);
-}
-date.sort();
-for(var k=0;k<date.length;k++){
-if(date[k]>=oggi)return date[k];
-}
-if(date.length)return date[0];
-return null;
+  var oggi=new Date().toISOString().slice(0,10);
+  var date=[];
+  function norm(d){ var s=String(d||'').trim(); var p=s.split(/[\/-]/); if(p.length===3 && p[0].length!==4) return p[2]+'-'+p[1]+'-'+p[0]; return s; }
+  for(var i=0;i<matches.length;i++){
+    if(matches[i].stato==="Programmata"&&matches[i].data)date.push(norm(matches[i].data));
+  }
+  for(var j=0;j<coppaMatches.length;j++){
+    if(coppaMatches[j].stato==="Programmata"&&coppaMatches[j].data)date.push(norm(coppaMatches[j].data));
+  }
+  date.sort();
+  for(var k=0;k<date.length;k++){
+    if(date[k]>=oggi)return date[k];
+  }
+  if(date.length)return date[0];
+  return null;
 }
 function formatDataIT(d){
 if(!d)return "";
@@ -5065,6 +5066,13 @@ function _isRiposa(nome){
   return false;
 }
 window._isRiposa = _isRiposa;
+function normData(d){
+  if(!d) return '';
+  var s=String(d).trim();
+  var p=s.split(/[\/-]/);
+  if(p.length===3 && p[0].length!==4) return p[2]+'-'+p[1]+'-'+p[0];
+  return s;
+  }
   function ridisegnaHome(){
   try{
     // PROSSIME - 4 partite
@@ -5079,7 +5087,7 @@ window._isRiposa = _isRiposa;
         if(m && m.stato==='Programmata' && m.data && !_isRiposa(m.casa) && !_isRiposa(m.tras))
           list.push({data:m.data, ora:m.ora||'', casa:m.casa, tras:m.tras, luogo:m.luogo||'', giornata:'', comp:compDi(m,true), coppa:true, fase:m.fase||''});
       });
-      list.sort(function(a,b){return String(a.data+a.ora).localeCompare(String(b.data+b.ora));});
+            list.sort(function(a,b){return String(normData(a.data)+a.ora).localeCompare(String(normData(b.data)+b.ora));});
       list=list.slice(0,4);
       var h='';
       list.forEach(function(m){
@@ -7209,7 +7217,7 @@ function modificaDataOraCoppa(){
   if(!vecchia){ alert("Questa partita non c'è nel tabellone.\nControlla Coppa, Casa e Trasferta."); return; }
 
   // 2) Chiede i nuovi valori, con i vecchi già scritti
-  var nd = prompt("Nuova DATA (AAAA-MM-GG):", vecchia.data || "");
+  var nd = prompt("Nuova DATA (GG-MM-AAAA):", vecchia.data || "");
   if(nd===null) return;
   var no = prompt("Nuova ORA:", vecchia.ora || "21:00");
   if(no===null) return;

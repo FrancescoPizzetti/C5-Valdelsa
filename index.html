@@ -5099,7 +5099,16 @@ function normData(d){
           });
         });
       }catch(e){}
-            list.sort(function(a,b){return String(normData(a.data)+a.ora).localeCompare(String(normData(b.data)+b.ora));});
+      function chiaveOrd(d, o){
+  var s = String(d || '').trim();
+  var p = s.split(/[\/-]/);
+  var iso = s;
+  if(p.length === 3 && p[0].length !== 4) iso = p[2] + '-' + p[1] + '-' + p[0];
+  var oo = String(o || '00:00').trim().split(':');
+  var min = (parseInt(oo[0], 10) || 0) * 60 + (parseInt(oo[1], 10) || 0);
+  return iso + '-' + (min < 1000 ? '0' : '') + min;
+      }
+      list.sort(function(a,b){ var ka = chiaveOrd(a.data, a.ora), kb = chiaveOrd(b.data, b.ora); return ka < kb ? -1 : ka > kb ? 1 : 0; });
       list=list.slice(0,4);
       var h='';
       list.forEach(function(m){

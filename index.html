@@ -7842,12 +7842,11 @@ function dispGiornataVicina(compC, dataRef, fallback){
 }
 function dispProssimePartiteSquadra(squadra, quante){
   var tutte = [];
-  (window.matches||[]).forEach(function(m){
-    if(!m) return;
-    if(m.stato==="Giocata" || m.stato==="Disputata") return;
-    if(m.casa!==squadra && m.tras!==squadra) return;
-    tutte.push({data:dispParseData(m.data||"")||new Date(9999,0,1), giornata:parseInt(m.giornata||0,10)||0, coppa:"", fase:"", comp:dispCompDiPartita(m)});
-  });
+  var _normP = function(s){ return String(s||"").trim().toLowerCase().replace(/\./g,"").replace(/\s+/g," "); };
+(window.matches||[]).forEach(function(m){
+  if(!m) return;
+  if(m.stato==="Giocata" || m.stato==="Disputata") return;
+  if(_normP(m.casa)!==_normP(squadra) && _normP(m.tras)!==_normP(squadra)) return;
   (window.coppaMatches||[]).forEach(function(m){
     if(!m) return;
     if(m.stato==="Giocata" || m.stato==="Disputata") return;
@@ -7953,11 +7952,12 @@ evSqual.forEach(function(e){
   if(comp.indexOf("Coppa")!==-1 || comp==="Mitropa" || comp==="Conference" || comp==="Supercoppa" || comp==="Playoff" || comp==="Playout"){
   var _norm = function(s){ return String(s||"").trim().toLowerCase().replace(/\./g,"").replace(/\s+/g," "); };
   var _haCoppa = false;
-(window.matches||[]).forEach(function(m){
+(window.coppaMatches||[]).forEach(function(m){
   if(!m || m.stato==="Giocata" || m.stato==="Disputata") return;
-  var _cm = m.coppa ? dispCompDiCoppa(m.coppa||"") : (m.fase ? dispNorm(m.fase) : "");
-  if(_cm!==comp) return;
-  if(_norm(m.casa||"")===_norm(e.squadra) || _norm(m.tras||"")===_norm(e.squadra)) _haCoppa = true;
+  if(dispCompDiCoppa(m.coppa||"")!==comp) return;
+  var _cc = _norm(m.casa||m.squadraCasa||"");
+  var _tt = _norm(m.tras||m.trasferta||m.squadraTrasferta||"");
+  if(_cc===_norm(e.squadra) || _tt===_norm(e.squadra)) _haCoppa = true;
 });
   var _nextC = dispProssimePartiteSquadra(e.squadra, 1);
   var _nextECoppa = _nextC.length && _nextC[0].coppa && dispCompDiCoppa(_nextC[0].coppa||"")===comp;
@@ -8001,10 +8001,10 @@ evSqual.forEach(function(e){
     tot = parseInt(e.giornate||1,10)||1;
     dettaglio = tot+" giornata/e";
   }
-var _giocateDopo = 0;
+var _normG = function(s){ return String(s||"").trim().toLowerCase().replace(/\./g,"").replace(/\s+/g," "); };
 (window.matches||[]).forEach(function(m){
   if(!m || (m.stato!=="Giocata" && m.stato!=="Disputata")) return;
-  if(m.casa!==e.squadra && m.tras!==e.squadra) return;
+  if(_normG(m.casa)!==_normG(e.squadra) && _normG(m.tras)!==_normG(e.squadra)) return;
   if(parseInt(m.giornata||0,10) > (e.giornataNum||0)) _giocateDopo++;
 });
 (window.coppaMatches||[]).forEach(function(m){

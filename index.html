@@ -7944,6 +7944,17 @@ var evSqual = dispRaccogli();
     var perGiornata = {};
 var vistoDiffida = {};
 evSqual.forEach(function(e){
+  if(e.comp!==comp){
+    var _ok = false;
+    try{
+      var _pr = dispProssimePartiteSquadra(e.squadra, 5);
+      _pr.forEach(function(_p){
+        if(_p.coppa && (dispCompDiCoppa(_p.coppa)===comp || _p.coppa===comp)) _ok = true;
+      });
+      if(teamLeague(e.squadra||"")===comp) _ok = true;
+    }catch(_e){}
+    if(!_ok) return;
+  }
   if(e.aTempo){
     var prossimeAT = dispProssimePartiteSquadra(e.squadra, 1);
     if(prossimeAT.length && dispParseData(e.finoAl||"") && prossimeAT[0].data.getTime() <= dispParseData(e.finoAl||"").getTime()){

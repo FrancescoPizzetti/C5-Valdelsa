@@ -8048,14 +8048,9 @@ try{
       return;
     }
     if(aTempoSet[(s.n||"")+"|"+(s.squadra||"")]) return;
-    if(!dispATempoStessaComp(s.squadra||"")) return;
   var n = parseInt(s.giornate||1,10)||1;
-var _pross = dispProssimePartiteSquadra(s.squadra||"", 999);
-var _viste2 = {};
+var _pross = dispProssimePartiteSquadra(s.squadra||"", n);
 _pross.forEach(function(p){
-  var _cp2 = p.comp||"";
-  if(_viste2[_cp2]) return;
-  _viste2[_cp2] = 1;
   var kk2 = "";
   if(p.coppa){ kk2 = "COPPA - "+p.coppa+" - "+(p.fase||""); }
   else { kk2 = (p.giornata||"")+"ª GIORNATA"; }

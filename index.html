@@ -7985,6 +7985,9 @@ evSqual.forEach(function(e){
     tot = parseInt(e.giornate||1,10)||1;
     dettaglio = tot+" giornata/e";
   }
+  var _normG = function(s){ return String(s||"").trim().toLowerCase().replace(/\./g,"").replace(/\s+/g,""); };
+var _giocateDopo = 0;
+(window.matches||[]).forEach(function(m){
 var _giocateDopo = 0;
 (window.matches||[]).forEach(function(m){
   if(!m) return;

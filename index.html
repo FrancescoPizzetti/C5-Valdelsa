@@ -7852,7 +7852,7 @@ function dispProssimePartiteSquadra(squadra, quante){
     var casa = m.casa||m.squadraCasa||"";
     var trasf = m.tras||m.trasferta||m.squadraTrasferta||"";
     if(casa!==squadra && trasf!==squadra) return;
-    tutte.push({data:dispParseData(m.data||"")||new Date(9999,0,1), giornata:0, coppa:m.coppa||"", fase:m.fase||""});
+    tutte.push({data:dispParseData(m.data||"")||new Date(0), giornata:0, coppa:m.coppa||"", fase:m.fase||""});
   });
   tutte.sort(function(a,b){ return a.data.getTime()-b.data.getTime(); });
   return tutte.slice(0, parseInt(quante||1,10)||1);

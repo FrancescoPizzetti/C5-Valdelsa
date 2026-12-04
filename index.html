@@ -7856,7 +7856,7 @@ function dispProssimePartiteSquadra(squadra, quante){
     var casa = m.casa||m.squadraCasa||"";
     var trasf = m.tras||m.trasferta||m.squadraTrasferta||"";
     if(_norm2(casa)!==_norm2(squadra) && _norm2(trasf)!==_norm2(squadra)) return;
-    tutte.push({data:dispParseData(m.data||"")||new Date(0), giornata:0, coppa:m.coppa||"", fase:m.fase||"", comp:dispCompDiCoppa(m.coppa||"")});
+    tutte.push({data:dispParseData(m.data||"")||new Date(9999,0,1), giornata:0, coppa:m.coppa||"", fase:m.fase||"", comp:dispCompDiCoppa(m.coppa||"")});
   });
   tutte.sort(function(a,b){ return a.data.getTime()-b.data.getTime(); });
   return tutte.slice(0, parseInt(quante||1,10)||1);
@@ -7985,35 +7985,9 @@ evSqual.forEach(function(e){
     tot = parseInt(e.giornate||1,10)||1;
     dettaglio = tot+" giornata/e";
   }
-var _normG = function(s){ return String(s||"").trim().toLowerCase().replace(/\./g,"").replace(/\s+/g," "); };
-var _giocateDopo = 0;
-(window.matches||[]).forEach(function(m){
-  if(!m || (m.stato!=="Giocata" && m.stato!=="Disputata")) return;
-  if(_normG(m.casa)!==_normG(e.squadra) && _normG(m.tras)!==_normG(e.squadra)) return;
-  if(parseInt(m.giornata||0,10) > (e.giornataNum||0)) _giocateDopo++;
-});
-(window.coppaMatches||[]).forEach(function(m){
-  if(!m || (m.stato!=="Giocata" && m.stato!=="Disputata")) return;
-  if(_normG(m.casa||m.squadraCasa||"")!==_normG(e.squadra) && _normG(m.tras||m.trasferta||m.squadraTrasferta||"")!==_normG(e.squadra)) return;
-  var _dCoppa = dispParseData(m.data||"");
-  var _dEv = dispParseData(e.data||"");
-  if(_dCoppa && _dEv && _dCoppa.getTime() >= _dEv.getTime()) _giocateDopo++;
-  else if(!_dCoppa || !_dEv) _giocateDopo++;
-});
-var _restano = tot - _giocateDopo;
-if(_restano<=0){
-  var _kStorico = (e.giornataNum+1)+"ª GIORNATA";
-  (perGiornata[_kStorico]=perGiornata[_kStorico]||[]).push({nome:e.nome, squadra:e.squadra, dettaglio:dettaglio, compMatch:e.comp||comp});
-  return;
-}
+var _restano = tot;
 var _prossimeTutte = dispProssimePartiteSquadra(e.squadra, 999).slice(0, _restano);
-var _visteComp = {};
-var prossime = [];
-_prossimeTutte.forEach(function(p){
-  var _cp = p.comp||"";
-  if(_visteComp[_cp]) return;
-  _visteComp[_cp] = 1;
-  prossime.push(p);
+var prossime = _prossimeTutte;
 });
 if(!prossime.length){
   if(!e.giornataNum){ (perGiornata["PROSSIMO TURNO"]=perGiornata["PROSSIMO TURNO"]||[]).push({nome:e.nome, squadra:e.squadra, dettaglio:dettaglio, compMatch:comp}); }
@@ -8040,14 +8014,7 @@ try{
     }
   var n = parseInt(s.giornate||1,10)||1;
 var _prossTutte = dispProssimePartiteSquadra(s.squadra||"", 999).slice(0, n);
-var _viste2 = {};
-var _pross = [];
-_prossTutte.forEach(function(p){
-  var _cp2 = p.comp||"";
-  if(_viste2[_cp2]) return;
-  _viste2[_cp2] = 1;
-  _pross.push(p);
-});
+var _pross = _prossTutte;
 _pross.forEach(function(p){
   var kk2 = "";
   if(p.coppa){ kk2 = "COPPA - "+p.coppa+" - "+(p.fase||""); }

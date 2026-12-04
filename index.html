@@ -7988,7 +7988,6 @@ evSqual.forEach(function(e){
 var _restano = tot;
 var _prossimeTutte = dispProssimePartiteSquadra(e.squadra, 999).slice(0, _restano);
 var prossime = _prossimeTutte;
-});
 if(!prossime.length){
   if(!e.giornataNum){ (perGiornata["PROSSIMO TURNO"]=perGiornata["PROSSIMO TURNO"]||[]).push({nome:e.nome, squadra:e.squadra, dettaglio:dettaglio, compMatch:comp}); }
   else { var k2 = (e.giornataNum+1)+"ª GIORNATA"; (perGiornata[k2]=perGiornata[k2]||[]).push({nome:e.nome, squadra:e.squadra, dettaglio:dettaglio, compMatch:e.comp||comp}); }

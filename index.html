@@ -7842,7 +7842,7 @@ function dispGiornataVicina(compC, dataRef, fallback){
 }
 function dispProssimePartiteSquadra(squadra, quante){
   var tutte = [];
-  var _normP = function(s){ return String(s||"").trim().toLowerCase().replace(/\./g,"").replace(/\s+/g," "); };
+  var _normP = function(s){ return String(s||"").trim().toLowerCase().replace(/\./g,"").replace(/\s+/g,""); };
   (window.matches||[]).forEach(function(m){
     if(!m) return;
     if(m.stato==="Giocata" || m.stato==="Disputata") return;

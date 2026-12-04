@@ -7947,7 +7947,7 @@ evSqual.forEach(function(e){
   if(e.comp!==comp){
     var _ok = false;
     try{
-      var _pr = dispProssimePartiteSquadra(e.squadra, 5);
+      var _pr = dispProssimePartiteSquadra(e.squadra, 999);
       _pr.forEach(function(_p){
         if(_p.coppa && (dispCompDiCoppa(_p.coppa)===comp || _p.coppa===comp)) _ok = true;
       });

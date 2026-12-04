@@ -7851,9 +7851,10 @@ function dispProssimePartiteSquadra(squadra, quante){
   (window.coppaMatches||[]).forEach(function(m){
     if(!m) return;
     if(m.stato==="Giocata" || m.stato==="Disputata") return;
-    var casa = m.casa||m.squadraCasa||"";
-    var trasf = m.tras||m.trasferta||m.squadraTrasferta||"";
-    if(casa!==squadra && trasf!==squadra) return;
+    var _norm2 = function(s){ return String(s||"").trim().toLowerCase().replace(/\./g,"").replace(/\s+/g," "); };
+var casa = m.casa||m.squadraCasa||"";
+var trasf = m.tras||m.trasferta||m.squadraTrasferta||"";
+if(_norm2(casa)!==_norm2(squadra) && _norm2(trasf)!==_norm2(squadra)) return;
     tutte.push({data:dispParseData(m.data||"")||new Date(0), giornata:0, coppa:m.coppa||"", fase:m.fase||"", comp:dispCompDiCoppa(m.coppa||"")});
   });
   tutte.sort(function(a,b){ return a.data.getTime()-b.data.getTime(); });
@@ -7950,14 +7951,21 @@ evSqual.forEach(function(e){
   if(comp==="Serie A" && _lg!=="Serie A") return;
   if((comp==="Serie B" || comp==="Serie B1" || comp==="Serie B2") && ["Serie B","Serie B1","Serie B2"].indexOf(_lg)===-1) return;
   if(comp.indexOf("Coppa")!==-1 || comp==="Mitropa" || comp==="Conference" || comp==="Supercoppa" || comp==="Playoff" || comp==="Playout"){
-    var _haCoppa = false;
-    (window.coppaMatches||[]).forEach(function(m){
-      if(!m || m.stato==="Giocata" || m.stato==="Disputata") return;
-      var _c = m.casa||m.squadraCasa||"";
-      var _t = m.tras||m.trasferta||m.squadraTrasferta||"";
-      if((_c===e.squadra || _t===e.squadra) && dispCompDiCoppa(m.coppa||"")===comp) _haCoppa = true;
-    });
+  var _norm = function(s){ return String(s||"").trim().toLowerCase().replace(/\./g,"").replace(/\s+/g," "); };
+  var _haCoppa = false;
+  (window.coppaMatches||[]).forEach(function(m){
+    if(!m || m.stato==="Giocata" || m.stato==="Disputata") return;
+    var _c = _norm(m.casa||m.squadraCasa||"");
+    var _t = _norm(m.tras||m.trasferta||m.squadraTrasferta||"");
+    if((_c===_norm(e.squadra) || _t===_norm(e.squadra)) && dispCompDiCoppa(m.coppa||"")===comp) _haCoppa = true;
+  });
+  var _nextC = dispProssimePartiteSquadra(e.squadra, 1);
+  var _nextECoppa = _nextC.length && _nextC[0].coppa && dispCompDiCoppa(_nextC[0].coppa||"")===comp;
+  if(!_haCoppa && !_nextECoppa){
+    if(e.comp===comp) return;
+    if((e.comp==="Serie A" || e.comp==="Serie B" || e.comp==="Serie B1" || e.comp==="Serie B2") && _haCoppa) return;
     if(!_haCoppa) return;
+  }
   }
     // nessun filtro qui: il filtro è solo in visualizzazione alla riga 8027
   if(e.aTempo){

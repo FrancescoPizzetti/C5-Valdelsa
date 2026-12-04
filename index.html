@@ -7951,8 +7951,6 @@ evSqual.forEach(function(e){
   var _lg = (typeof teamLeague==="function") ? teamLeague(e.squadra||"") : "";
   if(comp==="Serie A" && _lg!=="Serie A") return;
   if((comp==="Serie B" || comp==="Serie B1" || comp==="Serie B2") && ["Serie B","Serie B1","Serie B2"].indexOf(_lg)===-1) return;
-var _haDisp = (window.squalificheDisciplinari||[]).some(function(s){ return !s.soloSquadra && !s.aTempo && (s.n||"")===(e.nome||"") && (s.squadra||"")===(e.squadra||""); });
-if(_haDisp && (e.tipo==="rosso" || e.tipo==="doppio")) return;
     // nessun filtro qui: il filtro è solo in visualizzazione alla riga 8027
   if(e.aTempo){
     var prossimeAT = dispProssimePartiteSquadra(e.squadra, 1);
@@ -7987,8 +7985,26 @@ if(_haDisp && (e.tipo==="rosso" || e.tipo==="doppio")) return;
     tot = parseInt(e.giornate||1,10)||1;
     dettaglio = tot+" giornata/e";
   }
-var _restano = tot;
-if(_restano<=0) return;
+var _giocateDopo = 0;
+(window.matches||[]).forEach(function(m){
+  if(!m || (m.stato!=="Giocata" && m.stato!=="Disputata")) return;
+  if(String(m.casa||"").trim().toLowerCase()!==String(e.squadra||"").trim().toLowerCase() && String(m.tras||"").trim().toLowerCase()!==String(e.squadra||"").trim().toLowerCase()) return;
+  if(parseInt(m.giornata||0,10) > (e.giornataNum||0)) _giocateDopo++;
+});
+(window.coppaMatches||[]).forEach(function(m){
+  if(!m || (m.stato!=="Giocata" && m.stato!=="Disputata")) return;
+  if(String(m.casa||m.squadraCasa||"").trim().toLowerCase()!==String(e.squadra||"").trim().toLowerCase() && String(m.tras||m.trasferta||m.squadraTrasferta||"").trim().toLowerCase()!==String(e.squadra||"").trim().toLowerCase()) return;
+  var _dCoppa = dispParseData(m.data||"");
+  var _dEv = dispParseData(e.data||"");
+  if(_dCoppa && _dEv && _dCoppa.getTime() >= _dEv.getTime()) _giocateDopo++;
+  else if(!_dCoppa || !_dEv) _giocateDopo++;
+});
+var _restano = tot - _giocateDopo;
+if(_restano<=0){
+  var _kStorico = (e.giornataNum+1)+"ª GIORNATA";
+  (perGiornata[_kStorico]=perGiornata[_kStorico]||[]).push({nome:e.nome, squadra:e.squadra, dettaglio:dettaglio, compMatch:e.comp||comp});
+  return;
+}
 var _prossimeTutte = dispProssimePartiteSquadra(e.squadra, 999).slice(0, _restano);
 var _visteComp = {};
 var prossime = [];

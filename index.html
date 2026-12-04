@@ -7951,6 +7951,8 @@ evSqual.forEach(function(e){
   var _lg = (typeof teamLeague==="function") ? teamLeague(e.squadra||"") : "";
   if(comp==="Serie A" && _lg!=="Serie A") return;
   if((comp==="Serie B" || comp==="Serie B1" || comp==="Serie B2") && ["Serie B","Serie B1","Serie B2"].indexOf(_lg)===-1) return;
+var _haDisp = (window.squalificheDisciplinari||[]).some(function(s){ return !s.soloSquadra && !s.aTempo && (s.n||"")===(e.nome||"") && (s.squadra||"")===(e.squadra||""); });
+if(_haDisp && (e.tipo==="rosso" || e.tipo==="doppio")) return;
     // nessun filtro qui: il filtro è solo in visualizzazione alla riga 8027
   if(e.aTempo){
     var prossimeAT = dispProssimePartiteSquadra(e.squadra, 1);
@@ -8019,7 +8021,6 @@ try{
       }
       return;
     }
-    if(aTempoSet[(s.n||"")+"|"+(s.squadra||"")]) return;
   var n = parseInt(s.giornate||1,10)||1;
 var _prossTutte = dispProssimePartiteSquadra(s.squadra||"", 999).slice(0, n);
 var _viste2 = {};

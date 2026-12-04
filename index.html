@@ -7985,7 +7985,22 @@ evSqual.forEach(function(e){
     tot = parseInt(e.giornate||1,10)||1;
     dettaglio = tot+" giornata/e";
   }
-var _restano = tot;
+var _giocateDopo = 0;
+(window.matches||[]).forEach(function(m){
+  if(!m) return;
+  if(m.stato!=="Giocata" && m.stato!=="Disputata") return;
+  if(_normG(m.casa)!==_normG(e.squadra) && _normG(m.tras)!==_normG(e.squadra)) return;
+  if(parseInt(m.giornata||0,10) > (e.giornataNum||0)) _giocateDopo++;
+});
+(window.coppaMatches||[]).forEach(function(m){
+  if(!m) return;
+  if(m.stato!=="Giocata" && m.stato!=="Disputata") return;
+  if(_normG(m.casa||m.squadraCasa||"")!==_normG(e.squadra) && _normG(m.tras||m.trasferta||m.squadraTrasferta||"")!==_normG(e.squadra)) return;
+  var _dCoppa = dispParseData(m.data||"");
+  var _dEv = dispParseData(e.data||"");
+  if(_dCoppa && _dEv && _dCoppa.getTime() >= _dEv.getTime()) _giocateDopo++;
+});
+var _restano = tot - _giocateDopo;
 var _prossimeTutte = dispProssimePartiteSquadra(e.squadra, 999).slice(0, _restano);
 var prossime = _prossimeTutte;
 if(!prossime.length){

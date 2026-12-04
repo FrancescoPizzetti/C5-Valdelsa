@@ -8001,6 +8001,23 @@ evSqual.forEach(function(e){
     tot = parseInt(e.giornate||1,10)||1;
     dettaglio = tot+" giornata/e";
   }
+var _giocateDopo = 0;
+(window.matches||[]).forEach(function(m){
+  if(!m || (m.stato!=="Giocata" && m.stato!=="Disputata")) return;
+  if(m.casa!==e.squadra && m.tras!==e.squadra) return;
+  if(parseInt(m.giornata||0,10) > (e.giornataNum||0)) _giocateDopo++;
+});
+(window.coppaMatches||[]).forEach(function(m){
+  if(!m || (m.stato!=="Giocata" && m.stato!=="Disputata")) return;
+  var _normC = function(s){ return String(s||"").trim().toLowerCase().replace(/\./g,"").replace(/\s+/g," "); };
+  var _c = _normC(m.casa||m.squadraCasa||"");
+  var _t = _normC(m.tras||m.trasferta||m.squadraTrasferta||"");
+  if(_c!==_normC(e.squadra) && _t!==_normC(e.squadra)) return;
+  var _dCoppa = dispParseData(m.data||"");
+  var _dEv = dispParseData(e.data||"");
+  if(_dCoppa && _dEv && _dCoppa.getTime() >= _dEv.getTime()) _giocateDopo++;
+  else if(!_dCoppa || !_dEv) _giocateDopo++;
+});
 var _restano = tot - _giocateDopo;
 if(_restano<=0) return;
 var prossime = dispProssimePartiteSquadra(e.squadra, 999);

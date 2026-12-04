@@ -8068,7 +8068,7 @@ if(!_pross.length){
     chiaviSq.forEach(function(k){
   var lista = (perGiornata[k]||[]).filter(function(p){
     if(!p.compMatch) return true;
-    if(comp.indexOf("Coppa")!==-1 || comp==="Mitropa" || comp==="Conference" || comp==="Supercoppa" || comp==="Playoff" || comp==="Playout") return p.compMatch===comp;
+    if(comp.indexOf("Coppa")!==-1 || comp==="Mitropa" || comp==="Conference" || comp==="Supercoppa" || comp==="Playoff" || comp==="Playout") return p.compMatch===comp || (p.compMatch||"").indexOf("Coppa")!==-1;
     if(comp==="Serie B1" || comp==="Serie B2") return p.compMatch==="Serie B" || p.compMatch==="Serie B1" || p.compMatch==="Serie B2";
     if(comp==="Serie B") return p.compMatch==="Serie B" || p.compMatch==="Serie B1" || p.compMatch==="Serie B2";
     return p.compMatch===comp;

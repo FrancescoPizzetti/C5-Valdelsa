@@ -7944,17 +7944,7 @@ var evSqual = dispRaccogli();
     var perGiornata = {};
 var vistoDiffida = {};
 evSqual.forEach(function(e){
-  if(e.comp!==comp){
-    var _ok = false;
-    try{
-      var _pr = dispProssimePartiteSquadra(e.squadra, 999);
-      _pr.forEach(function(_p){
-        if(_p.coppa && (dispCompDiCoppa(_p.coppa)===comp || _p.coppa===comp)) _ok = true;
-      });
-      if(teamLeague(e.squadra||"")===comp) _ok = true;
-    }catch(_e){}
-    if(!_ok) return;
-  }
+    // nessun filtro qui: il filtro è solo in visualizzazione alla riga 8027
   if(e.aTempo){
     var prossimeAT = dispProssimePartiteSquadra(e.squadra, 1);
     if(prossimeAT.length && dispParseData(e.finoAl||"") && prossimeAT[0].data.getTime() <= dispParseData(e.finoAl||"").getTime()){
@@ -8025,7 +8015,10 @@ try{
     });
     if(!chiaviSq.length) html += "<p class='small'>Nessuno squalificato.</p>";
     chiaviSq.forEach(function(k){
-      var titolo = (k==="PROSSIMO TURNO") ? "SQUALIFICATI PER IL PROSSIMO TURNO DI "+comp : (k==="COPPA" ? "SALTA ANCHE LA COPPA" : "SQUALIFICATI PER LA "+k+" DI "+comp);
+  if(comp.indexOf("Coppa")!==-1 || comp==="Mitropa" || comp==="Conference" || comp==="Supercoppa" || comp==="Playoff" || comp==="Playout"){
+    if(k.indexOf("COPPA - "+comp)!==0) return;
+  }
+  var titolo = (k==="PROSSIMO TURNO") ? "SQUALIFICATI PER IL PROSSIMO TURNO DI "+comp : (k==="COPPA" ? "SALTA ANCHE LA COPPA" : "SQUALIFICATI PER LA "+k+" DI "+comp);
       html += "<div class='giornataTitle'>"+titolo+"</div>";
       perGiornata[k].forEach(function(p){ html += "<div class='row'><div><b>"+p.nome+"</b> ("+p.squadra+")</div></div>"; });
     });

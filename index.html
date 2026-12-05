@@ -7986,7 +7986,7 @@ if(e.aTempo && e.comp!==comp) return;
     tot = parseInt(e.giornate||1,10)||1;
     dettaglio = tot+" giornata/e";
   }
-  var prossime = dispProssimePartiteSquadra(e.squadra, tot);
+  var prossime = dispProssimePartiteSquadra(e.squadra, 999).filter(function(p){ return p.comp===comp; }).slice(0, tot);
   if(!prossime.length){
     if(!e.giornataNum){ (perGiornata["PROSSIMO TURNO"]=perGiornata["PROSSIMO TURNO"]||[]).push({nome:e.nome, squadra:e.squadra, dettaglio:dettaglio}); }
     else { for(var i=1;i<=tot;i++){ var k2 = (e.giornataNum+i)+"ª GIORNATA"; (perGiornata[k2]=perGiornata[k2]||[]).push({nome:e.nome, squadra:e.squadra, dettaglio:dettaglio}); } }

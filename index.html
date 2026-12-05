@@ -7933,36 +7933,59 @@ function dispProssimaPerComp(squadra, comp){
   });
   return fil.length ? fil[0] : null;
 }
-function dispScontateDopo(squadra, comp, e){
-  var n = 0, isCoppa = (comp.indexOf("Coppa")!==-1 || comp==="Mitropa" || comp==="Conference" || comp==="Supercoppa" || comp==="Playoff" || comp==="Playout");
-  var dEv = dispParseData(e.data||"");
-  if(!isCoppa){
-    (window.matches||[]).forEach(function(m){
-      if(!m || (m.stato!=="Giocata" && m.stato!=="Disputata")) return;
-      if(dispNormSq(m.casa)!==dispNormSq(squadra) && dispNormSq(m.tras)!==dispNormSq(squadra)) return;
-      if(dispCompDiPartita(m)!==comp) return;
-      if(e.giornataNum && parseInt(m.giornata||0,10) > parseInt(e.giornataNum,10)) n++;
-      else if(!e.giornataNum && dEv && dispParseData(m.data||"") && dispParseData(m.data||"").getTime() > dEv.getTime()) n++;
-    });
-  } else {
-    if(comp==="Coppa di Lega"){
-      var rounds = (window.legaBracket && window.legaBracket.rounds) || [];
-      rounds.forEach(function(round){
-        round.forEach(function(mm){
-          if(!mm || (mm.stato!=="Giocata" && mm.stato!=="Disputata")) return;
-          if(dispNormSq(mm.casa)!==dispNormSq(squadra) && dispNormSq(mm.tras)!==dispNormSq(squadra)) return;
-          if(dEv && dispParseData(mm.data||"") && dispParseData(mm.data||"").getTime() > dEv.getTime()) n++;
-        });
-      });
-    } else {
-      (window.coppaMatches||[]).forEach(function(cm){
-        if(!cm || cm.coppa!==comp) return;
-        if(cm.stato!=="Giocata" && cm.stato!=="Disputata") return;
-        if(dispNormSq(cm.casa)!==dispNormSq(squadra) && dispNormSq(cm.tras)!==dispNormSq(squadra)) return;
-        if(dEv && dispParseData(cm.data||"") && dispParseData(cm.data||"").getTime() > dEv.getTime()) n++;
-      });
+function dispProssimeGlobali(squadra){
+  var out = [];
+  (window.matches||[]).forEach(function(m){
+    if(!m || m.stato==="Giocata" || m.stato==="Disputata") return;
+    if(!m.casa || !m.tras) return;
+    if(dispNormSq(m.casa)!==dispNormSq(squadra) && dispNormSq(m.tras)!==dispNormSq(squadra)) return;
+    out.push({data:dispParseData(m.data||"")||new Date(9999,0,1), giornata:parseInt(m.giornata||0,10)||0, coppa:"", fase:"", comp:dispCompDiPartita(m)});
+  });
+  (window.coppaMatches||[]).forEach(function(m){
+    if(!m || m.stato==="Giocata" || m.stato==="Disputata") return;
+    if(!m.casa || !m.tras) return;
+    if(dispNormSq(m.casa)!==dispNormSq(squadra) && dispNormSq(m.tras)!==dispNormSq(squadra)) return;
+    out.push({data:dispParseData(m.data||"")||new Date(9999,0,1), giornata:0, coppa:m.coppa||"", fase:m.fase||"", comp:m.coppa||""});
+  });
+  var rounds = (window.legaBracket && window.legaBracket.rounds) || [];
+  for(var r=0;r<rounds.length;r++){
+    for(var mm=0;mm<rounds[r].length;mm++){
+      var m2 = rounds[r][mm]; if(!m2) continue;
+      if(m2.stato==="Giocata" || m2.stato==="Disputata") continue;
+      if(!m2.casa || !m2.tras) continue;
+      if(dispNormSq(m2.casa)!==dispNormSq(squadra) && dispNormSq(m2.tras)!==dispNormSq(squadra)) continue;
+      out.push({data:dispParseData(m2.data||"")||new Date(9999,0,1), giornata:0, coppa:"Coppa di Lega", fase:dispFaseLega(r, rounds.length), comp:"Coppa di Lega"});
     }
   }
+  out.sort(function(a,b){ return a.data.getTime()-b.data.getTime(); });
+  return out;
+}
+function dispScontateGlobali(squadra, e){
+  var n = 0, dEv = dispParseData(e.data||"");
+  function dopo(dataStr, giornataNum){
+    if(dEv && dispParseData(dataStr||"")){
+      return dispParseData(dataStr||"").getTime() > dEv.getTime();
+    }
+    return (parseInt(giornataNum||0,10) > parseInt(e.giornataNum||0,10));
+  }
+  (window.matches||[]).forEach(function(m){
+    if(!m || (m.stato!=="Giocata" && m.stato!=="Disputata")) return;
+    if(dispNormSq(m.casa)!==dispNormSq(squadra) && dispNormSq(m.tras)!==dispNormSq(squadra)) return;
+    if(dopo(m.data||"", m.giornata||0)) n++;
+  });
+  (window.coppaMatches||[]).forEach(function(m){
+    if(!m || (m.stato!=="Giocata" && m.stato!=="Disputata")) return;
+    if(dispNormSq(m.casa)!==dispNormSq(squadra) && dispNormSq(m.tras)!==dispNormSq(squadra)) return;
+    if(dopo(m.data||"", 0)) n++;
+  });
+  var rounds = (window.legaBracket && window.legaBracket.rounds) || [];
+  rounds.forEach(function(round){
+    round.forEach(function(m){
+      if(!m || (m.stato!=="Giocata" && m.stato!=="Disputata")) return;
+      if(dispNormSq(m.casa)!==dispNormSq(squadra) && dispNormSq(m.tras)!==dispNormSq(squadra)) return;
+      if(dopo(m.data||"", 0)) n++;
+    });
+  });
   return n;
 }
 function dispRender(){
@@ -8057,11 +8080,25 @@ dispRaccogli().forEach(function(e){
     }
     return;
   }
-  if(e.tipo==="giallo"){
-    var primaG = dispGialliPrima(e.nome, e.squadra, comp, e.giornataNum);
+    if(e.tipo==="giallo"){
     var _eCoppa = (comp.indexOf("Coppa")!==-1 || comp==="Mitropa" || comp==="Conference" || comp==="Supercoppa" || comp==="Playoff" || comp==="Playout");
+    var primaG;
+    if(_eCoppa){
+      // In Coppa giornataNum è sempre 0, quindi conto per data, non per giornata
+      primaG = 0;
+      dispRaccogli().forEach(function(ev2){
+        if(ev2.nome!==e.nome) return;
+        if(ev2.squadra!==e.squadra) return;
+        if(ev2.tipo!=="giallo") return;
+        if(ev2.comp!==comp) return;
+        var d1 = dispParseData(ev2.data||""), d2 = dispParseData(e.data||"");
+        if(d1 && d2 && d1.getTime() < d2.getTime()) primaG++;
+      });
+    } else {
+      primaG = dispGialliPrima(e.nome, e.squadra, comp, e.giornataNum);
+    }
     if((_eCoppa && primaG===1) || (!_eCoppa && primaG===2)){
-      var kDiff = e.nome+"|"+e.squadra+"|"+e.giornataNum;
+      var kDiff = e.nome+"|"+e.squadra+"|"+e.giornataNum+"|"+(e.data||"");
       if(!vistoDiffida[kDiff]){
         vistoDiffida[kDiff]=1;
         var kD = _eCoppa ? ("COPPA - "+comp + (e.turno ? " - "+e.turno : "")) : (e.giornataNum+1)+"ª GIORNATA";
@@ -8069,6 +8106,7 @@ dispRaccogli().forEach(function(e){
       }
     }
     return;
+    }
   }
   if(e.tipo!=="rosso" && e.tipo!=="doppio") return;
   var tot = 1, dettaglio = "";
@@ -8080,20 +8118,25 @@ dispRaccogli().forEach(function(e){
     tot = parseInt(e.giornate||1,10)||1;
     dettaglio = tot+" giornata/e";
   }
-  // Eliminato in questa Coppa: non si vede
-  if(comp.indexOf("Coppa")!==-1 || comp==="Mitropa" || comp==="Conference" || comp==="Supercoppa" || comp==="Playoff" || comp==="Playout"){
-    if(dispCoppaEliminata(e.squadra, comp)) return;
+  // Rosso/doppio: conto GLOBALE, non per competizione
+  // Esempio Lunetto: tot=2, prossime globali = Coppa + 10ª, quindi salta quelle due e basta
+  var scontateG = dispScontateGlobali(e.squadra, e);
+  if(scontateG >= tot) return;
+  var rimasteG = tot - scontateG;
+  var prossimeG = dispProssimeGlobali(e.squadra).slice(0, rimasteG);
+  // In questa vista mostro solo la prima partita di questa competizione che cade nella finestra di squalifica
+  var pNext = null;
+  for(var _i=0; _i<prossimeG.length; _i++){
+    if(prossimeG[_i].comp===comp){ pNext = prossimeG[_i]; break; }
   }
-  // Già scontate in questa competizione: non si vede più
-  var scontate = dispScontateDopo(e.squadra, comp, e);
-  if(scontate >= tot) return;
-  // Solo la prossima partita di questa competizione, non le prossime tot tutte insieme
-  var pNext = dispProssimaPerComp(e.squadra, comp);
+  // Se la finestra è tutta in un'altra competizione, in questa non si vede
   if(!pNext) return;
+  // Se è Coppa ed è eliminato, non si vede
+  if(pNext.coppa && dispCoppaEliminata(e.squadra, pNext.coppa)) return;
   var kk = pNext.coppa ? ("COPPA - "+pNext.coppa+" - "+(pNext.fase||"")) : ((pNext.giornata||"")+"ª GIORNATA");
   (perGiornata[kk]=perGiornata[kk]||[]).push({nome:e.nome, squadra:e.squadra, dettaglio:dettaglio+" - salta "+(pNext.coppa ? (pNext.fase+" di "+pNext.coppa) : ("giornata "+pNext.giornata))});
 });
-try{
+  try{
   (window.squalificheDisciplinari||[]).forEach(function(s){if(s.soloSquadra) return;
     if(s.aTempo){
       if((comp.indexOf("Coppa")!==-1) && dispCoppaEliminata(s.squadra||"", comp)) return;

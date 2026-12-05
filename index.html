@@ -7883,7 +7883,10 @@ function dispRender(){
     if(b) b.style.background = (t===tab) ? "#facc15" : "#222";
     if(b) b.style.color = (t===tab) ? "#000" : "#fff";
   });
-  var ev = dispRaccogli().filter(function(e){ return e.comp===comp; });
+  var ev = dispRaccogli().filter(function(e){
+  if(tab==="squalificati") return true;
+  return e.comp==comp;
+});
   var html = "";
   if(tab==="ammoniti"){
     html += "<div class='card'><h2>🟨 Ammoniti - "+comp+"</h2>";

@@ -8093,15 +8093,23 @@ dispRaccogli().forEach(function(e){
   var kk = pNext.coppa ? ("COPPA - "+pNext.coppa+" - "+(pNext.fase||"")) : ((pNext.giornata||"")+"ª GIORNATA");
   (perGiornata[kk]=perGiornata[kk]||[]).push({nome:e.nome, squadra:e.squadra, dettaglio:dettaglio+" - salta "+(pNext.coppa ? (pNext.fase+" di "+pNext.coppa) : ("giornata "+pNext.giornata))});
 });
-if(s.aTempo){
-  if((comp.indexOf("Coppa")!==-1) && dispCoppaEliminata(s.squadra||"", comp)) return;
-  var pAT2 = dispProssimaPerComp(s.squadra||"", comp);
-  if(pAT2 && dispParseData(s.finoAl||"") && pAT2.data.getTime() <= dispParseData(s.finoAl||"").getTime()){
-    var kkA2 = pAT2.coppa ? ("COPPA - "+pAT2.coppa+" - "+(pAT2.fase||"")) : ((pAT2.giornata||"")+"ª GIORNATA");
-    (perGiornata[kkA2]=perGiornata[kkA2]||[]).push({nome:s.n||"", squadra:s.squadra||"", dettaglio:"a tempo fino al "+(s.finoAl||"")});
-  }
-  return;
-}
+try{
+  (window.squalificheDisciplinari||[]).forEach(function(s){if(s.soloSquadra) return;
+    if(s.aTempo){
+      if((comp.indexOf("Coppa")!==-1) && dispCoppaEliminata(s.squadra||"", comp)) return;
+      var pAT2 = dispProssimaPerComp(s.squadra||"", comp);
+      if(pAT2 && dispParseData(s.finoAl||"") && pAT2.data.getTime() <= dispParseData(s.finoAl||"").getTime()){
+        var kkA2 = pAT2.coppa ? ("COPPA - "+pAT2.coppa+" - "+(pAT2.fase||"")) : ((pAT2.giornata||"")+"ª GIORNATA");
+        (perGiornata[kkA2]=perGiornata[kkA2]||[]).push({nome:s.n||"", squadra:s.squadra||"", dettaglio:"a tempo fino al "+(s.finoAl||"")});
+      }
+      return;
+    }
+    if(aTempoSet[(s.n||"")+"|"+(s.squadra||"")]) return;
+    if(!dispATempoStessaComp(s.squadra||"")) return;
+    var n = parseInt(s.giornate||1,10)||1;
+    var k = "SQUALIFICA DA PROVVEDIMENTO - "+n+" giornata/e";
+    (perGiornata[k]=perGiornata[k]||[]).push({nome:s.n||"", squadra:s.squadra||"", dettaglio:(s.motivo?" - "+s.motivo:"")+(s.articolo?" - Art."+s.articolo:"")});
+  });
 }catch(e){}
     var chiaviSq = Object.keys(perGiornata).sort(function(a,b){
       var na = parseInt(a,10)||9999, nb = parseInt(b,10)||9999;

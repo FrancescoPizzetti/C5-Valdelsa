@@ -7946,7 +7946,7 @@ function dispRender(){
 });
     var perGiornata = {};
 var vistoDiffida = {};
-ev.forEach(function(e){
+dispRaccogli().forEach(function(e){
   if(e.aTempo){
     var prossimeAT = dispProssimePartiteSquadra(e.squadra, 1);
     if(prossimeAT.length && dispParseData(e.finoAl||"") && prossimeAT[0].data.getTime() <= dispParseData(e.finoAl||"").getTime()){

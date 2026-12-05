@@ -7726,6 +7726,7 @@ function dispGiornataEtichetta(m, defGiornata){
 function dispGialliPrima(nome, squadra, comp, giornataNum){
   var tot = 0;
   dispRaccogli().forEach(function(e){
+  if(e.aTempo && e.comp!==comp) return;
     if(e.nome!==nome) return;
     if(squadra && e.squadra!==squadra) return;
     if(e.tipo!=="giallo") return;

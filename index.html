@@ -7702,6 +7702,7 @@ var dispCompList = ["Serie A","Serie B","Serie B1","Serie B2","Coppa di Lega","C
 function dispNorm(s){ return String(s||"").trim(); }
 function dispCompDiCoppa(c){
   c = dispNorm(c);
+  if(c.indexOf("Coppa di Lega")>=0) return "Coppa di Lega";
   if(c==="Coppa Mitropa"||c==="Mitropa Cup") return "Mitropa";
   if(c==="Coppa Campioni") return "Coppa Campioni";
   if(c==="Coppa di Lega") return "Coppa di Lega";

@@ -7994,7 +7994,7 @@ function dispRender(){
   var comp = (window.curDisp||"Serie A");
     var tab = window.curDispTab||curDispTab||'ammoniti';
   if(["ammoniti","diffidati","squalificati","provvedimenti"].indexOf(tab)<0) tab = 'ammoniti';
-  var sel = document.getElementById("dispComp");
+  var sel = document.getElementById("dispComp"); if(sel) sel.style.display = "";
   if(sel && sel.value!==comp) sel.value = comp;
   ["ammoniti","diffidati","squalificati","provvedimenti"].forEach(function(t){
     var b = document.getElementById("tabDisp-"+t);
@@ -8233,14 +8233,14 @@ if(s.soloSquadra){
       html += "<div class='giornataTitle'>"+_gA+"ª GIORNATA "+_compK+"</div>";
       _prov[k].forEach(function(e){
         var _tB = e.aTempo ? ("Squalifica a tempo fino al "+(e.finoAl||"")+" a "+e.nome+" ("+e.squadra+")") : ((e.tipo==="doppio"?"1 giornata di squalifica":(e.giornate||1)+" giornata/e di squalifica")+" a "+e.nome+" ("+e.squadra+")");
-        if(e.motivo) _tB += (/^per /i.test(e.motivo) ? " " : " per ") + e.motivo;? " " : " per ") + e.motivo;
+        if(e.motivo) _tB += (/^per /i.test(e.motivo) ? " " : " per ") + e.motivo;
         html += "<div class='row'><div>"+_tB+"</div></div>";
       });
     } else {
       html += "<div class='giornataTitle'>"+_gA+"ª GIORNATA "+_compK+"</div>";
       _prov[k].forEach(function(e){
   var _t2 = e.aTempo ? ("Squalifica a tempo fino al "+(e.finoAl||"")+" a "+e.nome+" ("+e.squadra+")") : ((e.tipo==="doppio"?"1 giornata di squalifica":(e.giornate||1)+" giornata/e di squalifica")+" a "+e.nome+" ("+e.squadra+")");
-  if(e.motivo) _t2 += (/^per /i.test(e.motivo) ? " " : " per ") + e.motivo;? " " : " per ") + e.motivo;
+  if(e.motivo) _t2 += (/^per /i.test(e.motivo) ? " " : " per ") + e.motivo;
   html += "<div class='row'><div>"+_t2+"</div></div>";
 });
     }

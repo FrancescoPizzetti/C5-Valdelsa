@@ -8225,7 +8225,7 @@ if(s.soloSquadra){
       html += "<div class='giornataTitle'>"+_titolo+"</div>";
       _lista.forEach(function(e){
   var _t = e.aTempo ? ("Squalifica a tempo fino al "+(e.finoAl||"")+" a "+e.nome+" ("+e.squadra+")") : ((e.tipo==="doppio"?"1 giornata di squalifica":(e.giornate||1)+" giornata/e di squalifica")+" a "+e.nome+" ("+e.squadra+")");
-  if(e.motivo) _t += " per "+e.motivo;
+  if(e.motivo) _t += (/^per /i.test(e.motivo) ? " " : " per ") + e.motivo;
   html += "<div class='row'><div>"+_t+"</div></div>";
 });
       delete _prov[_gB+"|Serie B"];
@@ -8233,14 +8233,14 @@ if(s.soloSquadra){
       html += "<div class='giornataTitle'>"+_gA+"ª GIORNATA "+_compK+"</div>";
       _prov[k].forEach(function(e){
         var _tB = e.aTempo ? ("Squalifica a tempo fino al "+(e.finoAl||"")+" a "+e.nome+" ("+e.squadra+")") : ((e.tipo==="doppio"?"1 giornata di squalifica":(e.giornate||1)+" giornata/e di squalifica")+" a "+e.nome+" ("+e.squadra+")");
-        if(e.motivo) _tB += " per "+e.motivo;
+        if(e.motivo) _t += (/^per /i.test(e.motivo) ? " " : " per ") + e.motivo;
         html += "<div class='row'><div>"+_tB+"</div></div>";
       });
     } else {
       html += "<div class='giornataTitle'>"+_gA+"ª GIORNATA "+_compK+"</div>";
       _prov[k].forEach(function(e){
   var _t2 = e.aTempo ? ("Squalifica a tempo fino al "+(e.finoAl||"")+" a "+e.nome+" ("+e.squadra+")") : ((e.tipo==="doppio"?"1 giornata di squalifica":(e.giornate||1)+" giornata/e di squalifica")+" a "+e.nome+" ("+e.squadra+")");
-  if(e.motivo) _t2 += " per "+e.motivo;
+  if(e.motivo) _t += (/^per /i.test(e.motivo) ? " " : " per ") + e.motivo;
   html += "<div class='row'><div>"+_t2+"</div></div>";
 });
     }
@@ -8362,7 +8362,7 @@ function rossoApriModifica(mi,ci,isCoppaStr){
     +"<select id='rossoModTipo_"+id+"' onchange=\"rossoModMostraCampi('"+id+"')\"><option value='1' "+(tipoSel==='1'?'selected':'')+">1 giornata</option><option value='multi' "+(tipoSel==='multi'?'selected':'')+">Più giornate</option><option value='aTempo' "+(tipoSel==='aTempo'?'selected':'')+">A tempo</option></select>"
     +"<div id='rossoModGiornateBox_"+id+"' style='display:"+(tipoSel==='multi'?'block':'none')+"'><div class='label'>QUANTE GIORNATE?</div><input id='rossoModGiornate_"+id+"' type='number' value='"+(c.giornate||2)+"' min='2'></div>"
     +"<div id='rossoModFinoAlBox_"+id+"' style='display:"+(tipoSel==='aTempo'?'block':'none')+"'><div class='label'>FINO A QUANDO È ESPULSO</div><input id='rossoModFinoAl_"+id+"' type='date' value='"+(c.finoAl||'')+"'></div>"
-    +"<div id='rossoModMotivoBox_"+id+"' style='display:"+(tipoSel==='aTempo'?'block':'none')+"'><div class='label'>MOTIVO / INFRAZIONE ART.</div><input id='rossoModMotivo_"+id+"' value=\""+(c.motivo||'').replace(/\"/g,'')+"\"></div>"
+    +"<div id='rossoModMotivoBox_"+id+"' style='display:block'><div class='label'>MOTIVO / INFRAZIONE ART.</div></div><input id='rossoModMotivo_"+id+"' value=\""+(c.motivo||'').replace(/\"/g,'')+"\"></div>"
     +"<label class='checkBox'><input type='checkbox' id='rossoModPuntiChk_"+id+"' onchange=\"rossoModTogglePunti('"+id+"')\"><div><b>Assegnare punti disciplina in più?</b><br><small>Se non spunti, la Disciplina non si tocca. Se spunti, scrivi +3 o -3.</small></div></label>"
     +"<div id='rossoModPuntiBox_"+id+"' style='display:none'><div class='label'>PUNTI DISCIPLINA (+ / - , es. 3 oppure -3)</div><input id='rossoModPunti_"+id+"' type='number' value='0'></div>"
     +"<button class='big' type='button' onclick=\"rossoSalvaModifica("+mi+","+ci+",'"+(isCoppa?'1':'0')+"')\">SALVA MODIFICA</button></div>";
@@ -8372,7 +8372,7 @@ function rossoModMostraCampi(id){
   var g=el('rossoModGiornateBox_'+id), f=el('rossoModFinoAlBox_'+id), mo=el('rossoModMotivoBox_'+id);
   if(g) g.style.display=(v==='multi')?'block':'none';
   if(f) f.style.display=(v==='aTempo')?'block':'none';
-  if(mo) mo.style.display=(v==='aTempo')?'block':'none';
+  if(mo) mo.style.display='block';
 }
 function rossoModTogglePunti(id){
   var chk=el('rossoModPuntiChk_'+id), box=el('rossoModPuntiBox_'+id);
@@ -8383,12 +8383,14 @@ function rossoSalvaModifica(mi,ci,isCoppaStr){
   var tipo=el('rossoModTipo_'+id)?el('rossoModTipo_'+id).value:'1';
   var giornate=1, aTempo=false, finoAl='', motivo='';
   if(tipo==='multi'){ giornate=parseInt(el('rossoModGiornate_'+id)?el('rossoModGiornate_'+id).value||0:0,10)||0; if(giornate<2){ alert('Per più giornate metti almeno 2'); return; } }
-  if(tipo==='aTempo'){ aTempo=true; giornate=0; finoAl=el('rossoModFinoAl_'+id)?el('rossoModFinoAl_'+id).value:''; motivo=el('rossoModMotivo_'+id)?el('rossoModMotivo_'+id).value:''; if(!finoAl){ alert('Se è a tempo, prima metti Fino a quando è espulso'); return; } if(!motivo){ alert('Se è a tempo, poi metti il Motivo / Infrazione Art.'); return; } }
+  if(tipo==='aTempo'){ aTempo=true; giornate=0; finoAl=el('rossoModFinoAl_'+id)?el('rossoModFinoAl_'+id).value:''; motivo=el('rossoModMotivo_'+id)?el('rossoModMotivo_'+id).value:''; if(!finoAl){ alert('Se è a tempo, prima metti Fino a quando è espulso'); return; } }
   // Se era a 1 giornata e non è a tempo, il motivo resta quello vecchio
   var trov=rossoTrova(mi,ci,isCoppaStr);
   if(!trov){ alert('Non trovo più quel rosso'); return; }
-  if(tipo!=='aTempo' && trov.card.motivo) motivo=trov.card.motivo;
-  trov.card.giornate=giornate; trov.card.aTempo=aTempo; trov.card.finoAl=finoAl; trov.card.motivo=motivo; trov.card.gestito=true;
+  var motivoInput = el('rossoModMotivo_'+id) ? el('rossoModMotivo_'+id).value : '';
+if(motivoInput) motivo = motivoInput;
+else if(tipo!=='aTempo' && trov.card.motivo) motivo = trov.card.motivo;
+trov.card.giornate=giornate; trov.card.aTempo=aTempo; trov.card.finoAl=finoAl; trov.card.motivo=motivo; trov.card.gestito=true;
   // NUOVO 1.6 - Punti SOLO se spunti la casella, anche negativi. Altrimenti zero tocchi.
   var chk=el('rossoModPuntiChk_'+id);
   if(chk && chk.checked){

@@ -4223,10 +4223,10 @@ try{
 function legaBracketHtml2(isAdmin){
   if(!legaBracket||!legaBracket.size) return "";
   var nTeam=0; for(var s=0;s<legaBracket.slots.length;s++){ if(legaBracket.slots[s]&&legaBracket.slots[s]!=="BYE") nTeam++; }
-  var h='<div class="card" style="border-color:#facc15"><h3><img src="coppa-di-lega.png" style="height:28px;width:auto;vertical-align:middle;margin-right:8px">Coppa di Lega - Tabellone</h3><p class="small">Squadre: '+nTeam+' - Tabellone da '+legaBracket.size+' - BYE: '+(legaBracket.size-nTeam)+'</p><div style="display:flex;gap:10px;overflow-x:auto">';
+  var h='<div class="card" style="border-color:#facc15"><h3><img src="coppa-di-lega.png" style="height:28px;width:auto;vertical-align:middle;margin-right:8px">Coppa di Lega - Tabellone</h3><p class="small">Squadre: '+nTeam+' - Tabellone da '+legaBracket.size+' - BYE: '+(legaBracket.size-nTeam)+'</p><div style="display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory">';
   for(var r=0;r<legaBracket.rounds.length;r++){
     var cnt=legaBracket.rounds[r].length;
-    h+='<div style="min-width:190px;flex:1"><h4 style="text-align:center">'+legaRoundName(cnt*2)+'</h4>';
+    h+='<div style="min-width:86vw;max-width:86vw;flex:none;scroll-snap-align:start"><h4 style="text-align:center">'+legaRoundName(cnt*2)+'</h4>';
     for(var m=0;m<cnt;m++){
       var mm=legaBracket.rounds[r][m];
       var casa=mm.casa||"—"; var tras=mm.tras||"—";

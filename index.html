@@ -83,7 +83,8 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#facc15;margin:0}
 .cupMitropa{background:linear-gradient(135deg,#78350f,#f59e0b)}
 .cupConf{background:linear-gradient(135deg,#065f46,#22c55e)}
 .cupSerieA{background:linear-gradient(135deg,#facc15,#f97316);color:#000}
-.stripTitle{font-weight:900;padding:12px;border-radius:12px;margin:16px 0 8px;text-align:center;letter-spacing:1px;font-size:15px}
+.stripTitle{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:900;padding:12px;border-radius:12px;margin:16px 0 8px;text-align:center;letter-spacing:1px;font-size:15px}
+.stripTitle img{width:32px;height:32px;object-fit:contain}
 .stripTitleA{background:#14532d;color:#fff;border:1px solid #22c55e}
 .stripTitleB{background:#1e3a8a;color:#fff;border:1px solid #60a5fa}
 
@@ -422,9 +423,9 @@ div:has(> img){
 </div>
 </div>
 <div id="team" class="hidden">
-<div class="stripTitle stripTitleA">🏆 SERIE A</div>
+<div class="stripTitle stripTitleA"><img src="logo-serie-a.png" alt=""> SERIE A</div>
 <div class="gridTeams" id="stripA"></div>
-<div class="stripTitle stripTitleB">🏆 SERIE B</div>
+<div class="stripTitle stripTitleB"><img src="logo-serie-b.png" alt=""> SERIE B</div>
 <div class="gridTeams" id="stripB"></div>
 <div id="backTeams" style="display:none"><button onclick="backToTeams()" style="background:#22c55e;color:#000;font-weight:900;border:0;padding:10px 14px;border-radius:10px;cursor:pointer">← Torna alle Squadre</button></div>
 <div class="card"><h2>👥 Scegli Squadra per vedere la Rosa</h2><select id="teamFilter" onchange="render()"></select><div id="teamInfo"></div><div id="teamList"></div></div>
@@ -3997,7 +3998,7 @@ refreshScorerPlayers();
 function backToTeams(){
   var a=document.getElementById('stripA'); if(a) a.style.display='grid';
   var b=document.getElementById('stripB'); if(b) b.style.display='grid';
-  var titles=document.querySelectorAll('.stripTitle'); for(var i=0;i<titles.length;i++) titles[i].style.display='block';
+  var titles=document.querySelectorAll('.stripTitle'); for(var i=0;i<titles.length;i++) titles[i].style.display='flex';
   var s=document.getElementById('teamFilter'); if(s) s.style.display='block';
   var bk=document.getElementById('backTeams'); if(bk) bk.style.display='none';
   var team=document.getElementById('team'); if(team) team.scrollIntoView({behavior:'smooth'});

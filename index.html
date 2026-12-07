@@ -9149,31 +9149,82 @@ var nb = notizieBanner()[idxBanner];
 (function(){
   if(window.__dettPartita) return;
   window.__dettPartita = true;
-  function trovaMatch(casa, tras){
-    var tutte = (window.matches||[]).concat(window.coppaMatches||[]);
-    for(var i=0;i<tutte.length;i++){
-      if(tutte[i] && tutte[i].casa===casa && tutte[i].tras===tras) return tutte[i];
-    }
-    // Coppa di Lega dal tabellone
+
+  function tuttiIMatch(){
+    var out = [];
+    (window.matches||[]).forEach(function(m){ if(m) out.push(m); });
+    (window.coppaMatches||[]).forEach(function(m){ if(m) out.push(m); });
     try{
       var rounds = (window.legaBracket && window.legaBracket.rounds) || [];
       for(var r=0;r<rounds.length;r++){
         for(var j=0;j<(rounds[r]||[]).length;j++){
-          var mm = rounds[r][j];
-          if(mm && mm.casa===casa && mm.tras===tras) return mm;
+          if(rounds[r][j]) out.push(rounds[r][j]);
         }
       }
     }catch(e){}
-    return null;
+    return out;
   }
+
+  function datiCard(card){
+    var d = {data:"", ora:"", luogo:"", comp:""};
+    var txt = card.textContent||"";
+    var mData = txt.match(/(\d{2}\/\d{2}\/\d{4})/);
+    if(mData) d.data = mData[1];
+    var oraEl = card.querySelector(".mOra");
+    if(oraEl) d.ora = (oraEl.textContent||"").trim();
+    var meta = card.querySelector(".mMeta");
+    if(meta){
+      var mt = meta.textContent||"";
+      var mLuogo = mt.replace("📍","").split(" - ")[0];
+      if(mLuogo) d.luogo = mLuogo.trim();
+    }
+    var compEl = card.querySelector(".mComp");
+    if(compEl) d.comp = (compEl.textContent||"").trim();
+    var small = card.querySelector(".small");
+    if(small){
+      var parti = (small.textContent||"").split("•");
+      if(parti.length>=3){
+        d.comp = parti[0].trim();
+        d.luogo = parti[1].trim();
+        d.ora = parti[2].trim();
+      }
+      var prev = card.previousElementSibling;
+      while(prev){
+        if(prev.className && prev.className.indexOf("giornoTitolo")>=0){
+          var md = (prev.textContent||"").match(/(\d{2}\/\d{2}\/\d{4})/);
+          if(md) d.data = md[1];
+          break;
+        }
+        prev = prev.previousElementSibling;
+      }
+    }
+    return d;
+  }
+
+  function trovaMatch(casa, tras, info){
+    var tutti = tuttiIMatch();
+    var best = null, bestScore = -1;
+    for(var i=0;i<tutti.length;i++){
+      var m = tutti[i];
+      if(!m || m.casa!==casa || m.tras!==tras) continue;
+      var score = 0;
+      if(info.data && String(m.data||"")===info.data) score += 10;
+      if(info.ora && String(m.ora||"")===info.ora) score += 5;
+      if(info.luogo && String(m.luogo||m.campo||"").toLowerCase().indexOf(info.luogo.toLowerCase())>=0) score += 5;
+      var cardCoppa = /coppa|ottavi|quarti|semifinale|finale/i.test(info.comp||"");
+      var matchCoppa = !!(m.coppa || /coppa|ottavi|quarti|semifinale|finale/i.test(m.fase||"") || /coppa/i.test(m.lega||""));
+      if(cardCoppa === matchCoppa) score += 10;
+      if(score > bestScore){ bestScore = score; best = m; }
+    }
+    return best;
+  }
+
   function prendiSquadre(card){
-    // 1) Settimana: <b>Casa vs Tras</b>
     var b = card.querySelector("b");
     if(b && (b.textContent||"").indexOf(" vs ")>=0){
       var p = (b.textContent||"").split(" vs ");
       return [p[0].trim(), p[1].trim()];
     }
-    // 2) Prossime: .mTeams > span Casa, span vs, span Tras
     var teams = card.querySelector(".mTeams");
     if(teams){
       var spans = [];
@@ -9185,13 +9236,15 @@ var nb = notizieBanner()[idxBanner];
     }
     return null;
   }
+
   document.addEventListener("click", function(e){
     if(e.target.closest("button")) return;
     var card = e.target.closest("#upcomingMatches .mCard, #upcomingMatches .row, #mostraAltroScreen .partitaSettimana");
     if(!card) return;
     var sq = prendiSquadre(card);
     if(!sq) return;
-    var m = trovaMatch(sq[0], sq[1]);
+    var info = datiCard(card);
+    var m = trovaMatch(sq[0], sq[1], info);
     if(m) apriDettaglioPartita(m);
   });
 })();

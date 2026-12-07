@@ -9137,19 +9137,44 @@ var nb = notizieBanner()[idxBanner];
     for(var i=0;i<tutte.length;i++){
       if(tutte[i] && tutte[i].casa===casa && tutte[i].tras===tras) return tutte[i];
     }
+    // Coppa di Lega dal tabellone
+    try{
+      var rounds = (window.legaBracket && window.legaBracket.rounds) || [];
+      for(var r=0;r<rounds.length;r++){
+        for(var j=0;j<(rounds[r]||[]).length;j++){
+          var mm = rounds[r][j];
+          if(mm && mm.casa===casa && mm.tras===tras) return mm;
+        }
+      }
+    }catch(e){}
+    return null;
+  }
+  function prendiSquadre(card){
+    // 1) Settimana: <b>Casa vs Tras</b>
+    var b = card.querySelector("b");
+    if(b && (b.textContent||"").indexOf(" vs ")>=0){
+      var p = (b.textContent||"").split(" vs ");
+      return [p[0].trim(), p[1].trim()];
+    }
+    // 2) Prossime: .mTeams > span Casa, span vs, span Tras
+    var teams = card.querySelector(".mTeams");
+    if(teams){
+      var spans = [];
+      teams.querySelectorAll("span").forEach(function(s){
+        var t = (s.textContent||"").trim();
+        if(t && t!=="vs") spans.push(t);
+      });
+      if(spans.length>=2) return [spans[0], spans[1]];
+    }
     return null;
   }
   document.addEventListener("click", function(e){
     if(e.target.closest("button")) return;
-    var card = e.target.closest("#upcomingMatches .row, #mostraAltroScreen .partitaSettimana");
+    var card = e.target.closest("#upcomingMatches .mCard, #upcomingMatches .row, #mostraAltroScreen .partitaSettimana");
     if(!card) return;
-    var txt = card.textContent||"";
-    var parti = txt.split(" vs ");
-    if(parti.length<2) return;
-    var casa = parti[0].trim().split("\n").pop().trim();
-    var tras = parti[1].trim().split("\n")[0].split("Da giocare")[0].split("-")[0].trim();
-    casa = casa.replace(/SERIE A|SERIE B|SERIE B1|SERIE B2|COPPA.*/gi,"").trim();
-    var m = trovaMatch(casa, tras);
+    var sq = prendiSquadre(card);
+    if(!sq) return;
+    var m = trovaMatch(sq[0], sq[1]);
     if(m) apriDettaglioPartita(m);
   });
 })();

@@ -7544,7 +7544,7 @@ function caricaMeteoDett(m){
   box.style.display = "block";
   var campo = String(m.luogo||m.campo||"").toLowerCase();
   var alCoperto = (campo.indexOf("colligiana")>=0 || campo.indexOf("bernino indoor")>=0);
-  var notaCoperto = alCoperto ? "<div class='small' style='margin-bottom:8px'>🏠 Partita al coperto - meteo utile per chi viene da casa</div>" : "";
+  var notaCoperto = "";
   // Data: accetta sia 09/12/2026 sia 2026-12-09
   var ds = String(m.data||"");
   var mm = ds.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);

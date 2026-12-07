@@ -7521,7 +7521,7 @@ function apriDettaglioPartita(m){
   try{ if(window.logoSquadraCal){ logoC = logoSquadraCal(m.casa)||""; logoT = logoSquadraCal(m.tras)||""; } }catch(e){}
   var imgC = logoC ? "<img src='"+logoC+"' onerror=\"this.style.display='none'\">" : "<div style='width:72px;height:72px;border-radius:50%;background:#333;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;margin:auto'>"+(m.casa||"").charAt(0)+"</div>";
   var imgT = logoT ? "<img src='"+logoT+"' onerror=\"this.style.display='none'\">" : "<div style='width:72px;height:72px;border-radius:50%;background:#333;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;margin:auto'>"+(m.tras||"").charAt(0)+"</div>";
-  var ris = (m.golC!=null && m.golT!=null) ? (m.golC+" - "+m.golT) : "VS";
+  var ris = (m.golC!=null && m.golC!=="" && m.golT!=null && m.golT!=="") ? (m.golC+" - "+m.golT) : "VS";
   var h = "<div id='dettPartitaScreen'>"
     + "<button class='chiudiDett' onclick=\"document.getElementById('dettPartitaScreen').remove()\">← TORNA INDIETRO</button>"
     + "<h2 style='margin:0;text-align:center'>Dettaglio Partita</h2>"
@@ -7540,42 +7540,59 @@ function apriDettaglioPartita(m){
 function caricaMeteoDett(m){
   var box = document.getElementById('meteoDett');
   if(!box || !m) return;
+  // Mai nascondere il box, anche se la data è strana
+  box.style.display = "block";
   var campo = String(m.luogo||m.campo||"").toLowerCase();
   var alCoperto = (campo.indexOf("colligiana")>=0 || campo.indexOf("bernino indoor")>=0);
-  var mm = String(m.data||"").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-  if(!mm){ box.style.display="none"; return; }
-  var dm = new Date(parseInt(mm[3]), parseInt(mm[2])-1, parseInt(mm[1]));
+  var notaCoperto = alCoperto ? "<div class='small' style='margin-bottom:8px'>🏠 Partita al coperto - meteo utile per chi viene da casa</div>" : "";
+  // Data: accetta sia 09/12/2026 sia 2026-12-09
+  var ds = String(m.data||"");
+  var mm = ds.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  var dm = null;
+  if(mm){ dm = new Date(parseInt(mm[3]), parseInt(mm[2])-1, parseInt(mm[1])); }
+  else {
+    var mm2 = ds.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if(mm2) dm = new Date(parseInt(mm2[1]), parseInt(mm2[2])-1, parseInt(mm2[3]));
+  }
+  if(!dm || isNaN(dm.getTime())){
+    box.innerHTML = notaCoperto + "<span class='small'>Meteo non disponibile - data non valida: " + ds + "</span>";
+    return;
+  }
   var oggi = new Date(); oggi.setHours(0,0,0,0);
   var diff = Math.round((dm - oggi)/86400000);
   if(diff < 0 || diff > 3){
-    box.innerHTML = "<div class='small'>Meteo disponibile da 3 giorni prima della partita</div>";
+    box.innerHTML = notaCoperto + "<div class='small'>Meteo disponibile da 3 giorni prima della partita</div>";
     return;
   }
+  box.innerHTML = notaCoperto + "<span class='small'>⏳ Carico meteo Open-Meteo per " + ds + "...</span>";
   var lat = 43.428, lon = 11.118;
   var dataISO = dm.getFullYear()+"-"+String(dm.getMonth()+1).padStart(2,"0")+"-"+String(dm.getDate()).padStart(2,"0");
   var oraMatch = parseInt(String(m.ora||"20:30").split(":")[0]) || 20;
-  var url = "https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&hourly=temperature_2m,apparent_temperature,precipitation_probability,wind_speed_10m,relative_humidity_2m,weathercode&start_date="+dataISO+"&end_date="+dataISO+"&timezone=Europe%2FRome";
-  fetch(url).then(function(r){ return r.json(); }).then(function(j){
+  // Uso daily + hourly, così se hourly fallisce ho comunque i dati del giorno
+  var url = "https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weathercode,wind_speed_10m_max&hourly=temperature_2m,apparent_temperature,precipitation_probability,wind_speed_10m,relative_humidity_2m,weathercode&start_date="+dataISO+"&end_date="+dataISO+"&timezone=Europe%2FRome";
+  fetch(url).then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); }).then(function(j){
     var h = j.hourly||{};
+    var d = j.daily||{};
     var idx = (h.time||[]).findIndex(function(t){ return t.indexOf("T"+String(oraMatch).padStart(2,"0")+":")>=0; });
-    if(idx<0) idx = 0;
-    var temp = h.temperature_2m ? h.temperature_2m[idx] : "-";
-    var perc = h.apparent_temperature ? h.apparent_temperature[idx] : "-";
-    var pioggia = h.precipitation_probability ? h.precipitation_probability[idx] : "-";
-    var vento = h.wind_speed_10m ? h.wind_speed_10m[idx] : "-";
-    var umi = h.relative_humidity_2m ? h.relative_humidity_2m[idx] : "-";
-    var code = h.weathercode ? h.weathercode[idx] : 0;
+    if(idx<0) idx = 12;
+    var temp = (h.temperature_2m && h.temperature_2m[idx]!=null) ? h.temperature_2m[idx] : (d.temperature_2m_max ? d.temperature_2m_max[0] : "-");
+    var perc = (h.apparent_temperature && h.apparent_temperature[idx]!=null) ? h.apparent_temperature[idx] : temp;
+    var pioggia = (h.precipitation_probability && h.precipitation_probability[idx]!=null) ? h.precipitation_probability[idx] : (d.precipitation_probability_max ? d.precipitation_probability_max[0] : "-");
+    var vento = (h.wind_speed_10m && h.wind_speed_10m[idx]!=null) ? h.wind_speed_10m[idx] : (d.wind_speed_10m_max ? d.wind_speed_10m_max[0] : "-");
+    var umi = (h.relative_humidity_2m && h.relative_humidity_2m[idx]!=null) ? h.relative_humidity_2m[idx] : "-";
+    var code = (h.weathercode && h.weathercode[idx]!=null) ? h.weathercode[idx] : (d.weathercode ? d.weathercode[0] : 0);
     var desc = (code===0||code===1) ? "Sereno / Nubi sparse" : (code===2) ? "Nuvoloso" : (code===3) ? "Coperto" : (code>=51) ? "Pioggia" : "Nuvoloso";
     var icona = (code===0||code===1) ? "🌙" : (code===2) ? "⛅" : "☁️";
     var oraAgg = new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
-    var notaCoperto = alCoperto ? "<div class='small' style='margin-bottom:8px'>🏠 Partita al coperto - meteo utile per chi viene da casa</div>" : "";
     box.innerHTML = notaCoperto
-      + "<div style='font-weight:900;color:#facc15'>METEO A "+String(m.luogo||m.campo||"").toUpperCase()+" - "+(m.data||"")+" ORE "+(m.ora||"")+" - Open-Meteo</div>"
+      + "<div style='font-weight:900;color:#facc15'>METEO A "+String(m.luogo||m.campo||"").toUpperCase()+" - "+ds+" ORE "+(m.ora||"")+" - Open-Meteo</div>"
       + "<div style='display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px'><span style='font-size:36px'>"+icona+"</span><b style='font-size:32px'>"+temp+"°</b><span>"+desc+"</span></div>"
       + "<div class='small' style='margin-top:6px'>Percepita "+perc+"° • Pioggia "+pioggia+"% • Vento "+vento+" km/h • Umidità "+umi+"%</div>"
       + "<div class='small' style='margin-top:6px'>Aggiornato alle "+oraAgg+" • Fonte: Open-Meteo (ECMWF IFS 9km)</div>"
       + "<a href='https://www.3bmeteo.com/meteo/colle+di+val+d%27elsa' target='_blank' style='display:block;margin-top:10px;padding:10px;border-radius:10px;background:#facc15;color:#000;font-weight:900;text-decoration:none'>Vedi dettaglio su 3B Meteo</a>";
-  }).catch(function(){ box.innerHTML = "<span class='small'>Meteo non disponibile</span>"; });
+  }).catch(function(err){
+    box.innerHTML = notaCoperto + "<span class='small'>Meteo non disponibile - " + (err && err.message ? err.message : "errore rete") + "</span><br><a href='https://www.3bmeteo.com/meteo/colle+di+val+d%27elsa' target='_blank' style='display:block;margin-top:10px;padding:10px;border-radius:10px;background:#facc15;color:#000;font-weight:900;text-decoration:none'>Vedi dettaglio su 3B Meteo</a>";
+  });
 }
 </script>
 <script>

@@ -4226,7 +4226,8 @@ function legaBracketHtml2(isAdmin){
   var h='<div class="card" style="border-color:#facc15"><h3><img src="coppa-di-lega.png" style="height:28px;width:auto;vertical-align:middle;margin-right:8px">Coppa di Lega - Tabellone</h3></p><div id="legaBracketScroll" style="display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory">';
   for(var r=0;r<legaBracket.rounds.length;r++){
     var cnt=legaBracket.rounds[r].length;
-    h+='<div style="min-width:86vw;max-width:86vw;flex:none;scroll-snap-align:start"><h4 style="text-align:center">'+legaRoundName(cnt*2)+'</h4>';
+        var dist = r===0 ? 'flex-start' : 'space-around';
+    h+='<div style="min-width:86vw;max-width:86vw;flex:none;scroll-snap-align:start;display:flex;flex-direction:column"><h4 style="text-align:center">'+legaRoundName(cnt*2)+'</h4><div style="flex:1;display:flex;flex-direction:column;justify-content:'+dist+'">';
     for(var m=0;m<cnt;m++){
       var mm=legaBracket.rounds[r][m];
       var casa=mm.casa||"—"; var tras=mm.tras||"—";
@@ -4238,8 +4239,8 @@ function legaBracketHtml2(isAdmin){
       else if(casa==="—"||tras==="—"){ h+='<div class="small" style="text-align:center">In attesa</div>'; }
       else if(isAdmin){ h+='<div style="display:flex;gap:6px;margin-top:8px"><input id="legaGolC'+r+'_'+m+'" type="number" placeholder="Casa"><input id="legaGolT'+r+'_'+m+'" type="number" placeholder="Trasf."><button type="button" onclick="legaSetRisultato('+r+','+m+')">Salva</button></div>'; }
       else { h+='<div style="text-align:center"><span class="badge">Da giocare</span></div>'; }
-      h+='</div>';
-    }
+    h+='</div>';
+    h+='</div></div>';
     h+='</div>';
   }
   h+='</div></div>'; h+='<div style="display:flex;align-items:center;justify-content:center;gap:14px;margin-top:10px"><button onclick="document.getElementById(\'legaBracketScroll\').scrollBy({left:-window.innerWidth*0.86,behavior:\'smooth\'})" style="background:#222;color:#fff;border:1px solid #444;border-radius:50%;width:38px;height:38px;font-size:18px">‹</button><span style="color:#aaa;font-size:13px">Scorri per il prossimo turno</span><button onclick="document.getElementById(\'legaBracketScroll\').scrollBy({left:window.innerWidth*0.86,behavior:\'smooth\'})" style="background:#FFD700;color:#000;border:none;border-radius:50%;width:38px;height:38px;font-size:18px">›</button></div>'; return h;

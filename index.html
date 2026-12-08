@@ -4226,7 +4226,8 @@ function legaBracketHtml2(isAdmin){
   var h='<div class="card" style="border-color:#facc15"><h3><img src="coppa-di-lega.png" style="height:28px;width:auto;vertical-align:middle;margin-right:8px">Coppa di Lega - Tabellone</h3></p><div id="legaBracketScroll" style="display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory">';
   for(var r=0;r<legaBracket.rounds.length;r++){
     var cnt=legaBracket.rounds[r].length;
-    h+='<div style="min-width:86vw;max-width:86vw;flex:none;scroll-snap-align:start"><h4 style="text-align:center">'+legaRoundName(cnt*2)+'</h4>';
+        var padTop = (legaBracket.rounds[0].length - cnt) * 65;
+    h+='<div style="min-width:86vw;max-width:86vw;flex:none;scroll-snap-align:start;padding-top:'+padTop+'px"><h4 style="text-align:center">'+legaRoundName(cnt*2)+'</h4>';
     for(var m=0;m<cnt;m++){
       var mm=legaBracket.rounds[r][m];
       var casa=mm.casa||"—"; var tras=mm.tras||"—";

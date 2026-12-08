@@ -3435,16 +3435,18 @@ var f=fasi[fi];
 var fm=list.filter(function(m){return m.fase===f;});
   fm.sort(function(a,b){function k(x){var d=(x.data||"");if(d.indexOf("/")>=0){var p=d.split("/");d=p[2]+"-"+p[1]+"-"+p[0];}return d+" "+(x.ora||"");}var ka=k(a),kb=k(b);return ka<kb?-1:ka>kb?1:0;});
 if(!fm.length)continue;
-html+="<div class='faseTitle'>"+f+" - "+curCoppa+"</div>";
+html+="<div class='faseTitle'>"+f+" - "+curCoppa+"</div><div style='display:flex;flex-direction:column;justify-content:center;min-height:"+(fm.length<=1?"50vh":fm.length<=2?"55vh":"auto")+"'>";
 for(var fj=0;fj<fm.length;fj++){
 var cm=fm[fj];
 var w=coppaWinner(cm);
-html+="<div class='row'><div><b>"+cm.casa+" vs "+cm.tras+"</b><br><span class='small'>"+cm.data+" "+cm.ora+" - "+cm.luogo+"</span>";
-if(w)html+="<br><span class='small'>Passa: "+w+"</span>";
-html+="</div><div>";
-if(cm.stato==="Giocata")html+="<b>"+cm.golC+"-"+cm.golT+"</b>";
-else html+="<span class='badge'>Da giocare</span>";
-html+="</div></div>";
+var isWinC=(cm.stato==="Giocata"&&w===cm.casa); var isWinT=(cm.stato==="Giocata"&&w===cm.tras); var colC=cm.stato==="Giocata"?(isWinC?"#22c55e":"#9ca3af"):"#fff"; var colT=cm.stato==="Giocata"?(isWinT?"#22c55e":"#9ca3af"):"#fff";
+html+="<div style='background:#111827;border:1px solid #374151;border-radius:12px;padding:10px;margin-bottom:10px'><div style='display:grid;grid-template-columns:32px 1fr 32px;align-items:center;gap:8px'>"+logoHtml(cm.casa)+"<b style='text-align:center;color:"+colC+"'>"+cm.casa+"</b><span style='font-weight:900;font-size:18px;text-align:right;color:"+colC+"'>"+(cm.stato==="Giocata"?cm.golC:"")+"</span></div><div style='text-align:center;color:#6b7280;font-size:12px;margin:2px 0'>VS</div><div style='display:grid;grid-template-columns:32px 1fr 32px;align-items:center;gap:8px'>"+logoHtml(cm.tras)+"<b style='text-align:center;color:"+colT+"'>"+cm.tras+"</b><span style='font-weight:900;font-size:18px;text-align:right;color:"+colT+"'>"+(cm.stato==="Giocata"?cm.golT:"")+"</span></div>";
+if(cm.rigori)html+="<div style='text-align:center;color:#facc15;font-size:12px;margin-top:4px'>"+cm.rigori+" dcr</div>";
+html+="<div class='small' style='text-align:center;margin-top:4px'>📅 "+cm.data+" "+cm.ora+" - "+cm.luogo+"</div>";
+if(cm.stato==="Giocata"){} else html+="<div style='text-align:center;margin-top:6px'><span class='badge'>Da giocare</span></div>";
+html+="</div>";
+}
+html+="</div>";
 }
 }
 if(!html)html=""
@@ -4226,7 +4228,7 @@ function legaBracketHtml2(isAdmin){
   var h='<div class="card" style="border-color:#facc15"><h3><img src="coppa-di-lega.png" style="height:28px;width:auto;vertical-align:middle;margin-right:8px">Coppa di Lega - Tabellone</h3></p><div id="legaBracketScroll" style="display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory">';
   for(var r=0;r<legaBracket.rounds.length;r++){
     var cnt=legaBracket.rounds[r].length;
-    h+='<div style="min-width:86vw;max-width:86vw;flex:none;scroll-snap-align:start"><h4 style="text-align:center">'+legaRoundName(cnt*2)+'</h4>';
+    h+='<div style="min-width:86vw;max-width:86vw;flex:none;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;min-height:75vh"><h4 style="text-align:center">'+legaRoundName(cnt*2)+'</h4>';
     for(var m=0;m<cnt;m++){
       var mm=legaBracket.rounds[r][m];
       var casa=mm.casa||"—"; var tras=mm.tras||"—";

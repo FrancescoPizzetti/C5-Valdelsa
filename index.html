@@ -1633,13 +1633,17 @@ function coppaPropaga(coppa){
       var w=coppaVincitoreEffettivo(m2);
       if(w) vinc.push(w);
     }
-    if(!vinc.length && !squadreBye.length) continue;
-        // Intercala BYE e vincenti: BYE1 vs Vinc1, BYE2 vs Vinc2
-    // BYE vanno nel primo turno DOPO che esiste davvero, non per forza Sedicesimi
+        if(!vinc.length && !squadreBye.length) continue;
+    // Trova il primo turno vero di questa coppa, le BYE vanno nel turno DOPO quello
+    var _primaFase="";
+    for(var _pf=0;_pf<ordine.length;_pf++){
+      for(var _pm=0;_pm<coppaMatches.length;_pm++){
+        if(coppaMatches[_pm].coppa===coppa && coppaMatches[_pm].fase===ordine[_pf]){ _primaFase=ordine[_pf]; break; }
+      }
+      if(_primaFase) break;
+    }
     var coda=[];
-    var _haDopo=false;
-    for(var _hh=0;_hh<coppaMatches.length;_hh++){ if(coppaMatches[_hh].coppa===coppa && coppaMatches[_hh].fase===faseDopo) _haDopo=true; }
-    if(squadreBye.length && _haDopo){
+    if(squadreBye.length && fase===_primaFase){
       var maxC=Math.max(squadreBye.length, vinc.length);
       for(var k=0;k<maxC;k++){
         if(squadreBye[k]) coda.push(squadreBye[k]);
@@ -3356,7 +3360,6 @@ return "<b>"+a+" - "+b+"</b>";
   }
   h+='</div></div>';
   return h;
-  }
   }
   function render(){
   var _isCamp=['Serie A','Serie B','Serie B1','Serie B2'].includes(el('fLegaMatch').value); if(el('fGiornata')){el('fGiornata').style.display=_isCamp?'':'none'; if(el('fGiornata').previousElementSibling) el('fGiornata').previousElementSibling.style.display=_isCamp?'':'none'; if(!_isCamp) el('fGiornata').value='';}if(el('fSpeculare')){var _isA=el('fLegaMatch').value==='Serie A'; if(el('fSpeculare').parentElement) el('fSpeculare').parentElement.style.display=_isA?'':'none'; if(!_isA) el('fSpeculare').checked=false;}

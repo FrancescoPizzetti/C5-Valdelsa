@@ -1645,10 +1645,10 @@ function coppaPropaga(coppa){
     var coda=[];
     if(squadreBye.length && fase===_primaFase){
       var maxC=Math.max(squadreBye.length, vinc.length);
-      for(var k=0;k<maxC;k++){
-        if(squadreBye[k]) coda.push(squadreBye[k]);
-        if(vinc[k]) coda.push(vinc[k]);
-      }
+            for(var k=0;k<maxC;k++){
+        coda.push(squadreBye[k]||"");
+        coda.push(vinc[k]||"");
+  }
           squadreBye=[];
     } else {
       coda=vinc;
@@ -1713,6 +1713,7 @@ function generaTabellone(coppa, squadre){
   if(n===4){ fasePrimoTurno = "Semifinale"; }
   else if(n===6){ fasePrimoTurno = "Quarti di Finale"; }
   else if(n===8){ fasePrimoTurno = "Quarti di Finale"; }
+  else if(n===3){ fasePrimoTurno = "Semifinale"; }
   else if(n>8){
     // Per n > 8, il primo turno è quello con più squadre
     // es: 30 -> Sedicesimi, 14 -> Ottavi, 18 -> Ottavi, ecc.
@@ -1748,6 +1749,7 @@ function generaTabellone(coppa, squadre){
   if(n===4){ fasiDopo = ["Finale"]; }
   else if(n===6){ fasiDopo = ["Semifinale","Semifinale","Finale"]; }
   else if(n===8){ fasiDopo = ["Semifinale","Semifinale","Finale"]; }
+  else if(n===3){ fasiDopo = ["Finale"]; }
   else if(n>8){
     // Costruiamo a ritroso dalla Finale
     var squadreInTurno = potenza / 2; // es: 30 -> potenza 32 -> 16 in Ottavi

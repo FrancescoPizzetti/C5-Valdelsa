@@ -1355,6 +1355,9 @@ lastBackup.players=JSON.parse(JSON.stringify(players));
 lastBackup.teams=JSON.parse(JSON.stringify(teams));
 lastBackup.primaFaseB=JSON.parse(JSON.stringify(primaFaseB));
 lastBackup.squalificheDisciplinari=JSON.parse(JSON.stringify(squalificheDisciplinari));
+lastBackup.legaBracket=JSON.parse(JSON.stringify(legaBracket));
+lastBackup.teamTitles=JSON.parse(JSON.stringify(teamTitles));
+lastBackup.indTitles=JSON.parse(JSON.stringify(indTitles));
 var cl=calc();
 var clA=cl.filter(function(x){return teamLeague(x[0])==="Serie A";});
 var clB=cl.filter(function(x){return teamLeague(x[0])==="Serie B";});
@@ -1383,6 +1386,10 @@ function assegnaIndAuto(nome, squadra, trofeo){
 if(capA) assegnaIndAuto(capA.n, capA.t, "Capocannoniere Serie A");
 if(capB) assegnaIndAuto(capB.n, capB.t, "Capocannoniere Serie B");
 var vincCoppa=coppaWinners("Coppa di Lega","Finale")[0]||"";
+if(!vincCoppa && typeof legaBracket!=="undefined" && legaBracket && legaBracket.rounds && legaBracket.rounds.length){
+  var lrLega=legaBracket.rounds[legaBracket.rounds.length-1];
+  if(lrLega && lrLega[0] && lrLega[0].winner && lrLega[0].winner!=="BYE") vincCoppa=lrLega[0].winner;
+}
 var partsAnno=stag.split("/");
 var annoTitolo=2026;
 if(partsAnno.length===2)annoTitolo=parseInt(partsAnno[1]);
@@ -1400,7 +1407,7 @@ var campB="";
 if(clB1.length)campB=campioneLega("Serie B1",clB1);
 else if(clB[0])campB=campioneLega("Serie B",clB);
 if(campA)assegnaAuto(campA,"Serie A");
-if(clB1.length)assegnaAuto(campB,"Serie B1");
+if(clB1.length)assegnaAuto(campB,"Serie B");
 else if(clB[0])assegnaAuto(campB,"Serie B");
 // B2: niente trofeo. Solo la B1 vale come trofeo Serie B.
 var vm=coppaWinners("Coppa Mitropa","Finale")[0]||"";
@@ -1477,6 +1484,7 @@ for(var i45=0;i45<nomi45.length;i45++){
 }
 matches=[];
 coppaMatches=[];
+legaBracket={size:0,slots:[],rounds:[],anno:0};
 disciplina={};
 primaFaseB={};
 squalificheDisciplinari=[];
@@ -1512,11 +1520,14 @@ if(lastBackup.squalificheDisciplinari) squalificheDisciplinari=lastBackup.squali
 players=lastBackup.players;
 teams=lastBackup.teams;
 primaFaseB=lastBackup.primaFaseB||{};
+if(lastBackup.legaBracket) legaBracket=JSON.parse(JSON.stringify(lastBackup.legaBracket));
+if(lastBackup.teamTitles) teamTitles=lastBackup.teamTitles;
+if(lastBackup.indTitles) indTitles=lastBackup.indTitles;
 if(storico.length>0)storico.shift();
 lastBackup=null;
 save();
 alert("Ripristinato!");
-}
+  }
 function delStorico(i){
 if(!confirm("Cancellare questo storico?"))return;
 storico.splice(i,1);
@@ -1941,7 +1952,7 @@ function assegnaTitoliStagioneCorrente(){
   var clB1=cl.filter(function(x){return teamLeague(x[0])==="Serie B1";});
   var clB2=cl.filter(function(x){return teamLeague(x[0])==="Serie B2";});
   if(clA[0]) assegnaAuto(clA[0][0],"Serie A");
-  if(clB1[0]) assegnaAuto(clB1[0][0],"Serie B1");
+    if(clB1[0]) assegnaAuto(clB1[0][0],"Serie B");
   // B2: niente trofeo. Solo la B1 vale come trofeo Serie B.
   var vLega=coppaWinners("Coppa di Lega","Finale")[0]||"";
   var vMit=coppaWinners("Coppa Mitropa","Finale")[0]||"";

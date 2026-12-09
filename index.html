@@ -1634,14 +1634,18 @@ function coppaPropaga(coppa){
       if(w) vinc.push(w);
     }
     if(!vinc.length && !squadreBye.length) continue;
-    // Intercala BYE e vincenti: BYE1 vs Vinc1, BYE2 vs Vinc2
+        // Intercala BYE e vincenti: BYE1 vs Vinc1, BYE2 vs Vinc2
+    // BYE vanno nel primo turno DOPO che esiste davvero, non per forza Sedicesimi
     var coda=[];
-    if(f===0 && squadreBye.length){
+    var _haDopo=false;
+    for(var _hh=0;_hh<coppaMatches.length;_hh++){ if(coppaMatches[_hh].coppa===coppa && coppaMatches[_hh].fase===faseDopo) _haDopo=true; }
+    if(squadreBye.length && _haDopo){
       var maxC=Math.max(squadreBye.length, vinc.length);
       for(var k=0;k<maxC;k++){
         if(squadreBye[k]) coda.push(squadreBye[k]);
         if(vinc[k]) coda.push(vinc[k]);
       }
+          squadreBye=[];
     } else {
       coda=vinc;
     }
@@ -1652,7 +1656,6 @@ function coppaPropaga(coppa){
       if(!nxt.casa) nxt.casa=coda.shift();
       if(coda.length && !nxt.tras) nxt.tras=coda.shift();
     }
-    squadreBye=[];
   }
   }
 // ===== COPPA DI LEGA - TABELLONE NUOVO =====
@@ -3316,6 +3319,7 @@ if(m.stato!=="Giocata")return "<span class='badge'>Da giocare</span>";
 var a=parseInt(m.golC);
 var b=parseInt(m.golT);
 return "<b>"+a+" - "+b+"</b>";
+  }
   function coppaBracketHtml(coppaNome){
   if(!coppaNome || coppaNome==="Coppa di Lega") return "";
   var ordine=["Sedicesimi di Finale","Ottavi di Finale","Quarti di Finale","Semifinale","Finale"];
@@ -3353,7 +3357,8 @@ return "<b>"+a+" - "+b+"</b>";
   h+='</div></div>';
   return h;
   }
-  }function render(){
+  }
+  function render(){
   var _isCamp=['Serie A','Serie B','Serie B1','Serie B2'].includes(el('fLegaMatch').value); if(el('fGiornata')){el('fGiornata').style.display=_isCamp?'':'none'; if(el('fGiornata').previousElementSibling) el('fGiornata').previousElementSibling.style.display=_isCamp?'':'none'; if(!_isCamp) el('fGiornata').value='';}if(el('fSpeculare')){var _isA=el('fLegaMatch').value==='Serie A'; if(el('fSpeculare').parentElement) el('fSpeculare').parentElement.style.display=_isA?'':'none'; if(!_isA) el('fSpeculare').checked=false;}
 fixTeams();
   renderStrips();

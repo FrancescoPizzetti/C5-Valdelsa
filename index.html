@@ -3316,6 +3316,43 @@ if(m.stato!=="Giocata")return "<span class='badge'>Da giocare</span>";
 var a=parseInt(m.golC);
 var b=parseInt(m.golT);
 return "<b>"+a+" - "+b+"</b>";
+  function coppaBracketHtml(coppaNome){
+  if(!coppaNome || coppaNome==="Coppa di Lega") return "";
+  var ordine=["Sedicesimi di Finale","Ottavi di Finale","Quarti di Finale","Semifinale","Finale"];
+  var haQualcosa=false;
+  for(var i=0;i<coppaMatches.length;i++){
+    if(coppaMatches[i].coppa && coppaMatches[i].coppa.indexOf(coppaNome)!==-1 && coppaMatches[i].fase!=="BYE" && coppaMatches[i].fase!=="Girone") haQualcosa=true;
+  }
+  if(!haQualcosa) return "";
+  var h='<div class="card" style="border-color:#facc15"><h3>'+coppaNome+' - Tabellone</h3><div id="coppaBracketScroll" style="display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory">';
+  for(var f=0;f<ordine.length;f++){
+    var fase=ordine[f];
+    var fm=[];
+    for(var j=0;j<coppaMatches.length;j++){
+      var m=coppaMatches[j];
+      if(m.coppa && m.coppa.indexOf(coppaNome)!==-1 && m.fase===fase) fm.push(m);
+    }
+    if(!fm.length) continue;
+    h+='<div style="min-width:190px;flex:1"><h4 style="text-align:center">'+fase+'</h4>';
+    for(var k=0;k<fm.length;k++){
+      var mm=fm[k];
+      var casa=mm.casa||"—", tras=mm.tras||"—";
+      var w=coppaVincitoreEffettivo ? coppaVincitoreEffettivo(mm) : coppaWinner(mm);
+      h+='<div style="background:#111827;border:1px solid #374151;border-radius:12px;padding:8px;margin-bottom:10px;text-align:center"><div><b>'+casa+'</b></div><div>vs</div><div><b>'+tras+'</b></div>';
+      if(mm.stato==="Giocata"){
+        h+='<div style="text-align:center;margin-top:6px"><b>'+mm.golC+" - "+mm.golT+'</b> ✅ '+(w||"")+'</div>';
+      } else if(casa==="—" || tras==="—"){
+        h+='<div class="small" style="text-align:center">In attesa</div>';
+      } else {
+        h+='<div style="text-align:center"><span class="badge">Da giocare</span></div>';
+      }
+      h+='</div>';
+    }
+    h+='</div>';
+  }
+  h+='</div></div>';
+  return h;
+  }
   }function render(){
   var _isCamp=['Serie A','Serie B','Serie B1','Serie B2'].includes(el('fLegaMatch').value); if(el('fGiornata')){el('fGiornata').style.display=_isCamp?'':'none'; if(el('fGiornata').previousElementSibling) el('fGiornata').previousElementSibling.style.display=_isCamp?'':'none'; if(!_isCamp) el('fGiornata').value='';}if(el('fSpeculare')){var _isA=el('fLegaMatch').value==='Serie A'; if(el('fSpeculare').parentElement) el('fSpeculare').parentElement.style.display=_isA?'':'none'; if(!_isA) el('fSpeculare').checked=false;}
 fixTeams();
@@ -3524,7 +3561,9 @@ html+="</div></div>";
 }
 }
 if(!html)html=""
-el('coppeList').innerHTML=html;
+var _bracketCoppa=coppaBracketHtml(curCoppa);
+if(_bracketCoppa) el('coppeList').innerHTML=_bracketCoppa;
+else el('coppeList').innerHTML=html;
 if(curCoppa==='Coppa di Lega'&&legaBracket&&legaBracket.size>0){ el('coppeList').innerHTML=legaBracketHtml(false)+el('coppeList').innerHTML; }
 }
 if(el('coppeTutte')){

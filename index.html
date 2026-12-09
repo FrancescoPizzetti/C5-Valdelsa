@@ -1602,7 +1602,59 @@ function _nomeFaseDaTurno(numeroSquadreNelTurno){
   if(numeroSquadreNelTurno===32) return "Sedicesimi di Finale";
   return "Turno da "+numeroSquadreNelTurno;
 }
-
+function coppaVincitoreEffettivo(m){
+  if(!m || m.stato!=="Giocata") return "";
+  var a=parseInt(m.golC), b=parseInt(m.golT);
+  if(!isNaN(a) && !isNaN(b)){
+    if(a>b) return m.casa;
+    if(b>a) return m.tras;
+    if(m.vincRigori) return m.vincRigori;
+  }
+  if(m.vincRigori) return m.vincRigori;
+  return "";
+}
+function coppaPropaga(coppa){
+  var ordine=["Sedicesimi di Finale","Ottavi di Finale","Quarti di Finale","Semifinale","Finale"];
+  // 1) BYE: prendi le squadre BYE e cancellale come finte partite
+  var squadreBye=[];
+  for(var i=coppaMatches.length-1;i>=0;i--){
+    var mm=coppaMatches[i];
+    if(mm.coppa!==coppa || mm.fase!=="BYE") continue;
+    if(mm.casa && mm.casa!=="BYE" && mm.casa!=="") squadreBye.push(mm.casa);
+    coppaMatches.splice(i,1);
+  }
+  // 2) Per ogni turno, prendi le vincenti e mettile nel turno dopo
+  for(var f=0; f<ordine.length-1; f++){
+    var fase=ordine[f], faseDopo=ordine[f+1];
+    var vinc=[];
+    for(var j=0;j<coppaMatches.length;j++){
+      var m2=coppaMatches[j];
+      if(m2.coppa!==coppa || m2.fase!==fase) continue;
+      var w=coppaVincitoreEffettivo(m2);
+      if(w) vinc.push(w);
+    }
+    if(!vinc.length && !squadreBye.length) continue;
+    // Intercala BYE e vincenti: BYE1 vs Vinc1, BYE2 vs Vinc2
+    var coda=[];
+    if(f===0 && squadreBye.length){
+      var maxC=Math.max(squadreBye.length, vinc.length);
+      for(var k=0;k<maxC;k++){
+        if(squadreBye[k]) coda.push(squadreBye[k]);
+        if(vinc[k]) coda.push(vinc[k]);
+      }
+    } else {
+      coda=vinc;
+    }
+    if(!coda.length) continue;
+    for(var q=0;q<coppaMatches.length && coda.length;q++){
+      var nxt=coppaMatches[q];
+      if(nxt.coppa!==coppa || nxt.fase!==faseDopo) continue;
+      if(!nxt.casa) nxt.casa=coda.shift();
+      if(coda.length && !nxt.tras) nxt.tras=coda.shift();
+    }
+    squadreBye=[];
+  }
+  }
 // ===== COPPA DI LEGA - TABELLONE NUOVO =====
 function legaRoundName(n){ if(typeof _nomeFaseDaTurno==="function") return _nomeFaseDaTurno(n); if(n===2)return "Finale"; if(n===4)return "Semifinale"; if(n===8)return "Quarti di Finale"; if(n===16)return "Ottavi di Finale"; if(n===32)return "Sedicesimi di Finale"; return "Turno da "+n; }
 function legaTeamsList(){ var out=[]; for(var i=0;i<teams.length;i++){ if(teams[i]&&teams[i].n) out.push(teams[i].n); } return out; }
@@ -1703,9 +1755,9 @@ function generaTabellone(coppa, squadre){
   for(var f=0; f<fasiDopo.length; f++){
     coppaMatches.push({coppa:coppa, fase:fasiDopo[f], casa:"", tras:"", data:"", ora:"", luogo:"", golC:"", golT:"", stato:"Programmata", rigori:"", vincRigori:""});
   }
-
+  coppaPropaga(coppa);
   save();
-  alert(coppa+" creata!\nPrimo turno: "+partitePrimoTurno+" partite "+fasePrimoTurno+"\nBYE: "+bye+"\nOra vai in Admin > Coppe e compila le caselle vuote con la tendina.");
+  alert(coppa+" creata!\nPrimo turno: "+partitePrimoTurno+" partite "+fasePrimoTurno+"\nBYE: "+bye+" (già in Semifinale)\nOra metti solo i risultati, le vincenti vanno avanti da sole.");
   return true;
 }
 
@@ -1894,6 +1946,12 @@ function generaTabellonePlayoffB(){
 function generaTabellonePlayout(){
   var cl=calc();
   var clA=cl.filter(function(x){return teamLeague(x[0])==="Serie A";});
+  if(clA.length===13){
+    var s11=clA[10][0], s12=clA[11][0], s13=clA[12][0];
+    if(!confirm("Genero Playout a 3:\n"+s12+" vs "+s13+"\n"+s11+" in Finale (BYE)")) return;
+    generaTabellone("Playout Serie A", [s12,s13,s11]);
+    return;
+  }
   // Playout è speciale: 11a vs 14a, 12a vs 13a in Semifinale, poi Finale tra vincenti
   var s11=clA[10][0], s14=clA[13][0], s12=clA[11][0], s13=clA[12][0];
   if(!confirm("Genero Playout:\n"+s11+" vs "+s14+"\n"+s12+" vs "+s13)) return;
@@ -3144,6 +3202,7 @@ if(window._coppaDaRipristinare){ m.scorers=window._coppaDaRipristinare.scorers; 
 if(m.stato==="Giocata"&&(m.golC===""||m.golT==="")){alert("Se è Giocata metti il risultato!");return;}
 if(m.stato==="Programmata"){m.golC="";m.golT="";}
 coppaMatches.push(m);
+coppaPropaga(coppa);
 save();
 alert("Coppa salvata!");
 if(el('fCoppaGolC'))el('fCoppaGolC').value="";

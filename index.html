@@ -1358,11 +1358,17 @@ lastBackup.squalificheDisciplinari=JSON.parse(JSON.stringify(squalificheDiscipli
 lastBackup.legaBracket=JSON.parse(JSON.stringify(legaBracket));
 lastBackup.teamTitles=JSON.parse(JSON.stringify(teamTitles));
 lastBackup.indTitles=JSON.parse(JSON.stringify(indTitles));
+lastBackup.spareggi=JSON.parse(JSON.stringify(spareggi));
+lastBackup.vincitoreSpareggio=JSON.parse(JSON.stringify(vincitoreSpareggio));
 var cl=calc();
 var clA=cl.filter(function(x){return teamLeague(x[0])==="Serie A";});
 var clB=cl.filter(function(x){return teamLeague(x[0])==="Serie B";});
 var clB1=cl.filter(function(x){return teamLeague(x[0])==="Serie B1";});
 var clB2=cl.filter(function(x){return teamLeague(x[0])==="Serie B2";});
+var partsAnno=stag.split("/");
+var annoTitolo=2026;
+if(partsAnno.length===2)annoTitolo=parseInt(partsAnno[1]);
+if(isNaN(annoTitolo))annoTitolo=2026;
 function golCampionato(p){
   var tot = p.base || 0;
   for(var mi=0; mi<matches.length; mi++){
@@ -1390,10 +1396,6 @@ if(!vincCoppa && typeof legaBracket!=="undefined" && legaBracket && legaBracket.
   var lrLega=legaBracket.rounds[legaBracket.rounds.length-1];
   if(lrLega && lrLega[0] && lrLega[0].winner && lrLega[0].winner!=="BYE") vincCoppa=lrLega[0].winner;
 }
-var partsAnno=stag.split("/");
-var annoTitolo=2026;
-if(partsAnno.length===2)annoTitolo=parseInt(partsAnno[1]);
-if(isNaN(annoTitolo))annoTitolo=2026;
 function assegnaAuto(squadra,trofeo){
 if(!squadra)return;
 var esiste=false;
@@ -1488,6 +1490,8 @@ legaBracket={size:0,slots:[],rounds:[],anno:0};
 disciplina={};
 primaFaseB={};
 squalificheDisciplinari=[];
+spareggi=[];
+vincitoreSpareggio={};
 var ns=teamNames();
 for(var i=0;i<ns.length;i++){ var b45=baseDisciplina(); var d45=decurtazione45[ns[i]]||0; disciplina[ns[i]]=Math.round(b45*(1-d45)); }
 for(var j=0;j<players.length;j++){players[j].g=0;}
@@ -1520,6 +1524,8 @@ if(lastBackup.squalificheDisciplinari) squalificheDisciplinari=lastBackup.squali
 players=lastBackup.players;
 teams=lastBackup.teams;
 primaFaseB=lastBackup.primaFaseB||{};
+if(lastBackup.spareggi) spareggi=JSON.parse(JSON.stringify(lastBackup.spareggi));
+if(lastBackup.vincitoreSpareggio) vincitoreSpareggio=JSON.parse(JSON.stringify(lastBackup.vincitoreSpareggio));
 if(lastBackup.legaBracket) legaBracket=JSON.parse(JSON.stringify(lastBackup.legaBracket));
 if(lastBackup.teamTitles) teamTitles=lastBackup.teamTitles;
 if(lastBackup.indTitles) indTitles=lastBackup.indTitles;

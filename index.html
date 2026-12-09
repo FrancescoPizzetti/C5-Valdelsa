@@ -344,13 +344,13 @@ div:has(> img){
   <img src="supercoppa.png" style="height:48px; width:auto; object-fit:contain; margin-top:8px;">
 </div>
 <div class="subnav">
-<button type="button" id="btnCoppaLega" class="on" onclick="showCoppa('Coppa di Lega')">COPPA DI LEGA</button>
-<button type="button" id="btnCoppaMitropa" onclick="showCoppa('Coppa Mitropa')">MITROPA</button>
-<button type="button" id="btnCoppaCampioni" onclick="showCoppa('Coppa Campioni')">COPPA CAMPIONI</button>
+<button type="button" id="btnCoppaLega" class="on" onclick="showCoppa('Coppa di Lega')"><img src="coppa-di-lega.png" style="height:20px;width:auto;vertical-align:middle;margin-right:6px">COPPA DI LEGA</button>
+<button type="button" id="btnCoppaMitropa" onclick="showCoppa('Coppa Mitropa')"><img src="coppa-mitropa.png" style="height:20px;width:auto;vertical-align:middle;margin-right:6px">MITROPA</button>
+<button type="button" id="btnCoppaCampioni" onclick="showCoppa('Coppa Campioni')"><img src="coppa-campioni.png" style="height:20px;width:auto;vertical-align:middle;margin-right:6px">COPPA CAMPIONI</button>
 <button type="button" id="btnCoppaPlayoff" onclick="showCoppa('Playoff')">PLAYOFF</button>
 <button type="button" id="btnCoppaPlayout" onclick="showCoppa('Playout')">PLAYOUT</button>
-<button type="button" id="btnCoppaConference" onclick="showCoppa('Conference')">CONFERENCE</button>
-<button type="button" id="btnCoppaSupercoppa" onclick="showCoppa('Supercoppa')">SUPERCOPPA</button>
+<button type="button" id="btnCoppaConference" onclick="showCoppa('Conference')"><img src="conference-cup.png" style="height:20px;width:auto;vertical-align:middle;margin-right:6px">CONFERENCE</button>
+<button type="button" id="btnCoppaSupercoppa" onclick="showCoppa('Supercoppa')"><img src="supercoppa.png" style="height:20px;width:auto;vertical-align:middle;margin-right:6px">SUPERCOPPA</button>
 </div>
 <div id="coppeList"></div>
 <div id="coppaQualificate"></div>
@@ -1689,14 +1689,11 @@ function generaTabellone(coppa, squadre){
 function generaTabelloneChampions(){
   var cl=calc();
   var clA=cl.filter(function(x){return teamLeague(x[0])==="Serie A";});
-  var nStr=prompt("Champions: quante squadre? Scrivi 4, 6 o 8.\nDi base sono 6 (prime 6 di A).");
-  var n=parseInt(nStr);
-  if(isNaN(n)) n=6;
-  if(n!==4 && n!==6 && n!==8){ alert("Scegli 4, 6 o 8"); return; }
+  var n=6;
   var sq=clA.slice(0,n).map(function(x){return x[0];});
   if(!confirm("Genero Champions con "+n+" squadre?\n"+sq.join(", ")+"\nDopo puoi cambiare gli abbinamenti a mano in Admin.")) return;
   generaTabellone("Coppa Campioni", sq);
-}
+  }
 function generaTabelloneSupercoppa(){
   function vincitoreDaAlbo(trofeo){
     var best=null;
@@ -1913,12 +1910,8 @@ function generaFasiFinaliA(){
   if(!_partiteFiniteDi("Serie A")){ alert("Serie A non finita. Manca ancora qualche partita da mettere come Giocata."); return; }
   if(_coppaGiaFatta("Playout Serie A") || _coppaGiaFatta("Coppa Campioni") || _coppaGiaFatta("Coppa Mitropa")){ alert("Playout, Champions o Mitropa gia generati."); return; }
   if(!confirm("Genero FASI FINALI A?\nPlayout + Champions + Mitropa")) return;
-  generaTabellone("Playout Serie A", [clA[10][0], clA[13][0], clA[11][0], clA[12][0]]);
-    var nChStr=prompt("Champions: quante squadre? 4, 6 o 8\nDi base sono 6 (prime 6 di A).");
-  var nCh=parseInt(nChStr);
-  if(isNaN(nCh)) nCh=6;
-  if(nCh!==4 && nCh!==6 && nCh!==8){alert("Scegli 4, 6 o 8."); return;}
-  var sqCh=clA.slice(0,nCh).map(function(x){return x[0];});
+    generaTabellonePlayout();
+  var sqCh=clA.slice(0,6).map(function(x){return x[0];});
   generaTabellone("Coppa Campioni", sqCh);
   var sqMi=clA.slice(6,10).map(function(x){return x[0];});
   sqMi=sqMi.concat(clB1.slice(0,2).map(function(x){return x[0];}));
@@ -4768,10 +4761,10 @@ function _nuovaPartitaCoppa(coppa,fase){
     if(clA.length !== 13) return false;
     var s11 = clA[10][0], s12 = clA[11][0], s13 = clA[12][0];
     if(!confirm("Genero PLAYOUT con RITIRATA:\n\n11a " + s11 + " -> DIRETTA IN FINALE\nSemifinale: " + s12 + " vs " + s13 + "\nFinale: " + s11 + " vs Vincente Semifinale\n\nRetrocedono SOLO 2.")) return true;
-    coppaMatches = coppaMatches.filter(function(m){ return m.coppa !== "Playout" && m.coppa !== "Playout Serie A" && m.coppa !== "Playout A"; });
-    function _crea(coppa,fase,casa,tras){ coppaMatches.push({coppa:coppa,fase:fase,casa:casa,tras:tras,data:"",ora:"",luogo:"",golC:"",golT:"",stato:"Da giocare"}); }
-    _crea("Playout","Semifinale",s12,s13);
-    _crea("Playout","Finale",s11,"Vinc. Semifinale");
+        coppaMatches = coppaMatches.filter(function(m){ return m.coppa !== "Playout" && m.coppa !== "Playout Serie A" && m.coppa !== "Playout A"; });
+    function _crea(coppa,fase,casa,tras){ coppaMatches.push({coppa:coppa,fase:fase,casa:casa,tras:tras,data:"",ora:"",luogo:"",golC:"",golT:"",stato:"Programmata"}); }
+    _crea("Playout Serie A","Semifinale",s12,s13);
+    _crea("Playout Serie A","Finale","",s11);
     save(); alert("Playout con ritirata creato!");
     return true;
   }

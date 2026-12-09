@@ -1906,7 +1906,7 @@ function generaFasiFinaliA(){
   var cl=calc();
   var clA=cl.filter(function(x){return teamLeague(x[0])==="Serie A";});
   var clB1=cl.filter(function(x){return teamLeague(x[0])==="Serie B1";});
-  if(clA.length!==14 || clB1.length!==8){ alert("Servono 14 in A e 8 in B1."); return; }
+    if((clA.length!==14 && clA.length!==13) || clB1.length!==8){ alert("Servono 14 in A (13 se c'è una ritirata) e 8 in B1."); return; }
   if(!_partiteFiniteDi("Serie A")){ alert("Serie A non finita. Manca ancora qualche partita da mettere come Giocata."); return; }
   if(_coppaGiaFatta("Playout Serie A") || _coppaGiaFatta("Coppa Campioni") || _coppaGiaFatta("Coppa Mitropa")){ alert("Playout, Champions o Mitropa gia generati."); return; }
   if(!confirm("Genero FASI FINALI A?\nPlayout + Champions + Mitropa")) return;

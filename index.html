@@ -4223,7 +4223,7 @@ try{
 function legaBracketHtml2(isAdmin){
   if(!legaBracket||!legaBracket.size) return "";
   var nTeam=0; for(var s=0;s<legaBracket.slots.length;s++){ if(legaBracket.slots[s]&&legaBracket.slots[s]!=="BYE") nTeam++; }
-  var h='<div class="card" style="border-color:#facc15"><h3><img src="coppa-di-lega.png" style="height:28px;width:auto;vertical-align:middle;margin-right:8px">Coppa di Lega - Tabellone</h3></p><div id="legaBracketScroll" style="display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory">';
+    var h='<div class="card" style="border-color:#facc15"><h3><img src="coppa-di-lega.png" style="height:28px;width:auto;vertical-align:middle;margin-right:8px">Coppa di Lega - Tabellone</h3></p><div id="legaBracketScroll" onscroll="legaCentraTurno()" style="display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;align-items:flex-start">';
   for(var r=0;r<legaBracket.rounds.length;r++){
     var cnt=legaBracket.rounds[r].length;
         var padTop = (legaBracket.rounds[0].length - cnt) * 65;
@@ -4244,6 +4244,22 @@ function legaBracketHtml2(isAdmin){
     h+='</div>';
   }
   h+='</div></div>'; h+='<div style="display:flex;align-items:center;justify-content:center;gap:14px;margin-top:10px"><button onclick="document.getElementById(\'legaBracketScroll\').scrollBy({left:-window.innerWidth*0.86,behavior:\'smooth\'})" style="background:#222;color:#fff;border:1px solid #444;border-radius:50%;width:38px;height:38px;font-size:18px">‹</button><span style="color:#aaa;font-size:13px">Scorri per il prossimo turno</span><button onclick="document.getElementById(\'legaBracketScroll\').scrollBy({left:window.innerWidth*0.86,behavior:\'smooth\'})" style="background:#FFD700;color:#000;border:none;border-radius:50%;width:38px;height:38px;font-size:18px">›</button></div>'; return h;
+}
+var _legaTimerCentra = null;
+function legaCentraTurno(){
+  clearTimeout(_legaTimerCentra);
+  _legaTimerCentra = setTimeout(function(){
+    var sc = document.getElementById('legaBracketScroll');
+    if(!sc) return;
+    var cols = sc.children;
+    if(!cols.length) return;
+    var best = cols[0], bestD = 1e9;
+    for(var i=0;i<cols.length;i++){
+      var d = Math.abs(cols[i].offsetLeft - sc.scrollLeft);
+      if(d < bestD){ bestD = d; best = cols[i]; }
+    }
+    best.scrollIntoView({behavior:'smooth', block:'center'});
+  }, 150);
 }
 legaBracketHtml = legaBracketHtml2;
 

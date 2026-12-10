@@ -4383,48 +4383,17 @@ function legaMarcatoriCoppaHtml(isAdmin){
   var h='<div class="card" style="border-color:#facc15"><h3>⚽ Marcatori di Coppa</h3><p class="small">Solo gol in coppa. I gol di campionato non contano qui.</p><div style="margin-bottom:8px"><span class="label">FILTRA COPPA</span>'+legaFiltroCoppaSel()+'</div>';
   if(!arr.length) h+='<p class="small">Nessun marcatore in coppa ancora.</p>';
   else {
-    h+='<div class="tableWrap"><table><tr><th>GIOCATORE</th><th>SQUADRA</th><th>GOL</th></tr>';
-    arr.forEach(function(x){ h+='<tr><td><b>'+x.n+'</b></td><td>'+x.team+'</td><td><b>'+x.gol+'</b></td></tr>'; });
-    h+='</table></div>';
-  }
-  h+='</div>';
-  return h;
+  var top10=arr.slice(0,10), resto=arr.slice(10);
+h+='<div class="tableWrap"><table><tr><th>GIOCATORE</th><th>SQUADRA</th><th>GOL</th></tr>';
+top10.forEach(function(x){ h+='<tr><td><b>'+x.n+'</b></td><td>'+x.team+'</td><td><b>'+x.gol+'</b></td></tr>'; });
+h+='</table></div>';
+if(resto.length){
+  h+='<div id="marcCoppaResto" style="display:none"><div class="tableWrap"><table><tr><th>GIOCATORE</th><th>SQUADRA</th><th>GOL</th></tr>';
+  resto.forEach(function(x){ h+='<tr><td><b>'+x.n+'</b></td><td>'+x.team+'</td><td><b>'+x.gol+'</b></td></tr>'; });
+  h+='</table></div></div>';
+  h+='<div style="text-align:center;margin-top:10px"><button class="p3-btn" type="button" onclick="var b=document.getElementById(\'marcCoppaResto\'); var aperto=b.style.display!==\'none\'; b.style.display=aperto?\'none\':\'block\'; this.textContent=aperto?\'Mostra tutti i marcatori ('+arr.length+') ▼\':\'Nascondi ▲\';">Mostra tutti i marcatori ('+arr.length+') ▼</button></div>';
 }
-function legaSetDettaglio(v){ window._legaDettaglioSel=v||""; render(); }
-function legaDettaglioPartitaHtml(isAdmin){
-  var cur=window._legaDettaglioSel||"";
-  var sel='<select id="legaDettaglioSel" onchange="legaSetDettaglio(this.value)" style="width:100%;padding:12px;border-radius:10px;background:#000;color:#fff;border:1px solid #facc15"><option value="">Scegli partita...</option>';
-  try{
-    (legaBracket.rounds||[]).forEach(function(round,ri){
-      (round||[]).forEach(function(mm,mi){
-        if(!mm||!mm.casa||!mm.tras) return;
-        var val=ri+"_"+mi;
-        var label=legaRoundName((legaBracket.rounds[0].length/Math.pow(2,ri))*2)+" - "+mm.casa+" vs "+mm.tras;
-        sel+='<option value="'+val+'"'+(val===cur?" selected":"")+'>'+label+'</option>';
-      });
-    });
-  }catch(e){}
-  sel+='</select>';
-  var h='<div class="card" style="border-color:#facc15"><h3>🔍 Dettaglio partita - Coppa di Lega</h3><p class="small">Scegli la partita e vedi gol e cartellini. Solo admin può cancellare e reinserire.</p>'+sel;
-  try{
-    if(cur){
-      var p=cur.split("_"); var mm2=legaBracket.rounds[parseInt(p[0])][parseInt(p[1])];
-      if(mm2){
-        h+='<p style="text-align:center;margin:10px 0"><b>'+mm2.casa+' vs '+mm2.tras+'</b> '+(mm2.stato==="Giocata"?mm2.golC+" - "+mm2.golT:"Da giocare")+'</p>';
-        h+='<p><b>⚽ Gol</b></p>';
-        if(!mm2.scorers||!mm2.scorers.length) h+='<p class="small">Nessun marcatore.</p>';
-        else mm2.scorers.forEach(function(sc,si){
-          h+='<div class="row"><div><b>'+(sc.autogol?"AUTOGOL ":sc.n)+'</b> ('+sc.team+') - '+sc.gol+' gol</div>'+(isAdmin?'<button type="button" onclick="delScorerLega('+p[0]+','+p[1]+','+si+')" style="background:#ef4444;color:#fff;border:0;border-radius:8px;padding:6px 10px">X</button>':"")+'</div>';
-        });
-        h+='<p><b>🟨🟥 Cartellini</b></p>';
-        if(!mm2.cards||!mm2.cards.length) h+='<p class="small">Nessun cartellino.</p>';
-        else mm2.cards.forEach(function(cd,ci){
-          h+='<div class="row"><div><b>'+cd.n+'</b> ('+cd.team+') - '+cd.tipo+'</div>'+(isAdmin?'<button type="button" onclick="delCardLega('+p[0]+','+p[1]+','+ci+')" style="background:#ef4444;color:#fff;border:0;border-radius:8px;padding:6px 10px">X</button>':"")+'</div>';
-        });
-        if(isAdmin) h+='<p class="small">Per reinserire: vai in Admin &gt; Coppe, scegli lo stesso abbinamento e aggiungi marcatore / cartellino.</p>';
-      }
-    }
-  }catch(e){}
+  }
   h+='</div>';
   return h;
 }
@@ -4499,7 +4468,6 @@ function legaToggleCelle(){
   }
 h+='</div></div>';
 h+='<div id="legaMarcatoriCoppaBox">'+legaMarcatoriCoppaHtml(isAdmin)+'</div>';
-h+='<div id="legaDettaglioBox">'+legaDettaglioPartitaHtml(isAdmin)+'</div>';
 return h;
 }
 var _legaTimerCentra = null;
@@ -5423,7 +5391,7 @@ tutte.forEach(function(item){
   var m=item.m;
   var comp = item.lega ? 'Coppa di Lega' : compDi(m, item.coppa);
   var rig=String(m.rigori||'');
-  var isDcr = rig!=='' && rig!=='0' && rig!=='0-0';
+  var isDcr = rig!=='' && rig!=='0' && rig!=='0-0' && m.golC!=="" && m.golC!=null && m.golT!=="" && m.golT!=null && m.casa!=="BYE" && m.tras!=="BYE";
   var dcrTxt='DCR';
   if(rig.indexOf('-')>=0) dcrTxt='DCR '+rig;
   else if(rig && rig!=='SI') dcrTxt='DCR '+rig;
@@ -5818,7 +5786,7 @@ function rigaCal(m){
     var _rip = _isRiposa(m.casa) || _isRiposa(m.tras);
     var _clic = !_rip && m.stato === "Giocata";
     var _rig = String(m.rigori||'');
-var _isDcr = m.stato==="Giocata" && String(m.golC)===String(m.golT) && (m.winner || m.vincRigori || _rig!=='');
+var _isDcr = m.stato==="Giocata" && m.golC!=="" && m.golC!=null && m.golT!=="" && m.golT!=null && String(m.golC)===String(m.golT) && m.casa!=="BYE" && m.tras!=="BYE" && m.casa!=="RIPOSA" && m.tras!=="RIPOSA" && (m.winner || m.vincRigori || _rig!=='');
 var _dcr = '';
 if(_isDcr){ var _t='DCR'; if(_rig.indexOf('-')>=0) _t='DCR '+_rig; _dcr="<div style='font-size:11px;font-weight:800;letter-spacing:1px;line-height:1;margin-top:2px;color:#facc15;text-align:center'>"+_t+"</div>"; }
 var sc = _rip
@@ -5853,14 +5821,17 @@ round.sort(function(a,b){function k(x){var d=String(x.data||"");if(d.indexOf("/"
             var mm = round[i] || {};
             if(!mm.casa && !mm.tras) continue;
             var _rigLega = String(mm.rigori||'');
-var _isDcrLega = mm.stato==="Giocata" && String(mm.golC)===String(mm.golT) && (mm.winner || mm.vincRigori || _rigLega!=='');
+var _isDcrLega = mm.stato==="Giocata" && mm.golC!=="" && mm.golC!=null && mm.golT!=="" && mm.golT!=null && String(mm.golC)===String(mm.golT) && mm.casa!=="BYE" && mm.tras!=="BYE" && mm.casa!=="RIPOSA" && mm.tras!=="RIPOSA" && (mm.winner || mm.vincRigori || _rigLega!=='');
 var _dcrLega = '';
 if(_isDcrLega){ var _tLega='DCR'; if(_rigLega.indexOf('-')>=0) _tLega='DCR '+_rigLega; _dcrLega="<div style='font-size:11px;font-weight:800;letter-spacing:1px;line-height:1;margin-top:2px;color:#facc15;text-align:center'>"+_tLega+"</div>"; }
-var sc2 = (mm.stato === "Giocata")
+var _isByeLega = (mm.casa==="BYE" || mm.tras==="BYE");
+var sc2 = _isByeLega
+  ? "<span class='badge'>BYE - passa avanti</span>"
+  : (mm.stato === "Giocata")
   ? "<div style='text-align:center'><b>" + (mm.golC==null?"":mm.golC) + " - " + (mm.golT==null?"":mm.golT) + "</b>" + _dcrLega + "</div>"
   : "<span class='badge'>Da giocare</span>";
-            h += "<div class='row'><div><b>" + (mm.casa||"—") + " vs " + (mm.tras||"—") + "</b><br><span class='small'>"
-              + (mm.data||"") + " " + (mm.ora||"") + " - " + (mm.luogo||"") + "</span></div>" + sc2 + "</div>";
+  h += "<div class='row'><div><b>" + (mm.casa||"—") + " vs " + (mm.tras||"—") + "</b><br><span class='small'>"
+    + (mm.data||"") + " " + (mm.ora||"") + " - " + (mm.luogo||"") + "</span></div>" + sc2 + "</div>";
           }
         }
       }

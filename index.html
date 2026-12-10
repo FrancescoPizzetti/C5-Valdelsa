@@ -4357,7 +4357,7 @@ function legaFiltroCoppaSel(){
 }
 function legaMarcatoriCoppaHtml(isAdmin){
   var filtro="";
-  try{ var s=document.getElementById("legaFiltroCoppa"); if(s) filtro=s.value; }catch(e){}
+var filtro = window._legaFiltroCoppa || "";
   var tot={};
   function addSc(nome,team,gol,coppa){
     if(!nome||nome==="AUTOGOL") return;

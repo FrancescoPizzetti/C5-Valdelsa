@@ -4350,6 +4350,9 @@ try{
 <script>
 // PATCH - Collega Calendario Coppe al Tabellone Coppa di Lega
 function legaFiltroCoppaSel(){
+  var cur = window._legaFiltroCoppa || "";
+  return '<select id="legaFiltroCoppa" onchange="window._legaFiltroCoppa=this.value; render()" style="padding:10px;border-radius:10px;background:#000;color:#fff;border:1px solid #facc15"><option value="">Tutte le coppe</option><option'+(cur==="Coppa di Lega"?" selected":"")+'>Coppa di Lega</option><option'+(cur==="Coppa Campioni"?" selected":"")+'>Coppa Campioni</option><option'+(cur==="Coppa Mitropa"?" selected":"")+'>Coppa Mitropa</option><option'+(cur==="Conference"?" selected":"")+'>Conference</option></select>';
+}
   return '<select id="legaFiltroCoppa" onchange="render()" style="padding:10px;border-radius:10px;background:#000;color:#fff;border:1px solid #facc15"><option value="">Tutte le coppe</option><option>Coppa di Lega</option><option>Coppa Campioni</option><option>Coppa Mitropa</option><option>Conference</option><option>Supercoppa</option><option>Playoff</option><option>Playout</option></select>';
 }
 function legaMarcatoriCoppaHtml(isAdmin){

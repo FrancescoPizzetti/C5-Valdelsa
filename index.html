@@ -7362,20 +7362,27 @@ function aggiungi(casa, tras, fase, stato, golC, golT, winner){
   if(turnoCorr!=="___") html += "</optgroup>";
   selAbb.innerHTML = html;
 }
-
 function scegliAbbinamentoCoppa(){
   var selAbb = document.getElementById('fCoppaAbbinamento');
   if(!selAbb || !selAbb.value) return;
   var p = selAbb.value.split('||');
-  var casa = document.getElementById('fCoppaCasa');
-  var tras = document.getElementById('fCoppaTras');
+  function imposta(selId, nome){
+    var sel=document.getElementById(selId);
+    if(!sel) return;
+    for(var i=0;i<sel.options.length;i++){
+      if(_normSq(sel.options[i].value)===_normSq(nome)){ sel.value=sel.options[i].value; return; }
+    }
+    var opt=document.createElement('option');
+    opt.value=nome; opt.text=nome;
+    sel.appendChild(opt); sel.value=nome;
+  }
+  imposta('fCoppaCasa', p[0]);
+  imposta('fCoppaTras', p[1]);
   var fase = document.getElementById('fFase');
-  if(casa) casa.value = p[0];
-  if(tras) tras.value = p[1];
   if(fase && p[2]) fase.value = p[2];
   if(typeof aggiornaTendinaVincRigori === "function") aggiornaTendinaVincRigori();
-}
-
+  refreshCoppaScorerCardPlayers();
+  }
 setTimeout(aggiornaAbbinamentiCoppa, 800);
 setTimeout(aggiornaAbbinamentiCoppa, 2000);
 </script>

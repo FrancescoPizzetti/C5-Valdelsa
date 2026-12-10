@@ -5816,8 +5816,8 @@ round.sort(function(a,b){function k(x){var d=String(x.data||"");if(d.indexOf("/"
             var mm = round[i] || {};
             if(!mm.casa && !mm.tras) continue;
             var sc2 = (mm.stato === "Giocata")
-              ? "<b>" + (mm.golC==null?"":mm.golC) + " - " + (mm.golT==null?"":mm.golT) + "</b>"
-              : "<span class='badge'>Da giocare</span>";
+  ? "<b>" + (mm.golC==null?"":mm.golC) + " - " + (mm.golT==null?"":mm.golT) + "</b>" + (mm.rigori ? "<br><span class='small' style='color:#facc15'>dcr " + mm.rigori + (mm.vincRigori ? " - Passa " + mm.vincRigori : (mm.winner ? " - Passa " + mm.winner : "")) + "</span>" : "")
+  : "<span class='badge'>Da giocare</span>";
             h += "<div class='row'><div><b>" + (mm.casa||"—") + " vs " + (mm.tras||"—") + "</b><br><span class='small'>"
               + (mm.data||"") + " " + (mm.ora||"") + " - " + (mm.luogo||"") + "</span></div>" + sc2 + "</div>";
           }

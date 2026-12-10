@@ -8215,6 +8215,20 @@ function dispRaccogli(){
     });
   }catch(e){}
   try{
+  var _rounds = (window.legaBracket && window.legaBracket.rounds) || [];
+  for(var _r=0; _r<_rounds.length; _r++){
+    var _round = _rounds[_r] || [];
+    for(var _mi=0; _mi<_round.length; _mi++){
+      var _mm = _round[_mi];
+      if(!_mm) continue;
+      var _faseLega = (typeof dispFaseLega==="function" ? dispFaseLega(_r, _rounds.length) : "Coppa di Lega");
+      (_mm.cards||[]).forEach(function(c){
+        out.push({comp:"Coppa di Lega", giornata:_faseLega, giornataNum:0, data:_mm.data||"", nome:c.n||c.nome||"", squadra:c.team||c.squadra||"", tipo:c.tipo||"giallo", giornate:parseInt(c.giornate||0,10)||0, aTempo:!!c.aTempo, finoAl:c.finoAl||"", motivo:c.motivo||"", fonte:"coppa", ordine:1});
+      });
+    }
+  }
+}catch(e){}
+  try{
     (window.dispStorico||[]).forEach(function(s){
       out.push({comp:dispNorm(s.comp), giornata:s.giornataEt||((s.giornata||"")+"ª GIORNATA"), giornataNum:parseInt(s.giornata||0,10)||0, data:s.data||"", nome:s.n||s.nome||"", squadra:s.squadra||"", tipo:s.tipo||"giallo", giornate:parseInt(s.giornate||0,10)||0, aTempo:!!s.aTempo, finoAl:s.finoAl||"", motivo:s.motivo||"", fonte:"storico", ordine:2, punti:0});
     });
@@ -8485,9 +8499,10 @@ function dispRender(){
     html += "<div class='card'><h2>⚠️ Diffidati - "+comp+"</h2><div class='tableWrap'><table><tr><th>TESSERATO</th><th>SQUADRA</th></tr>";
     var visti = {}, diffidati = [];
     ev.forEach(function(e){
-      var k = e.nome+"|"+e.squadra;
-      if(visti[k]) return;
-      visti[k]=1;
+  var k = e.nome+"|"+e.squadra;
+  if(visti[k]) return;
+  visti[k]=1;
+  if(comp.indexOf("Coppa")!==-1 && dispCoppaEliminata(e.squadra, comp)) return;
             var _sogliaDiffida = (comp.indexOf("Coppa")!==-1 || comp==="Mitropa" || comp==="Conference" || comp==="Supercoppa" || comp==="Playoff" || comp==="Playout") ? 1 : 2;
       if(dispGialliInComp(e.nome, e.squadra, comp)===_sogliaDiffida) diffidati.push(e);
     });

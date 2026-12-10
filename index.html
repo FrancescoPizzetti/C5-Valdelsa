@@ -432,7 +432,6 @@ div:has(> img){
 <div class="gridTeams" id="stripB"></div>
 <div id="backTeams" style="display:none"><button onclick="backToTeams()" style="background:#22c55e;color:#000;font-weight:900;border:0;padding:10px 14px;border-radius:10px;cursor:pointer">← Torna alle Squadre</button></div>
 <div class="card"><h2>👥 Scegli Squadra per vedere la Rosa</h2><select id="teamFilter" onchange="render()"></select><div id="teamInfo"></div><div id="teamList"></div></div>
-<div class="card"><h2>⚽ Marcatori</h2><div id="scorers"></div></div>
 <div class="card" style="display:none"><h2>📋 Tutte le 30 Squadre</h2><div id="allTeams"></div></div>
 <div class="card" style="display:none"><h2>🟨 Classifica Disciplina - Tutte partono da 50</h2><div id="discTable"></div></div>
 </div>
@@ -3784,12 +3783,14 @@ var presN="Non indicato"; for(var pr=0;pr<players.length;pr++){if(players[pr].t=
 }
 if(el('teamList')){
 var rp=players.filter(function(p){return p.t===selTeam;});
-var ordineRuoli={"Mister":0,"Accompagnatore":1,"Giocatore":2,"Giocatori":2,"Portiere":2,"Portieri":2,"Difensore":2,"Difensori":2,"Laterale":2,"Laterali":2,"Attaccante":2,"Attaccanti":2,"Centrocampista":2,"Centrocampisti":2,"Presidente":99};
-rp.sort(function(a,b){var da=(ordineRuoli[a.r]!==undefined?ordineRuoli[a.r]:99),db=(ordineRuoli[b.r]!==undefined?ordineRuoli[b.r]:99);var d=da-db;if(d)return d;var ca=a.n,cb=b.n;return ca.localeCompare(cb);});
+var ordineRuoli={"Presidente":0,"Mister":1,"Accompagnatore":2,"Giocatore":3,"Giocatori":3,"Portiere":3,"Portieri":3,"Difensore":3,"Difensori":3,"Laterale":3,"Laterali":3,"Attaccante":3,"Attaccanti":3,"Centrocampista":3,"Centrocampisti":3};
+rp.sort(function(a,b){var da=(ordineRuoli[a.r]!==undefined?ordineRuoli[a.r]:3),db=(ordineRuoli[b.r]!==undefined?ordineRuoli[b.r]:3);var d=da-db;if(d)return d;var ca=a.n,cb=b.n;return ca.localeCompare(cb);});
 var htl="";
 for(var rpI=0;rpI<rp.length;rpI++){
-var totGolP=(rp[rpI].g||0)+(rp[rpI].gCoppa||0);
-htl+=((rp[rpI].r==="Presidente")?"":"<div class='row'><div><b>"+rp[rpI].n+"</b><br><span class='small'>"+((rp[rpI].r=="Portiere"||rp[rpI].r=="Portieri"||rp[rpI].r=="Difensore"||rp[rpI].r=="Difensori"||rp[rpI].r=="Laterale"||rp[rpI].r=="Laterali"||rp[rpI].r=="Attaccante"||rp[rpI].r=="Attaccanti"||rp[rpI].r=="Centrocampista"||rp[rpI].r=="Centrocampisti")?"Giocatore":rp[rpI].r)+"</span></div>"+((rp[rpI].r==="Mister"||rp[rpI].r==="Accompagnatore")?"":"<span class='badge'>"+totGolP+" gol</span>")+"</div>");
+var ruoloVis=(rp[rpI].r==="Presidente"||rp[rpI].r==="Mister"||rp[rpI].r==="Accompagnatore")?rp[rpI].r:"";
+var nomeEsc=rp[rpI].n.replace(/'/g,"\\'");
+var teamEsc=selTeam.replace(/'/g,"\\'");
+htl+="<div class='row' style='cursor:pointer' onclick=\"toggleStatGiocatore(this,'"+nomeEsc+"','"+teamEsc+"')\"><div><b>"+rp[rpI].n+"</b>"+(ruoloVis?"<br><span class='small'>"+ruoloVis+"</span>":"")+"</div><span style='color:#facc15;font-weight:900'>›</span></div><div class='statGioc' style='display:none'></div>";
 }
 if(!htl)htl="<p class='small'>Nessun giocatore in rosa.</p>";
 el('teamList').innerHTML=htl;
@@ -3813,17 +3814,6 @@ for(var at3=0;at3<teams.length;at3++){
 if(teams[at3].l!=="Serie A")hat2+="<div class='row'><div>"+teams[at3].n+"</div><span class='badge2'>"+teams[at3].l+"</span></div>";
 }
 el('allTeams').innerHTML=hat2;
-}
-if(el('scorers')){
-var s=players.filter(function(p){return p.t===selTeam;});
-s=s.filter(function(p){return p.r!=="Mister"&&p.r!=="Accompagnatore"&&p.r!=="Presidente";});
-s.sort(function(a,b){return b.g-a.g;});
-s=s.slice(0,10);
-var hsc="";
-for(var sci=0;sci<s.length;sci++){
-hsc+="<div class='row'><div>"+s[sci].n+"<br><span class='small'>"+s[sci].t+" - "+s[sci].r+"</span></div><b>"+s[sci].g+" gol</b></div>";
-}
-el('scorers').innerHTML=hsc;
 }
 var o="";
 for(var oi=0;oi<names.length;oi++){o+="<option>"+names[oi]+"</option>";}
@@ -4397,6 +4387,50 @@ if(resto.length){
   h+='</div>';
   return h;
 }
+function toggleStatGiocatore(el, nome, squadra){
+  var box = el.nextElementSibling;
+  if(!box || box.className.indexOf('statGioc')<0) return;
+  if(box.style.display==='block'){ box.style.display='none'; return; }
+  function _eq(a,b){ try{ return _normSq(a)===_normSq(b); }catch(e){ return String(a)===String(b); } }
+  var gCamp=0, gCoppa=0, giCamp=0, giCoppa=0, ro=0, do2=0;
+  function _conta(list, isCoppa){
+    (list||[]).forEach(function(m){
+      if(!m) return;
+      (m.scorers||[]).forEach(function(sc){
+        if(!sc.autogol && _eq(sc.n,nome) && _eq(sc.team,squadra)){
+          if(isCoppa) gCoppa+=parseInt(sc.gol||0); else gCamp+=parseInt(sc.gol||0);
+        }
+      });
+      (m.cards||[]).forEach(function(c){
+        if(!_eq(c.n,nome) || !_eq(c.team,squadra)) return;
+        if(c.tipo==='giallo'){ if(isCoppa) giCoppa++; else giCamp++; }
+        if(c.tipo==='rosso') ro++;
+        if(c.tipo==='doppio') do2++;
+      });
+    });
+  }
+  _conta(window.matches||[], false);
+  _conta(window.coppaMatches||[], true);
+  try{
+    (window.legaBracket && window.legaBracket.rounds || []).forEach(function(round){
+      (round||[]).forEach(function(mm){ _conta([mm], true); });
+    });
+  }catch(e){}
+  var tot=gCamp+gCoppa;
+  var stato='—';
+  if(giCamp>=3 || giCoppa>=2) stato='Squalificato prossima partita';
+  else if(giCamp===2 || giCoppa===1) stato='Diffidato';
+  box.innerHTML="<div style='background:#111827;border:1px solid #facc15;border-radius:10px;padding:10px;margin-top:6px'>"
+    +"<div style='display:flex;justify-content:space-between'><span>Gol campionato</span><b>"+gCamp+"</b></div>"
+    +"<div style='display:flex;justify-content:space-between'><span>Gol coppa</span><b>"+gCoppa+"</b></div>"
+    +"<div style='display:flex;justify-content:space-between'><span>Totale gol</span><b>"+tot+"</b></div>"
+    +"<div style='display:flex;justify-content:space-between;margin-top:6px'><span>Gialli campionato</span><b>"+giCamp+"</b></div>"
+    +"<div style='display:flex;justify-content:space-between'><span>Gialli coppa</span><b>"+giCoppa+"</b></div>"
+    +"<div style='display:flex;justify-content:space-between'><span>Rossi / Doppio</span><b>"+(ro+do2)+"</b></div>"
+    +"<div style='display:flex;justify-content:space-between;margin-top:6px'><span>Stato</span><b>"+stato+"</b></div>"
+    +"<div class='small' style='text-align:center;margin-top:6px'>Statistiche stagione in corso</div></div>";
+  box.style.display='block';
+  }
 function ricalcolaGolRosa(){
   try{
     (players||[]).forEach(function(p){

@@ -205,6 +205,8 @@ div:has(> img){
 .mTop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
 .mOra{font-size:34px;font-weight:900;color:#facc15;line-height:1;}
 .mRis{font-size:36px;font-weight:900;color:#fff;line-height:1;text-align:center;}
+#pastMatches .mRis{min-height:49px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+#pastMatches .mDcr{font-size:11px;font-weight:800;letter-spacing:1px;line-height:1;margin-top:2px;color:#facc15;}
 .mComp{font-size:10px;font-weight:900;color:#fff;padding:5px 9px;border-radius:999px;white-space:nowrap;}
 .mComp.a{background:#2563eb;}
 .mComp.b{background:#f59e0b;color:#000;}
@@ -5389,18 +5391,49 @@ function normData(d){
     // ULTIMI RISULTATI - senza loghi, con risultato grande
     var box2=document.getElementById('pastMatches');
     if(box2){
-      var gioc=(window.matches||[]).filter(function(m){return m.stato==='Giocata';});
-      gioc.sort(function(a,b){return String(b.data||'').localeCompare(String(a.data||''));});
-      gioc=gioc.slice(0,4);
-      var h2='';
-      gioc.forEach(function(m){
-        var comp=compDi(m,false);
-        h2 += "<div class='mCard'><div class='mTop'><div></div><span class='mComp "+classeComp(comp)+"'>"+comp.toUpperCase()+"</span></div>"
-          + "<div class='mRis'>"+(m.golC??'')+" - "+(m.golT??'')+"</div>"
-          + "<div class='mTeams' style='justify-content:center'><span>"+m.casa+"</span><span style='opacity:.6;font-weight:400'> vs </span><span>"+m.tras+"</span></div>"
-          + "<div class='mMeta' style='text-align:center'>📍 "+(m.luogo||'')+" - "+dataIT2(m.data)+" • Giornata "+(m.giornata||1)+"</div></div>";
-      });
-      if(h2) box2.innerHTML=h2;
+    var tutte=[];
+(window.matches||[]).forEach(function(m){ if(m && (m.stato==='Giocata'||m.stato==='Disputata') && m.data) tutte.push({m:m, coppa:false, lega:false}); });
+(window.coppaMatches||[]).forEach(function(m){ if(m && (m.stato==='Giocata'||m.stato==='Disputata') && m.data) tutte.push({m:m, coppa:true, lega:false}); });
+try{
+  (window.legaBracket && legaBracket.rounds || []).forEach(function(round){
+    (round||[]).forEach(function(mm){
+      if(!mm || !mm.casa || !mm.tras || !mm.data) return;
+      if(mm.stato!=='Giocata' && mm.stato!=='Disputata') return;
+      if(tutte.some(function(x){ return x.m.casa===mm.casa && x.m.tras===mm.tras && String(x.m.data)===String(mm.data); })) return;
+      tutte.push({m:mm, coppa:true, lega:true});
+    });
+  });
+}catch(e){}
+function ordPast(d,o){
+  var s=String(d||'')+' '+String(o||'');
+  var nums=[], cur='';
+  for(var i=0;i<s.length;i++){ var ch=s.charAt(i); if(ch>='0' && ch<='9'){ cur+=ch; } else if(cur!==''){ nums.push(cur); cur=''; } }
+  if(cur!=='') nums.push(cur);
+  var gg='00', mm='00', aa='9999', hh=0, mi=0;
+  if(nums.length>=3){ if(nums[0].length===4){ aa=nums[0]; mm=nums[1]; gg=nums[2]; } else { gg=nums[0]; mm=nums[1]; aa=nums[2]; } }
+  if(nums.length>=5){ hh=parseInt(nums[3],10)||0; mi=parseInt(nums[4],10)||0; }
+  if(gg.length===1) gg='0'+gg; if(mm.length===1) mm='0'+mm;
+  var ms=''+(hh*60+mi); while(ms.length<4) ms='0'+ms;
+  return aa+'-'+mm+'-'+gg+'-'+ms;
+}
+tutte.sort(function(a,b){ return ordPast(b.m.data,b.m.ora).localeCompare(ordPast(a.m.data,a.m.ora)); });
+tutte=tutte.slice(0,4);
+var h2='';
+tutte.forEach(function(item){
+  var m=item.m;
+  var comp = item.lega ? 'Coppa di Lega' : compDi(m, item.coppa);
+  var rig=String(m.rigori||'');
+  var isDcr = rig!=='' && rig!=='0' && rig!=='0-0';
+  var dcrTxt='DCR';
+  if(rig.indexOf('-')>=0) dcrTxt='DCR '+rig;
+  else if(rig && rig!=='SI') dcrTxt='DCR '+rig;
+  var meta = item.lega ? (m.fase||'Coppa di Lega') : (item.coppa ? (m.fase||comp) : ('Giornata '+(m.giornata||1)));
+  h2 += "<div class='mCard'><div class='mTop'><div></div><span class='mComp "+classeComp(comp||'Serie A')+"'>"+String(comp||'Serie A').toUpperCase()+"</span></div>"
+    + "<div class='mRis'>"+(m.golC??'')+" - "+(m.golT??'')+(isDcr ? "<div class='mDcr'>"+dcrTxt+"</div>" : "")+"</div>"
+    + "<div class='mTeams' style='justify-content:center'><span>"+m.casa+"</span><span style='opacity:.6;font-weight:400'> vs </span><span>"+m.tras+"</span></div>"
+    + "<div class='mMeta' style='text-align:center'>📍 "+(m.luogo||'')+" - "+dataIT2(m.data)+" • "+meta+"</div></div>";
+});
+if(h2) box2.innerHTML=h2;
     }
     // Data italiana anche in Calendario / Risultati
     document.querySelectorAll('#calList, #risList').forEach(function(el){

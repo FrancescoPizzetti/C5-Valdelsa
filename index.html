@@ -5285,9 +5285,10 @@ function dataIT2(d){
   return s;
 }
 function compDi(m, isCoppa){
-  if(isCoppa) return m.coppa || 'Coppa';
-  return m.fase || (window.teamLeague ? teamLeague(m.casa) : 'Serie A');
-}
+  if(!m) return 'Serie A';
+  if(isCoppa) return m.coppa || m.fase || 'Coppa';
+  return m.fase || (window.teamLeague ? (teamLeague(m.casa) || 'Serie A') : 'Serie A');
+  }
 function classeComp(comp){
   if(!comp) return 'a';
   if(comp.indexOf('Serie B')===0) return 'b';
@@ -5371,7 +5372,7 @@ function normData(d){
       list.forEach(function(m){
         var meta = m.coppa ? (m.fase||'') : ('Giornata '+(m.giornata||1));
         h += "<div class='mCard'><div class='mTop'><div class='mOra'>"+(m.ora||'')+"</div>"
-          + "<span class='mComp "+classeComp(m.comp)+"'>"+m.comp.toUpperCase()+"</span></div>"
+          + "<span class='mComp "+classeComp(m.comp||'Serie A')+"'>"+String(m.comp||'Serie A').toUpperCase()+"</span></div>"
           + "<div class='mTeams'>"+(window.logoHtml?logoHtml(m.casa):'')+"<span>"+m.casa+"</span><span style='opacity:.6;font-weight:400'> vs </span>"+(window.logoHtml?logoHtml(m.tras):'')+"<span>"+m.tras+"</span></div>"
           + "<div class='mMeta'>📍 "+(m.luogo||'')+" - "+dataIT2(m.data)+(meta?' • '+meta:'')+"</div>"
           + "<div><span class='badge'>Da giocare</span></div></div>";
@@ -5387,7 +5388,7 @@ function normData(d){
       var h2='';
       gioc.forEach(function(m){
         var comp=compDi(m,false);
-        h2 += "<div class='mCard'><div class='mTop'><div></div><span class='mComp "+classeComp(comp)+"'>"+comp.toUpperCase()+"</span></div>"
+        h2 += "<div class='mCard'><div class='mTop'><div></div><span class='mComp "+classeComp(comp||'Serie A')+"'>"+String(comp||'Serie A').toUpperCase()+"</span></div>"
           + "<div class='mRis'>"+(m.golC??'')+" - "+(m.golT??'')+"</div>"
           + "<div class='mTeams' style='justify-content:center'><span>"+m.casa+"</span><span style='opacity:.6;font-weight:400'> vs </span><span>"+m.tras+"</span></div>"
           + "<div class='mMeta' style='text-align:center'>📍 "+(m.luogo||'')+" - "+dataIT2(m.data)+" • Giornata "+(m.giornata||1)+"</div></div>";

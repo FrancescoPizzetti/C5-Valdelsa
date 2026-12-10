@@ -2508,9 +2508,20 @@ function addCard(){
   alert("Cartellino aggiunto! Punti tolti: "+punti);
 }
 function addScorerCoppa(){
-  var idx = coppaMatches.findIndex(function(m){ return m.casa===el('fCoppaCasa').value && m.tras===el('fCoppaTras').value && m.coppa===el('fCoppa').value; });
-  if(idx<0){ alert("Salva prima la partita di Coppa!"); return; }
-  var m=coppaMatches[idx];
+  var casa=el('fCoppaCasa').value, tras=el('fCoppaTras').value, coppa=el('fCoppa').value;
+  var m=null;
+  if(coppa==="Coppa di Lega" && window.legaBracket && window.legaBracket.rounds){
+    for(var r=0;r<legaBracket.rounds.length && !m;r++){
+      for(var j=0;j<legaBracket.rounds[r].length;j++){
+        var mm=legaBracket.rounds[r][j];
+        if(mm && mm.casa===casa && mm.tras===tras){ m=mm; break; }
+      }
+    }
+  } else {
+    var idx=coppaMatches.findIndex(function(x){ return x.casa===casa && x.tras===tras && x.coppa===coppa; });
+    if(idx>=0) m=coppaMatches[idx];
+  }
+  if(!m){ alert("Salva prima la partita di Coppa!"); return; }
   if(!m.scorers) m.scorers=[];
   var squadra=el('fScorerCoppaTeam').value;
   var nome=el('fScorerCoppaPlayer').value;
@@ -2525,9 +2536,20 @@ function addScorerCoppa(){
   save(); alert("Marcatore Coppa aggiunto!");
 }
 function addCardCoppa(){
-  var idx = coppaMatches.findIndex(function(m){ return m.casa===el('fCoppaCasa').value && m.tras===el('fCoppaTras').value && m.coppa===el('fCoppa').value; });
-  if(idx<0){ alert("Salva prima la partita di Coppa!"); return; }
-  var m=coppaMatches[idx];
+  var casa=el('fCoppaCasa').value, tras=el('fCoppaTras').value, coppa=el('fCoppa').value;
+  var m=null;
+  if(coppa==="Coppa di Lega" && window.legaBracket && window.legaBracket.rounds){
+    for(var r=0;r<legaBracket.rounds.length && !m;r++){
+      for(var j=0;j<legaBracket.rounds[r].length;j++){
+        var mm=legaBracket.rounds[r][j];
+        if(mm && mm.casa===casa && mm.tras===tras){ m=mm; break; }
+      }
+    }
+  } else {
+    var idx=coppaMatches.findIndex(function(x){ return x.casa===casa && x.tras===tras && x.coppa===coppa; });
+    if(idx>=0) m=coppaMatches[idx];
+  }
+  if(!m){ alert("Salva prima la partita di Coppa!"); return; }
   if(!m.cards) m.cards=[];
   var squadra=el('fCardCoppaTeam').value;
   var nome=el('fCardCoppaPlayer').value;
@@ -2538,12 +2560,8 @@ function addCardCoppa(){
   var punti=cardPuntiDisciplina(card,true);
   m.cards.push(card);
   if(punti>0){ if(disciplina[squadra]===undefined||disciplina[squadra]===null) disciplina[squadra]=baseDisciplina(); disciplina[squadra]-=punti; }
-  if(tipo==="giallo"){
-    var totC=dispGialliInComp(nome,squadra,dispCompDiPartita(m));
-    if(totC===2) alert("2° giallo in Coppa: 1 giornata di squalifica solo per questa Coppa.");
-  }
   save(); alert("Cartellino Coppa aggiunto! Punti tolti: "+punti);
-}
+  }
 function refreshCoppaScorerCardPlayers(){
   var casa = el('fCoppaCasa') ? el('fCoppaCasa').value : "";
   var tras = el('fCoppaTras') ? el('fCoppaTras').value : "";

@@ -2525,6 +2525,7 @@ function addScorerCoppa(){
     for(var i=0;i<m.scorers.length;i++){ if(m.scorers[i].n===nome && !m.scorers[i].autogol){ m.scorers[i].gol+=gol; trovato=true; break; } }
     if(!trovato) m.scorers.push({n:nome,team:squadra,gol:gol,autogol:false});
   }
+  ricalcolaGolRosa();
   save(); alert("Marcatore Coppa aggiunto!");
 }
 function addCardCoppa(){

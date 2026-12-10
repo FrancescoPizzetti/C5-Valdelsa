@@ -3396,17 +3396,6 @@ el('nextMatch').innerHTML="Nessuna partita in programma";
 }
 }
 // PROSSIME PARTITE gestite solo da ridisegnaHome, per non sovrascrivere l'ordine per ora
-if(el('pastMatches')){
-var hp="";
-for(var pm=0;pm<gioc.length;pm++){
-var g1=gioc[pm];
-hp+="<div class='row'><div><b>"+g1.casa+" vs "+g1.tras+"</b>";
-hp+="<br><span class='small'>Giornata "+(g1.giornata||1)+" - "+g1.data+"</span>";
-hp+=scorersHtml(g1)+"</div>"+resultLabel(g1)+"</div>";
-}
-if(!hp)hp="<p class='small'>Ancora nessuna partita giocata.</p>";
-el('pastMatches').innerHTML=hp;
-}
 function topScorersHtml(league){
   var agg={};
   for(var i=0;i<matches.length;i++){
@@ -5413,7 +5402,7 @@ function normData(d){
 }
 var _r2 = window.render;
 window.render = function(){ _r2(); ridisegnaHome(); };
-setTimeout(ridisegnaHome, 500);
+setTimeout(ridisegnaHome, 0);
 </script>
 <style>
 /* Striscia GIORNATA / TURNO centrata */

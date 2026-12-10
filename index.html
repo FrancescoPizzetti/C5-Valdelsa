@@ -4380,7 +4380,7 @@ function legaMarcatoriCoppaHtml(isAdmin){
   var arr=[];
   for(var k in tot) arr.push(tot[k]);
   arr.sort(function(a,b){ return b.gol-a.gol; });
-  var h='<div class="card" style="border-color:#facc15"><h3>⚽ Marcatori di Coppa</h3><p class="small">Solo gol in coppa. I gol di campionato non contano qui.</p><div style="margin-bottom:8px"><span class="label">FILTRA COPPA</span>'+legaFiltroCoppaSel()+'</div>';
+  var h='<div class="card" style="border-color:#facc15"><h3 style="text-align:center">MARCATORI DI COPPA</h3>';
   if(!arr.length) h+='<p class="small">Nessun marcatore in coppa ancora.</p>';
   else {
   var top10=arr.slice(0,10), resto=arr.slice(10);

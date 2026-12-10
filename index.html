@@ -2547,8 +2547,14 @@ function addCardCoppa(){
   save(); alert("Cartellino Coppa aggiunto! Punti tolti: "+punti);
 }
 function refreshCoppaScorerCardPlayers(){
-  var casa = el('fCoppaCasa') ? el('fCoppaCasa').value : "";
-  var tras = el('fCoppaTras') ? el('fCoppaTras').value : "";
+  var casa="", tras="";
+  var abb=document.getElementById('fCoppaAbbinamento');
+  if(abb && abb.value && abb.value.indexOf("||")>0){
+    var pp=abb.value.split("||"); casa=pp[0]; tras=pp[1];
+  } else {
+    casa = el('fCoppaCasa') ? el('fCoppaCasa').value : "";
+    tras = el('fCoppaTras') ? el('fCoppaTras').value : "";
+  }
   if(!casa || !tras) return;
   var teamS = el('fScorerCoppaTeam');
   var teamC = el('fCardCoppaTeam');
@@ -2562,30 +2568,8 @@ function refreshCoppaScorerCardPlayers(){
     teamC.innerHTML = "<option value='"+casa+"'>"+casa+" (Casa)</option><option value='"+tras+"'>"+tras+" (Trasferta)</option>";
     if(curC && (curC===casa || curC===tras)) teamC.value = curC;
   }
-  var sqS = teamS ? teamS.value : casa;
-  var sqC = teamC ? teamC.value : casa;
-  var playS = el('fScorerCoppaPlayer');
-  var playC = el('fCardCoppaPlayer');
-  if(playS){
-    var curPS = playS.value;
-    var listS = players.filter(function(p){ return p.t===sqS; });
-    var hS = "";
-    for(var i=0;i<listS.length;i++) hS += "<option value=\""+listS[i].n+"\">"+listS[i].n+"</option>";
-    hS += "<option value=\"AUTOGOL\">AUTOGOL</option>";
-    if(!listS.length) hS = "<option value=''>Nessun giocatore in rosa</option>";
-    playS.innerHTML = hS;
-    if(curPS) playS.value = curPS;
+  if(typeof refreshCoppaPlayers === "function") refreshCoppaPlayers();
   }
-  if(playC){
-    var curPC = playC.value;
-    var listC = players.filter(function(p){ return p.t===sqC; });
-    var hC = "";
-    for(var j=0;j<listC.length;j++) hC += "<option value=\""+listC[j].n+"\">"+listC[j].n+"</option>";
-    if(!listC.length) hC = "<option value=''>Nessun giocatore in rosa</option>";
-    playC.innerHTML = hC;
-    if(curPC) playC.value = curPC;
-  }
-}
 function delCard(matchIdx,cardIdx){
   var m=matches[matchIdx];
   if(!m||!m.cards) return;

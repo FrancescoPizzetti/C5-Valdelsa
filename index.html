@@ -2509,19 +2509,11 @@ function addCard(){
 }
 function _normSq(s){ var x=String(s||"").toLowerCase().trim().replace(/\./g,"").replace(/\s+/g," "); if(x==="atl madrink fc"||x==="atl madrink") x="atletico madrink fc"; return x; }
 function addScorerCoppa(){
-  var casa=el('fCoppaCasa').value, tras=el('fCoppaTras').value, coppa=el('fCoppa').value;
-  var m=null;
-  if(coppa==="Coppa di Lega" && window.legaBracket && window.legaBracket.rounds){
-    for(var r=0;r<legaBracket.rounds.length && !m;r++){
-      for(var j=0;j<legaBracket.rounds[r].length;j++){
-        var mm=legaBracket.rounds[r][j];
-              if(mm && _normSq(mm.casa)===_normSq(casa) && _normSq(mm.tras)===_normSq(tras)){ m=mm; break; }
-      }
-    }
-  } else {
-    var idx=coppaMatches.findIndex(function(x){ return x.casa===casa && x.tras===tras && x.coppa===coppa; });
-    if(idx>=0) m=coppaMatches[idx];
-  }
+  var abb=el('fCoppaAbbinamento')?el('fCoppaAbbinamento').value:"";
+  var casa="", tras="", coppa=el('fCoppa').value;
+  if(abb && abb.indexOf("||")>0){ var pp=abb.split("||"); casa=pp[0]; tras=pp[1]; }
+  else { casa=el('fCoppaCasa').value; tras=el('fCoppaTras').value; }
+  var m=trovaPartitaCoppa(casa,tras,coppa);
   if(!m){ alert("Salva prima la partita di Coppa!"); return; }
   if(!m.scorers) m.scorers=[];
   var squadra=el('fScorerCoppaTeam').value;
@@ -2537,19 +2529,11 @@ function addScorerCoppa(){
   save(); alert("Marcatore Coppa aggiunto!");
 }
 function addCardCoppa(){
-  var casa=el('fCoppaCasa').value, tras=el('fCoppaTras').value, coppa=el('fCoppa').value;
-  var m=null;
-  if(coppa==="Coppa di Lega" && window.legaBracket && window.legaBracket.rounds){
-    for(var r=0;r<legaBracket.rounds.length && !m;r++){
-      for(var j=0;j<legaBracket.rounds[r].length;j++){
-        var mm=legaBracket.rounds[r][j];
-              if(mm && _normSq(mm.casa)===_normSq(casa) && _normSq(mm.tras)===_normSq(tras)){ m=mm; break; }
-      }
-    }
-  } else {
-    var idx=coppaMatches.findIndex(function(x){ return x.casa===casa && x.tras===tras && x.coppa===coppa; });
-    if(idx>=0) m=coppaMatches[idx];
-  }
+  var abb=el('fCoppaAbbinamento')?el('fCoppaAbbinamento').value:"";
+  var casa="", tras="", coppa=el('fCoppa').value;
+  if(abb && abb.indexOf("||")>0){ var pp=abb.split("||"); casa=pp[0]; tras=pp[1]; }
+  else { casa=el('fCoppaCasa').value; tras=el('fCoppaTras').value; }
+  var m=trovaPartitaCoppa(casa,tras,coppa);
   if(!m){ alert("Salva prima la partita di Coppa!"); return; }
   if(!m.cards) m.cards=[];
   var squadra=el('fCardCoppaTeam').value;
@@ -2562,7 +2546,7 @@ function addCardCoppa(){
   m.cards.push(card);
   if(punti>0){ if(disciplina[squadra]===undefined||disciplina[squadra]===null) disciplina[squadra]=baseDisciplina(); disciplina[squadra]-=punti; }
   save(); alert("Cartellino Coppa aggiunto! Punti tolti: "+punti);
-  }
+}
 function refreshCoppaScorerCardPlayers(){
   var casa = el('fCoppaCasa') ? el('fCoppaCasa').value : "";
   var tras = el('fCoppaTras') ? el('fCoppaTras').value : "";
@@ -4472,7 +4456,7 @@ function legaToggleCelle(){
       var isBye=(casa==="BYE"||tras==="BYE");
                   var isWinC=(mm.stato==="Giocata"&&mm.winner===casa); var isWinT=(mm.stato==="Giocata"&&mm.winner===tras); var colC=mm.stato==="Giocata"?(isWinC?"#22c55e":"#9ca3af"):"#fff"; var colT=mm.stato==="Giocata"?(isWinT?"#22c55e":"#9ca3af"):"#fff"; h+='<div style="background:#111827;border:1px solid #374151;border-radius:12px;padding:10px;margin-bottom:10px"><div style="display:grid;grid-template-columns:32px 1fr 32px;align-items:center;gap:8px">'+logoHtml(casa)+'<b style="text-align:center;color:'+colC+'">'+casa+'</b><span style="font-weight:900;font-size:18px;text-align:right;color:'+colC+'">'+(mm.stato==="Giocata"?mm.golC:"")+'</span></div><div style="text-align:center;color:#6b7280;font-size:12px;margin:4px 0">VS</div><div style="display:grid;grid-template-columns:32px 1fr 32px;align-items:center;gap:8px">'+logoHtml(tras)+'<b style="text-align:center;color:'+colT+'">'+tras+'</b><span style="font-weight:900;font-size:18px;text-align:right;color:'+colT+'">'+(mm.stato==="Giocata"?mm.golT:"")+'</span></div>'; if(mm.rigori){ h+='<div style="text-align:center;color:#facc15;font-size:12px;margin-top:4px">'+mm.rigori+' dcr</div>'; }
             if(mm.data||mm.ora||mm.luogo){ h+='<div class="small" style="text-align:center;margin-top:6px">📅 '+(mm.data||"")+' '+(mm.ora||"")+' - '+(mm.luogo||"")+'</div>'; }
-      if(mm.stato==="Giocata"){ if(isAdmin&&!isBye) h+='<div style="text-align:center;margin-top:6px"><button type="button" onclick="legaAnnulla('+r+','+m+')">↩️ Annulla</button></div>'; }
+      if(mm.stato==="Giocata"){ if(isAdmin&&!isBye) h+='<div style="text-align:center;margin-top:6px"><button type="button" onclick="legaAnnulla('+r+','+m+')">↩️ Annulla</button> <button type="button" onclick="apriDettaglioCoppa(\''+casa+'\',\''+tras+'\',\'Coppa di Lega\')">👁️ Dettaglio</button></div>
       else if(isBye){ h+='<div class="small" style="text-align:center">BYE - passa avanti</div>'; }
       else if(casa==="—"||tras==="—"){ h+='<div class="small" style="text-align:center">In attesa</div>'; }
       else if(isAdmin){ h+='<div style="display:flex;gap:6px;margin-top:8px"><input id="legaGolC'+r+'_'+m+'" type="number" placeholder="Casa"><input id="legaGolT'+r+'_'+m+'" type="number" placeholder="Trasf."><button type="button" onclick="legaSetRisultato('+r+','+m+')">Salva</button></div>'; }
@@ -7776,6 +7760,63 @@ function palliniDett(nome){
     var c = r==="V" ? "#22c55e" : r==="P" ? "#ef4444" : "#9ca3af";
     return "<span style='background:"+c+"'>"+r+"</span>";
   }).join("");
+}
+function trovaPartitaCoppa(casa,tras,coppa){
+  var m=null;
+  try{
+    if(window.legaBracket && legaBracket.rounds){
+      for(var r=0;r<legaBracket.rounds.length && !m;r++){
+        for(var j=0;j<legaBracket.rounds[r].length;j++){
+          var mm=legaBracket.rounds[r][j];
+          if(mm && _normSq(mm.casa)===_normSq(casa) && _normSq(mm.tras)===_normSq(tras)) m=mm;
+        }
+      }
+    }
+  }catch(e){}
+  if(!m){
+    for(var k=0;k<(window.coppaMatches||[]).length;k++){
+      var cm=coppaMatches[k];
+      if(cm && _normSq(cm.casa)===_normSq(casa) && _normSq(cm.tras)===_normSq(tras) && (!coppa||_normSq(cm.coppa)===_normSq(coppa))){ m=cm; break; }
+    }
+  }
+  return m;
+}
+function apriDettaglioCoppa(casa,tras,coppa){
+  var m=trovaPartitaCoppa(casa,tras,coppa);
+  if(!m){ alert("Partita non trovata."); return; }
+  var vecchia=document.getElementById('dettCoppaScreen');
+  if(vecchia) vecchia.remove();
+  var ris=(m.golC!=null && m.golC!=="" && m.golT!=null && m.golT!=="")?(m.golC+" - "+m.golT):"VS";
+  function listaGol(team){
+    var out="";
+    (m.scorers||[]).forEach(function(sc){
+      if(_normSq(sc.team)===_normSq(team) || sc.team===team) out+="<div style='display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #222'><span>"+(sc.autogol?"AUTOGOL ":sc.n)+"</span><span>⚽ "+sc.gol+" gol</span></div>";
+    });
+    return out||"<div class='small'>Nessun marcatore</div>";
+  }
+  function listaCard(team){
+    var out="";
+    (m.cards||[]).forEach(function(cd){
+      if(_normSq(cd.team)===_normSq(team) || cd.team===team){
+        var ic=cd.tipo==="rosso"?"🟥":cd.tipo==="doppio"?"🟨🟥":"🟨";
+        out+="<div style='display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #222'><span>"+cd.n+"</span><span>"+ic+" "+cd.tipo+"</span></div>";
+      }
+    });
+    return out||"<div class='small'>Nessun cartellino</div>";
+  }
+  var h="<div id='dettCoppaScreen' style='position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px' onclick=\"if(event.target.id==='dettCoppaScreen') this.remove()\">"
+  +"<div style='background:#0f0f0f;border:1px solid #333;border-radius:16px;max-width:520px;width:100%;max-height:90vh;overflow:auto;padding:20px'>"
+  +"<div style='display:flex;align-items:center;justify-content:space-between;gap:10px'>"
+  +"<div style='text-align:center;flex:1'>"+logoHtml(m.casa)+"<div style='font-weight:900;margin-top:6px'>"+m.casa+"</div></div>"
+  +"<div style='text-align:center;min-width:90px'><div style='font-size:28px;font-weight:900'>"+ris+"</div><div class='small'>"+(m.data||"")+" "+(m.ora||"")+"<br>"+(m.luogo||m.campo||"")+"</div></div>"
+  +"<div style='text-align:center;flex:1'>"+logoHtml(m.tras)+"<div style='font-weight:900;margin-top:6px'>"+m.tras+"</div></div>"
+  +"</div>"
+  +"<div style='display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px'><div><div style='font-weight:900;margin-bottom:6px'>⚽ "+m.casa+"</div>"+listaGol(m.casa)+"</div><div><div style='font-weight:900;margin-bottom:6px'>⚽ "+m.tras+"</div>"+listaGol(m.tras)+"</div></div>"
+  +"<div style='display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px'><div><div style='font-weight:900;margin-bottom:6px'>🟨🟥 "+m.casa+"</div>"+listaCard(m.casa)+"</div><div><div style='font-weight:900;margin-bottom:6px'>🟨🟥 "+m.tras+"</div>"+listaCard(m.tras)+"</div></div>"
+  +"<button type='button' onclick=\"document.getElementById('dettCoppaScreen').remove()\" style='width:100%;margin-top:18px;background:#FFD700;color:#000;border:0;border-radius:12px;padding:12px;font-weight:900;font-size:16px'>Chiudi</button>"
+  +"</div></div>";
+  document.body.insertAdjacentHTML("beforeend",h);
+  window.scrollTo(0,0);
 }
 function apriDettaglioPartita(m){
   if(!m) return;

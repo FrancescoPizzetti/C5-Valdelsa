@@ -2723,6 +2723,7 @@ if(disciplina[nn[i]]===undefined)disciplina[nn[i]]=baseDisciplina();
 fillYears();
 applySettings();
 render();
+try{ if(typeof ridisegnaHome === 'function') ridisegnaHome(); }catch(e){}
 renderNotizie();
 }
 async function save(){
@@ -3396,6 +3397,17 @@ el('nextMatch').innerHTML="Nessuna partita in programma";
 }
 }
 // PROSSIME PARTITE gestite solo da ridisegnaHome, per non sovrascrivere l'ordine per ora
+  if(el('pastMatches')){
+var hp="";
+for(var pm=0;pm<gioc.length;pm++){
+var g1=gioc[pm];
+hp+="<div class='row'><div><b>"+g1.casa+" vs "+g1.tras+"</b>";
+hp+="<br><span class='small'>Giornata "+(g1.giornata||1)+" - "+g1.data+"</span>";
+hp+=scorersHtml(g1)+"</div>"+resultLabel(g1)+"</div>";
+}
+if(!hp)hp="<p class='small'>Ancora nessuna partita giocata.</p>";
+el('pastMatches').innerHTML=hp;
+  }
 function topScorersHtml(league){
   var agg={};
   for(var i=0;i<matches.length;i++){
@@ -5377,7 +5389,7 @@ function normData(d){
           + "<div class='mMeta'>📍 "+(m.luogo||'')+" - "+dataIT2(m.data)+(meta?' • '+meta:'')+"</div>"
           + "<div><span class='badge'>Da giocare</span></div></div>";
       });
-      if(h) box.innerHTML=h;
+    box.innerHTML = h || "<p class='small'>Nessuna partita in programma.</p>";
     }
     // ULTIMI RISULTATI - senza loghi, con risultato grande
     var box2=document.getElementById('pastMatches');
@@ -5393,7 +5405,7 @@ function normData(d){
           + "<div class='mTeams' style='justify-content:center'><span>"+m.casa+"</span><span style='opacity:.6;font-weight:400'> vs </span><span>"+m.tras+"</span></div>"
           + "<div class='mMeta' style='text-align:center'>📍 "+(m.luogo||'')+" - "+dataIT2(m.data)+" • Giornata "+(m.giornata||1)+"</div></div>";
       });
-      if(h2) box2.innerHTML=h2;
+      box2.innerHTML = h2 || "<p class='small'>Ancora nessuna partita giocata.</p>";
     }
     // Data italiana anche in Calendario / Risultati
     document.querySelectorAll('#calList, #risList').forEach(function(el){

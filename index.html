@@ -4441,7 +4441,7 @@ function delScorerLega(r,m,idx){
   var match=legaBracket.rounds[r][m];
   if(!match||!match.scorers||!match.scorers[idx]) return;
   if(!confirm("Cancellare marcatore "+match.scorers[idx].n+"?")) return;
-  match.scorers.splice(idx,1); save();
+  match.scorers.splice(idx,1); ricalcolaGolRosa(); save();
 }
 function delCardLega(r,m,idx){
   var match=legaBracket.rounds[r][m];

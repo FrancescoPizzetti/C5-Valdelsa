@@ -47,8 +47,8 @@ input,select{width:100%;padding:10px;border-radius:10px;border:1px solid #444;ma
 .tableWrap .teamName{white-space:normal;font-size:13px;line-height:1.2;max-width:120px}
 .del{background:#ef4444;color:#fff;border:0;padding:5px 9px;border-radius:8px;cursor:pointer}
 .hero{background:#facc15;color:#000;border-radius:14px;padding:12px}
-.logo{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;color:#000;flex-shrink:0;font-size:12px;overflow:hidden}
-.logo img{width:100%;height:100%;object-fit:cover}
+.logo{width:32px;height:32px;border-radius:0;display:flex;align-items:center;justify-content:center;font-weight:900;color:#000;flex-shrink:0;font-size:12px;overflow:visible;background:transparent}
+.logo img{width:100%;height:100%;object-fit:contain;background:transparent}
 .teamline{display:flex;align-items:center;gap:6px}
 .homeLogo{width:72px;height:72px;border-radius:14px;background:rgba(0,0,0,0.5);border:2px solid #facc15;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
 .homeLogo img{width:100%;height:100%;object-fit:contain}
@@ -92,7 +92,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#facc15;margin:0}
 .gridTeams{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:2px 0 6px}
 .teamBox{text-align:center;cursor:pointer;background:#1f2937;border:2px solid #333;border-radius:14px;padding:10px 4px 8px}
 .teamBox.on{border-color:#22c55e;background:#273449}
-.teamBox .logo{width:54px;height:54px;margin:auto;font-size:20px}
+.teamBox .logo{width:72px;height:72px;margin:auto;font-size:20px;border-radius:0;background:transparent;overflow:visible}
 .teamBoxName{font-size:11px;line-height:1.15;margin-top:6px;font-weight:700;min-height:28px}
 /* --- PARQUET 3 HOME - solo grafica, non tocca il vecchio --- */
 .p3-title{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -176,11 +176,11 @@ div:has(> img){
   background:transparent!important;
   border:none!important;
   box-shadow:none!important;
-  border-radius:50%!important;
-  overflow:hidden!important;
+  border-radius:0!important;
+  overflow:visible!important;
 }
 .homeLogo img{
-  border-radius:50%!important;
+  border-radius:0!important;
   background:transparent!important;
   border:none!important;
 }
@@ -212,8 +212,8 @@ div:has(> img){
 .mComp.b{background:#f59e0b;color:#000;}
 .mComp.coppa{background:#9333ea;}
 .mTeams{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:900;line-height:1.2;}
-.mTeams .logo{width:26px;height:26px;min-width:26px;border-radius:50%;overflow:hidden;}
-.mTeams .logo img{width:100%;height:100%;object-fit:cover;}
+.mTeams .logo{width:32px;height:32px;min-width:32px;border-radius:0;overflow:visible;background:transparent;}
+.mTeams .logo img{width:100%;height:100%;object-fit:contain;background:transparent;}
 .mMeta{font-size:12px;color:#ccc;}
 #pastMatches .mTeams .logo{display:none;}
 /* CALENDARIO Home centrato */
@@ -227,7 +227,7 @@ div:has(> img){
 #dettPartitaScreen .chiudiDett{width:100%;padding:14px;border-radius:10px;background:#facc15;color:#000;font-weight:900;font-size:16px;border:0;margin-bottom:14px;cursor:pointer}
 .dettTop{display:flex;gap:10px;align-items:flex-start;justify-content:center;margin:10px 0}
 .dettCol{flex:1;text-align:center}
-.dettCol img{width:72px;height:72px;object-fit:contain;border-radius:50%;background:#fff;padding:4px}
+.dettCol img{width:72px;height:72px;object-fit:contain;border-radius:0;background:transparent;padding:0}
 .dettCol .dettNome{font-weight:900;margin-top:8px;line-height:1.2;font-size:15px}
 .dettPallini{margin-top:6px;display:flex;justify-content:center;gap:3px}
 .dettPallini span{width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:#000}
@@ -6059,9 +6059,9 @@ var ka=k(a),kb=k(b);return ka<kb?-1:ka>kb?1:0;
   width:28px!important; height:28px!important; object-fit:contain!important; flex-shrink:0!important;
 }
 .classifica-scudetto{
-  width:28px!important; height:28px!important; border-radius:50%!important;
-  object-fit:cover!important; background:#eee!important; flex-shrink:0!important;
-}
+  width:32px!important; height:32px!important; border-radius:0!important;
+  object-fit:contain!important; background:transparent!important; flex-shrink:0!important;
+  }
 .classifica-iniziale{
   width:28px!important; height:28px!important; border-radius:50%!important;
   background:#111!important; color:#FFD700!important; display:flex!important;
@@ -6567,13 +6567,13 @@ var ka=k(a),kb=k(b);return ka<kb?-1:ka>kb?1:0;
   gap: 8px !important;
 }
 #top5 .logo, #top5B .logo{
-  width: 28px !important; height: 28px !important;
-  min-width: 28px !important; border-radius: 50% !important;
+  width: 32px !important; height: 32px !important;
+  min-width: 32px !important; border-radius: 0 !important;
   display: flex !important; align-items: center !important; justify-content: center !important;
   font-weight: 900 !important; color: #000 !important; font-size: 14px !important;
-  overflow: hidden !important;
+  overflow: visible !important; background:transparent !important;
 }
-#top5 .logo img, #top5B .logo img{ width:100% !important; height:100% !important; object-fit:cover !important; }
+#top5 .logo img, #top5B .logo img{ width:100% !important; height:100% !important; object-fit:contain !important; background:transparent !important; }
 </style>
 <script>
 // V7.5 - Scudetti SOLO in Top 5, dopo ogni render

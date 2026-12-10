@@ -2515,7 +2515,7 @@ function addScorerCoppa(){
     for(var r=0;r<legaBracket.rounds.length && !m;r++){
       for(var j=0;j<legaBracket.rounds[r].length;j++){
         var mm=legaBracket.rounds[r][j];
-      if(mm && _normSq(mm.casa)===_normSq(casa) && _normSq(mm.tras)===_normSq(tras))
+              if(mm && _normSq(mm.casa)===_normSq(casa) && _normSq(mm.tras)===_normSq(tras)){ m=mm; break; }
       }
     }
   } else {
@@ -2543,7 +2543,7 @@ function addCardCoppa(){
     for(var r=0;r<legaBracket.rounds.length && !m;r++){
       for(var j=0;j<legaBracket.rounds[r].length;j++){
         var mm=legaBracket.rounds[r][j];
-      if(mm && _normSq(mm.casa)===_normSq(casa) && _normSq(mm.tras)===_normSq(tras))
+              if(mm && _normSq(mm.casa)===_normSq(casa) && _normSq(mm.tras)===_normSq(tras)){ m=mm; break; }
       }
     }
   } else {
@@ -4426,7 +4426,7 @@ saveCoppaMatch = function(){
     for(var _r=0;_r<legaBracket.rounds.length;_r++){
       for(var _m=0;_m<legaBracket.rounds[_r].length;_m++){
         var _mm=legaBracket.rounds[_r][_m];
-      if(_normSq(_mm.casa)===_normSq(_casa) && _normSq(_mm.tras)===_normSq(_tras))
+              if(_normSq(_mm.casa)===_normSq(_casa) && _normSq(_mm.tras)===_normSq(_tras)){ _trovata=true; _mm.data=_data; _mm.ora=_ora; _mm.luogo=_luogo; }
       }
     }
     if(!_trovata){ alert("Questa partita non c'è nel tabellone. Controlla Casa e Trasferta."); return; }

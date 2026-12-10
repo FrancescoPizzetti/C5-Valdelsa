@@ -4403,25 +4403,23 @@ function legaMarcatoriCoppaHtml(isAdmin){
   h+='</div>';
   return h;
 }
+function legaSetDettaglio(v){ window._legaDettaglioSel=v||""; render(); }
 function legaDettaglioPartitaHtml(isAdmin){
-  var sel='<select id="legaDettaglioSel" onchange="render()" style="width:100%;padding:12px;border-radius:10px;background:#000;color:#fff;border:1px solid #facc15"><option value="">Scegli partita...</option>';
-  var idxMap=[];
+  var cur=window._legaDettaglioSel||"";
+  var sel='<select id="legaDettaglioSel" onchange="legaSetDettaglio(this.value)" style="width:100%;padding:12px;border-radius:10px;background:#000;color:#fff;border:1px solid #facc15"><option value="">Scegli partita...</option>';
   try{
     (legaBracket.rounds||[]).forEach(function(round,ri){
       (round||[]).forEach(function(mm,mi){
         if(!mm||!mm.casa||!mm.tras) return;
-        var label=legaRoundName((legaBracket.rounds[0].length/Math.pow(2,ri))*2)+" - "+mm.casa+" vs "+mm.tras;
         var val=ri+"_"+mi;
-        idxMap.push(val);
-        sel+='<option value="'+val+'">'+label+'</option>';
+        var label=legaRoundName((legaBracket.rounds[0].length/Math.pow(2,ri))*2)+" - "+mm.casa+" vs "+mm.tras;
+        sel+='<option value="'+val+'"'+(val===cur?" selected":"")+'>'+label+'</option>';
       });
     });
   }catch(e){}
   sel+='</select>';
   var h='<div class="card" style="border-color:#facc15"><h3>🔍 Dettaglio partita - Coppa di Lega</h3><p class="small">Scegli la partita e vedi gol e cartellini. Solo admin può cancellare e reinserire.</p>'+sel;
   try{
-    var v=document.getElementById("legaDettaglioSel");
-    var cur=v?v.value:"";
     if(cur){
       var p=cur.split("_"); var mm2=legaBracket.rounds[parseInt(p[0])][parseInt(p[1])];
       if(mm2){

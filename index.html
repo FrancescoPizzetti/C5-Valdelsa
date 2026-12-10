@@ -2507,6 +2507,7 @@ function addCard(){
   save();
   alert("Cartellino aggiunto! Punti tolti: "+punti);
 }
+function _normSq(s){ var x=String(s||"").toLowerCase().trim().replace(/\./g,"").replace(/\s+/g," "); if(x==="atl madrink fc"||x==="atl madrink") x="atletico madrink fc"; return x; }
 function addScorerCoppa(){
   var casa=el('fCoppaCasa').value, tras=el('fCoppaTras').value, coppa=el('fCoppa').value;
   var m=null;
@@ -2514,7 +2515,7 @@ function addScorerCoppa(){
     for(var r=0;r<legaBracket.rounds.length && !m;r++){
       for(var j=0;j<legaBracket.rounds[r].length;j++){
         var mm=legaBracket.rounds[r][j];
-        if(mm && mm.casa===casa && mm.tras===tras){ m=mm; break; }
+      if(mm && _normSq(mm.casa)===_normSq(casa) && _normSq(mm.tras)===_normSq(tras))
       }
     }
   } else {
@@ -2542,7 +2543,7 @@ function addCardCoppa(){
     for(var r=0;r<legaBracket.rounds.length && !m;r++){
       for(var j=0;j<legaBracket.rounds[r].length;j++){
         var mm=legaBracket.rounds[r][j];
-        if(mm && mm.casa===casa && mm.tras===tras){ m=mm; break; }
+      if(mm && _normSq(mm.casa)===_normSq(casa) && _normSq(mm.tras)===_normSq(tras))
       }
     }
   } else {
@@ -4425,7 +4426,7 @@ saveCoppaMatch = function(){
     for(var _r=0;_r<legaBracket.rounds.length;_r++){
       for(var _m=0;_m<legaBracket.rounds[_r].length;_m++){
         var _mm=legaBracket.rounds[_r][_m];
-        if(_mm.casa===_casa && _mm.tras===_tras){ _mm.data=_data; _mm.ora=_ora; _mm.luogo=_luogo; _trovata=true; }
+      if(_normSq(_mm.casa)===_normSq(_casa) && _normSq(_mm.tras)===_normSq(_tras))
       }
     }
     if(!_trovata){ alert("Questa partita non c'è nel tabellone. Controlla Casa e Trasferta."); return; }
@@ -7256,18 +7257,13 @@ function aggiornaAbbinamentiCoppa(){
   var coppa = selCoppa.value;
   var lista = [];
   var visti = {};
-
-  function aggiungi(casa, tras, fase, stato, golC, golT, winner){
-    if(stato==="Giocata") return;
-    if(winner) return;
-    if(golC!=="" && golC!=null && golT!=="" && golT!=null) return;
-    if(!casa || !tras || casa==="BYE" || tras==="BYE" || casa==="—" || tras==="—") return;
-    var k = casa+"||"+tras+"||"+fase;
-    if(visti[k]) return;
-    visti[k] = 1;
-    lista.push({casa:casa, tras:tras, fase:fase||""});
+function aggiungi(casa, tras, fase, stato, golC, golT, winner){
+  if(!casa || !tras || casa==="BYE" || tras==="BYE" || casa==="—" || tras==="—") return;
+  var k = casa+"||"+tras+"||"+fase;
+  if(visti[k]) return;
+  visti[k] = 1;
+  lista.push({casa:casa, tras:tras, fase:fase||""});
   }
-
   // 1) Coppa di Lega: da legaBracket
   try{
     if(coppa==="Coppa di Lega" && window.legaBracket && legaBracket.rounds){

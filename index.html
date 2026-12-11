@@ -203,7 +203,7 @@ div:has(> img){
   min-height:118px!important;
 }
 .mTop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
-.mOra{font-size:34px;font-weight:900;color:#facc15;line-height:1;}
+.mOra{font-size:38px !important;font-weight:900;color:#facc15;line-height:1;}
 .mRis{font-size:36px;font-weight:900;color:#fff;line-height:1;text-align:center;}
 #pastMatches .mRis{min-height:49px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
 #pastMatches .mDcr{font-size:11px;font-weight:800;letter-spacing:1px;line-height:1;margin-top:2px;color:#facc15;}
@@ -5383,8 +5383,7 @@ function normData(d){
       list.forEach(function(m){
         var meta = m.coppa ? (m.fase||'') : ('Giornata '+(m.giornata||1));
                 var colTop2=(String(m.comp||'').indexOf('Serie B')===0?'#2563eb':(String(m.comp||'').indexOf('Coppa')===0||m.coppa?'#9333ea':'#22c55e'));
-        h += "<div class='mCard' style='border-top:3px solid "+colTop2+"'><div class='mTop'><div class='mOra'>"+(m.ora||'')+"</div>"
-          + "<span class='mComp "+classeComp(m.comp)+"'>"+m.comp.toUpperCase()+"</span></div>"
+                h += "<div class='mCard'><div style='display:flex;align-items:center;gap:8px'><div style='flex:1;height:4px;background:"+colTop2+";border-radius:99px'></div><span class='mComp "+classeComp(m.comp)+"'>"+m.comp.toUpperCase()+"</span></div><div class='mTop'><div class='mOra'>"+(m.ora||'')+"</div><div></div></div>"
           + "<div class='mTeams'>"+(window.logoHtml?logoHtml(m.casa):'')+"<span>"+m.casa+"</span><span style='opacity:.6;font-weight:400'> vs </span>"+(window.logoHtml?logoHtml(m.tras):'')+"<span>"+m.tras+"</span></div>"
           + "<div class='mMeta'>📍 "+(m.luogo||'')+" - "+dataIT2(m.data)+(meta?' • '+meta:'')+"</div>"
           + "<div><span class='badge'>Da giocare</span></div></div>";
@@ -5432,7 +5431,7 @@ tutte.forEach(function(item){
   else if(rig && rig!=='SI') dcrTxt='DCR '+rig;
   var meta = item.lega ? (m.fase||'Coppa di Lega') : (item.coppa ? (m.fase||comp) : ('Giornata '+(m.giornata||1)));
     var colTop=(String(comp||'').indexOf('Serie B')===0?'#2563eb':(String(comp||'').indexOf('Coppa')===0?'#9333ea':'#22c55e'));
-  h2 += "<div class='mCard' style='border-top:3px solid "+colTop+"'><div class='mTop'><div></div><span class='mComp "+classeComp(comp||'Serie A')+"'>"+String(comp||'Serie A').toUpperCase()+"</span></div>"
+    h2 += "<div class='mCard'><div style='display:flex;align-items:center;gap:8px'><div style='flex:1;height:4px;background:"+colTop+";border-radius:99px'></div><span class='mComp "+classeComp(comp||'Serie A')+"'>"+String(comp||'Serie A').toUpperCase()+"</span></div><div class='mTop'><div></div><div></div></div>"
     + "<div class='mRis'>"+(m.golC??'')+" - "+(m.golT??'')+(isDcr ? "<div class='mDcr'>"+dcrTxt+"</div>" : "")+"</div>"
     + "<div class='mTeams' style='justify-content:center'><span>"+m.casa+"</span><span style='opacity:.6;font-weight:400'> vs </span><span>"+m.tras+"</span></div>"
     + "<div class='mMeta' style='text-align:center'>📍 "+(m.luogo||'')+" - "+dataIT2(m.data)+" • "+meta+"</div></div>";
@@ -9713,4 +9712,7 @@ var nb = notizieBanner()[idxBanner];
   });
 })();
 </script>
+<style>
+#upcomingMatches .mComp, #pastMatches .mComp{ width:28px !important; height:28px !important; min-width:28px !important; }
+</style>
 </html>

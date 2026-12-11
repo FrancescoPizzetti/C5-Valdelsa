@@ -102,7 +102,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#facc15;margin:0}
 .p3-tabs button{flex:1;padding:10px;border-radius:20px;border:1px solid #555;background:#1a1a1a;color:#fff;font-weight:900;cursor:pointer}
 .p3-tabs button.on{background:#facc15;color:#000;border-color:#facc15}
 /* Le righe che il tuo render() crea dentro #upcomingMatches e #pastMatches diventano quadrati 2x2 */
-#upcomingMatches,#pastMatches{display:grid!important;grid-template-columns:1fr 1fr;gap:10px}
+#upcomingMatches,#pastMatches{display:grid!important;grid-template-columns:1fr;gap:10px}
 #upcomingMatches .giornataTitle{grid-column:1/-1}
 #upcomingMatches .row,#pastMatches .row{background:rgba(10,10,10,.92);border:1px solid #c9a227;border-radius:12px;padding:12px;min-height:92px;flex-direction:column;align-items:flex-start;justify-content:center}
 #pastMatches .row{flex-direction:column;align-items:flex-start}
@@ -191,7 +191,6 @@ div:has(> img){
 /* Home match come mockup foto 2 */
 #home .card:has(#upcomingMatches) > p.small{display:none!important;}
 #home .card:has(#upcomingMatches) .p3-title .p3-btn{display:none!important;}
-
 #upcomingMatches .mCard, #pastMatches .mCard{
   background:rgba(0,0,0,0.92)!important;
   border:1px solid #c9a227!important;
@@ -212,10 +211,15 @@ div:has(> img){
 .mComp.b{background:#f59e0b;color:#000;}
 .mComp.coppa{background:#9333ea;}
 .mTeams{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:900;line-height:1.2;}
-.mTeams .logo{width:26px;height:26px;min-width:26px;border-radius:50%;overflow:hidden;}
-.mTeams .logo img{width:100%;height:100%;object-fit:cover;}
+.mTeams .logo{width:26px;height:26px;min-width:26px;border-radius:0;overflow:visible;background:transparent;}
+.mTeams .logo img{width:100%;height:100%;object-fit:contain;background:transparent;}
 .mMeta{font-size:12px;color:#ccc;}
-#pastMatches .mTeams .logo{display:none;}
+.mVersus{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0;}
+.mVersus .logo{width:48px !important;height:48px !important;min-width:48px !important;border-radius:0 !important;overflow:visible !important;background:transparent !important;}
+.mVersus .logo img{width:100% !important;height:100% !important;object-fit:contain !important;background:transparent !important;}
+.mVs{width:34px;height:34px;border-radius:50%;background:#222;border:1px solid #444;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#fff;flex-shrink:0;}
+.mScorers{font-size:12px;color:#ccc;text-align:center;line-height:1.4;}
+.mPill{display:inline-block;margin:6px auto 0;padding:6px 10px;border-radius:999px;background:#222;border:1px solid #444;font-size:11px;color:#ddd;text-align:center;}
 /* CALENDARIO Home centrato */
 .calendario-home-title{
   text-align:center!important;
@@ -5382,11 +5386,13 @@ function normData(d){
       var h='';
       list.forEach(function(m){
         var meta = m.coppa ? (m.fase||'') : ('Giornata '+(m.giornata||1));
-        h += "<div class='mCard'><div class='mTop'><div class='mOra'>"+(m.ora||'')+"</div>"
-          + "<span class='mComp "+classeComp(m.comp)+"'>"+m.comp.toUpperCase()+"</span></div>"
-          + "<div class='mTeams'>"+(window.logoHtml?logoHtml(m.casa):'')+"<span>"+m.casa+"</span><span style='opacity:.6;font-weight:400'> vs </span>"+(window.logoHtml?logoHtml(m.tras):'')+"<span>"+m.tras+"</span></div>"
-          + "<div class='mMeta'>📍 "+(m.luogo||'')+" - "+dataIT2(m.data)+(meta?' • '+meta:'')+"</div>"
-          + "<div><span class='badge'>Da giocare</span></div></div>";
+                var colTop2=(String(m.comp||'').indexOf('Serie B')===0?'#2563eb':(String(m.comp||'').indexOf('Coppa')===0||m.coppa?'#9333ea':'#22c55e'));
+        h += "<div class='mCard' style='border-top:3px solid "+colTop2+"'><div class='mTop'><div class='mOra'>"+(m.ora||'')+"</div>"
+    + "<span class='mComp "+classeComp(m.comp)+"'>"+m.comp.toUpperCase()+"</span></div>"
+    + "<div class='mVersus'>"+(window.logoHtml?logoHtml(m.casa):'')+"<span class='mVs'>VS</span>"+(window.logoHtml?logoHtml(m.tras):'')+"</div>"
+    + "<div class='mTeams'>"+(window.logoHtml?logoHtml(m.casa):'')+"<span>"+m.casa+"</span><span style='opacity:.6;font-weight:400'> vs </span>"+(window.logoHtml?logoHtml(m.tras):'')+"<span>"+m.tras+"</span></div>"
+    + "<div class='mPill'>"+String(m.comp||'')+" • "+dataIT2(m.data)+" • "+(m.luogo||'')+(meta?' • '+meta:'')+"</div>"
+    + "<div><span class='badge'>Da giocare</span></div></div>";
       });
       if(h) box.innerHTML=h;
     }
@@ -5430,10 +5436,14 @@ tutte.forEach(function(item){
   if(rig.indexOf('-')>=0) dcrTxt='DCR '+rig;
   else if(rig && rig!=='SI') dcrTxt='DCR '+rig;
   var meta = item.lega ? (m.fase||'Coppa di Lega') : (item.coppa ? (m.fase||comp) : ('Giornata '+(m.giornata||1)));
-  h2 += "<div class='mCard'><div class='mTop'><div></div><span class='mComp "+classeComp(comp||'Serie A')+"'>"+String(comp||'Serie A').toUpperCase()+"</span></div>"
+  var scTxt=(m.scorers||[]).filter(function(s){return s&&s.n;}).map(function(s){return (s.autogol?'AUTOGOL':s.n)+(s.gol>1?' '+s.gol:'');}).join(' • ');
+  var colTop=(String(comp||'').indexOf('Serie B')===0?'#2563eb':(String(comp||'').indexOf('Coppa')===0?'#9333ea':'#22c55e'));
+  h2 += "<div class='mCard' style='border-top:3px solid "+colTop+"'><div class='mTop'><div></div><span class='mComp "+classeComp(comp||'Serie A')+"'>"+String(comp||'Serie A').toUpperCase()+"</span></div>"
+    + "<div class='mVersus'>"+(window.logoHtml?logoHtml(m.casa):'')+"<span class='mVs'>VS</span>"+(window.logoHtml?logoHtml(m.tras):'')+"</div>"
     + "<div class='mRis'>"+(m.golC??'')+" - "+(m.golT??'')+(isDcr ? "<div class='mDcr'>"+dcrTxt+"</div>" : "")+"</div>"
     + "<div class='mTeams' style='justify-content:center'><span>"+m.casa+"</span><span style='opacity:.6;font-weight:400'> vs </span><span>"+m.tras+"</span></div>"
-    + "<div class='mMeta' style='text-align:center'>📍 "+(m.luogo||'')+" - "+dataIT2(m.data)+" • "+meta+"</div></div>";
+    + (scTxt ? "<div class='mScorers'>⚽ "+scTxt+"</div>" : "")
+    + "<div class='mPill'>"+String(comp||'')+" • "+dataIT2(m.data)+" • "+(m.luogo||'')+"</div></div>";
 });
 if(h2) box2.innerHTML=h2;
     }
@@ -6997,9 +7007,13 @@ body.comp-aperta{
 .capRow:last-child{ border-bottom:none; }
 .capPos{
   width:28px; height:28px; min-width:28px; border-radius:50%;
-  background:#FFD700; color:#000; font-weight:900;
+  background:#374151; color:#fff; font-weight:900;
   display:flex; align-items:center; justify-content:center; font-size:14px;
 }
+.capRow:nth-child(1) .capPos{ background:#FFD700; color:#000; }
+.capRow:nth-child(2) .capPos{ background:#C0C0C0; color:#000; }
+.capRow:nth-child(3) .capPos{ background:#CD7F32; color:#fff; }
+.capRow:nth-child(4) .capPos, .capRow:nth-child(5) .capPos{ background:#374151; color:#9CA3AF; }
 .capNome{ flex:1; font-weight:900; font-size:14px; }
 .capSquadra{ font-size:11px; color:#aaa; font-weight:400; display:block; }
 .capGol{ font-weight:900; font-size:18px; color:#FFD700; }
@@ -7180,20 +7194,27 @@ if(window.players){
   display:flex !important; align-items:stretch !important;
   background:rgba(20,35,30,0.82) !important; border:1px solid rgba(255,255,255,0.25) !important;
   border-radius:12px !important; overflow:hidden !important; margin-bottom:12px !important; min-height:76px !important;
-}
-#paginaCap .rigaCap2.primo{ background:rgba(30,35,20,0.88) !important; border-color:#E8C86A !important; }
+#paginaCap .rigaCap2.primo{ background:rgba(255,215,0,0.12) !important; border:2px solid #FFD700 !important; box-shadow:0 0 18px rgba(255,215,0,0.25) !important; }
 #paginaCap .bloccoPos{
   width:72px !important; min-width:72px !important; display:flex !important;
   align-items:center !important; justify-content:center !important;
   font-size:32px !important; font-weight:900 !important; color:#fff !important;
 }
-#paginaCap .pos1 .bloccoPos{ background:#D4AF4A !important; }
-#paginaCap .pos2 .bloccoPos{ background:#9AA8A6 !important; }
-#paginaCap .pos3 .bloccoPos{ background:#B07B2E !important; }
-#paginaCap .pos4 .bloccoPos, #paginaCap .pos5 .bloccoPos{ background:#B8BFB9 !important; }
+#paginaCap .pos1 .bloccoPos{ background:#FFD700 !important; color:#000 !important; }
+#paginaCap .pos2 .bloccoPos{ background:#C0C0C0 !important; color:#000 !important; }
+#paginaCap .pos3 .bloccoPos{ background:#CD7F32 !important; color:#fff !important; }
+#paginaCap .rigaCap2.pos1{ border-color:#FFD700 !important; }
+#paginaCap .rigaCap2.pos2{ border-color:#C0C0C0 !important; }
+#paginaCap .rigaCap2.pos3{ border-color:#CD7F32 !important; }
+#paginaCap .pos2 .nomeCap2{ color:#E5E7EB !important; }
+#paginaCap .pos3 .nomeCap2{ color:#FDBA74 !important; }
+#paginaCap .pos4 .bloccoPos, #paginaCap .pos5 .bloccoPos{ background:#374151 !important; color:#9CA3AF !important; }
+#paginaCap .rigaCap2.pos4, #paginaCap .rigaCap2.pos5{ background:rgba(255,255,255,0.04) !important; border-color:#374151 !important; opacity:0.85 !important; }
+#paginaCap .pos4 .nomeCap2, #paginaCap .pos5 .nomeCap2{ color:#D1D5DB !important; }
+#paginaCap .pos4 .sottoCap2, #paginaCap .pos5 .sottoCap2{ color:#9CA3AF !important; }
 #paginaCap .testoCap2{ flex:1 !important; padding:12px !important; display:flex !important; flex-direction:column !important; justify-content:center !important; }
 #paginaCap .nomeCap2{ font-size:20px !important; font-weight:900 !important; color:#fff !important; }
-#paginaCap .primo .nomeCap2{ color:#E8C86A !important; }
+#paginaCap .primo .nomeCap2{ color:#FFD700 !important; font-size:22px !important; }
 #paginaCap .sottoCap2{ font-size:14px !important; color:#E8E8E8 !important; margin-top:3px !important; }
 #paginaCap .palloneCap2{ width:52px !important; display:flex !important; align-items:center !important; justify-content:center !important; font-size:30px !important; }
 </style>

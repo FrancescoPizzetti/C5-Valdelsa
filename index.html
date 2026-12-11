@@ -7189,13 +7189,18 @@ if(window.players){
 }
 #paginaCap .rigaCap2.primo{ background:rgba(255,215,0,0.12) !important; border:2px solid #FFD700 !important; box-shadow:0 0 18px rgba(255,215,0,0.25) !important; }
 #paginaCap .bloccoPos{
-  width:72px !important; min-width:72px !important; display:flex !important;
+  width:82px !important; min-width:82px !important; display:flex !important;
   align-items:center !important; justify-content:center !important;
   font-size:32px !important; font-weight:900 !important; color:#fff !important;
 }
-#paginaCap .pos1 .bloccoPos{ background:#FFD700 !important; color:#000 !important; }
-#paginaCap .pos2 .bloccoPos{ background:#C0C0C0 !important; color:#000 !important; }
-#paginaCap .pos3 .bloccoPos{ background:#CD7F32 !important; color:#fff !important; }
+#paginaCap .bloccoPos span{ background:#000 !important; width:44px !important; height:44px !important; border-radius:50% !important; display:flex !important; align-items:center !important; justify-content:center !important; font-size:20px !important; font-weight:900 !important; }
+#paginaCap .pos1 .bloccoPos span{ color:#FFD700 !important; }
+#paginaCap .pos2 .bloccoPos span{ color:#E5E7EB !important; }
+#paginaCap .pos3 .bloccoPos span{ color:#FDBA74 !important; }
+#paginaCap .pos4 .bloccoPos span, #paginaCap .pos5 .bloccoPos span{ color:#9CA3AF !important; }
+#paginaCap .pos1 .bloccoPos{ background:linear-gradient(135deg,#FFF176,#FFD700,#B8860B) !important; color:#000 !important; }
+#paginaCap .pos2 .bloccoPos{ background:linear-gradient(135deg,#FFFFFF,#C0C0C0,#808080) !important; color:#000 !important; }
+#paginaCap .pos3 .bloccoPos{ background:linear-gradient(135deg,#FFB27A,#CD7F32,#7C4A1E) !important; color:#fff !important; }
 #paginaCap .rigaCap2.pos1{ border-color:#FFD700 !important; }
 #paginaCap .rigaCap2.pos2{ border-color:#C0C0C0 !important; }
 #paginaCap .rigaCap2.pos3{ border-color:#CD7F32 !important; }
@@ -7206,9 +7211,12 @@ if(window.players){
 #paginaCap .pos4 .nomeCap2, #paginaCap .pos5 .nomeCap2{ color:#D1D5DB !important; }
 #paginaCap .pos4 .sottoCap2, #paginaCap .pos5 .sottoCap2{ color:#9CA3AF !important; }
 #paginaCap .testoCap2{ flex:1 !important; padding:12px !important; display:flex !important; flex-direction:column !important; justify-content:center !important; }
-#paginaCap .nomeCap2{ font-size:20px !important; font-weight:900 !important; color:#fff !important; }
-#paginaCap .primo .nomeCap2{ color:#FFD700 !important; font-size:22px !important; }
-#paginaCap .sottoCap2{ font-size:14px !important; color:#E8E8E8 !important; margin-top:3px !important; }
+#paginaCap .nomeCap2{ font-size:18px !important; font-weight:900 !important; color:#fff !important; display:flex !important; justify-content:space-between !important; align-items:center !important; gap:8px !important; }
+#paginaCap .primo .nomeCap2{ color:#FFD700 !important; }
+#paginaCap .golCap2{ font-size:18px !important; font-weight:900 !important; color:inherit !important; white-space:nowrap !important; }
+#paginaCap .sottoCap2{ font-size:14px !important; color:#E8E8E8 !important; margin-top:3px !important; display:flex !important; align-items:center !important; gap:6px !important; }
+#paginaCap .sottoCap2 .logo{ width:20px !important; height:20px !important; min-width:20px !important; }
+#paginaCap .sottoCap2 .logo img{ width:100% !important; height:100% !important; object-fit:contain !important; }
 #paginaCap .palloneCap2{ width:52px !important; display:flex !important; align-items:center !important; justify-content:center !important; font-size:30px !important; }
 </style>
 <script>
@@ -7232,10 +7240,11 @@ if(window.players){
       var nome = r.querySelector(".capNome") ? r.querySelector(".capNome").childNodes[0].textContent.trim() : "";
       var squadra = r.querySelector(".capSquadra") ? r.querySelector(".capSquadra").textContent.trim() : "";
       var gol = r.querySelector(".capGol") ? r.querySelector(".capGol").textContent.replace("⚽","").trim() : "";
+          var logoSq = (window.logoHtml ? logoHtml(squadra) : '');
       html += "<div class='rigaCap2 pos" + (i+1) + (i===0 ? " primo" : "") + "'>" +
-        "<div class='bloccoPos'>" + (i+1) + "°</div>" +
-        "<div class='testoCap2'><div class='nomeCap2'>" + nome + "</div>" +
-        "<div class='sottoCap2'>" + squadra + " • " + gol + " GOL</div></div>" +
+        "<div class='bloccoPos'><span>" + (i+1) + "°</span></div>" +
+        "<div class='testoCap2'><div class='nomeCap2'><span>" + nome + "</span><span class='golCap2'>" + gol + " GOL</span></div>" +
+        "<div class='sottoCap2'>" + logoSq + "<span>" + squadra + "</span></div></div>" +
         "<div class='palloneCap2'>⚽</div></div>";
     });
     var pagina = document.createElement("div");

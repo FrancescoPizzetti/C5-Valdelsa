@@ -245,13 +245,14 @@ div:has(> img){
 <div class="overlay" id="overlay" onclick="chiudiDrawer()"></div>
 <div class="drawer" id="drawer">
 <h3>☰ MENÙ LEGA</h3>
-<button type="button" onclick="goMenu('chiSiamo')">ℹ️ Chi Siamo</button>
-<button type="button" onclick="apriListaNotizie()">📰 Tutte le Notizie</button>
-<button type="button" onclick="goMenu('team')">👥 Squadre e Rose</button>
-<button type="button" onclick="goMenu('albo')">👑 Albo d'oro</button>
-<button type="button" onclick="goMenu('disp')">⚖️ Disposizioni Disciplinari</button>
-<button type="button" onclick="goMenu('contatti')">📞 Contatti</button>
-<p class="small" style="text-align:center;margin-top:14px;opacity:0.6">Versione 1.6 • by FCAM</p>
+<button type="button" onclick="goMenu('chiSiamo')">Chi Siamo</button>
+<button type="button" onclick="apriListaNotizie()">Tutte le Notizie</button>
+<button type="button" onclick="goMenu('team')">Squadre e Rose</button>
+<button type="button" onclick="goMenu('svincolati')">Svincolati <span style="background:#22c55e;color:#fff;font-size:9px;padding:3px 7px;border-radius:99px;font-weight:900;letter-spacing:0.5px">NOVITÀ</span></button>
+<button type="button" onclick="goMenu('albo')">Albo d'oro</button>
+<button type="button" onclick="goMenu('disp')">Disposizioni Disciplinari</button>
+<button type="button" onclick="goMenu('contatti')">Contatti</button>
+<p class="small" style="text-align:center;margin-top:14px;opacity:0.6">Versione 1.70 • by FCAM</p>
 </div>
 <header>
 <div class="homeLogosRow">
@@ -270,7 +271,7 @@ div:has(> img){
 <div id="bannerNotizie"></div>
 <div class="card"><div class="p3-title"><h2>PROSSIME PARTITE</h2><button class="p3-btn" type="button" onclick="show('cal')">MOSTRA ALTRO</button></div><p class="small">Primo giorno utile - in ordine di orario</p><div id="nextMatch" style="display:none">Caricamento...</div><div id="upcomingMatches"></div><div style="text-align:center;margin-top:10px"><button class="p3-btn" type="button" onclick="show('cal')">MOSTRA ALTRO</button></div></div>
 <div class="card"><h2>ULTIMI RISULTATI</h2><div id="pastMatches"></div></div>
-<div class="versionFooter">Versione 1.6 • by FCAM</div>
+<div class="versionFooter">Versione 1.70 • by FCAM</div>
 </div>
 <div id="notizie" class="hidden"><div class="card"><h2>📰 Tutte le Notizie</h2><div id="listaNotizie"></div></div></div>
 <div id="chiSiamo" class="hidden"><div class="card"><h2>ℹ️ Chi Siamo</h2><img id="chiSiamoImg" style="width:100%;max-height:320px;object-fit:cover;border-radius:14px;display:none"><div id="chiSiamoText" style="white-space:pre-wrap;margin-top:12px;line-height:1.6"></div></div></div>
@@ -438,6 +439,20 @@ div:has(> img){
 <div id="contatti" class="hidden">
 <div class="card"><h2>📞 Contatti Lega</h2><div id="contactsPublicList"></div></div>
 </div>
+<div id="svincolati" class="hidden">
+<div class="card"><h2>🆓 Svincolati - Giocatori Liberi</h2>
+<div class="label">NOME E COGNOME</div><input id="svNome" placeholder="Nome e Cognome" maxlength="60">
+<div class="label">DATA DI NASCITA</div><input id="svData" type="date">
+<div class="label">RUOLO</div><select id="svRuolo"><option>Mister/Accompagnatore</option><option>Portiere</option><option>Difensore</option><option>Laterale</option><option>Pivot</option><option>Jolly</option></select>
+<div class="label">TELEFONO WHATSAPP</div><input id="svTel" placeholder="Es: 333 123 4567" inputmode="tel">
+<div class="label">ESPERIENZE CALCISTICHE PASSATE (max 100 caratteri)</div><textarea id="svEsp" rows="2" maxlength="100" placeholder="Es: 3 anni in Serie B, ex Alfa..."></textarea><p class="small" id="svConta">0 / 100</p>
+<label class="checkBox"><input type="checkbox" id="svPrivacy"><div class="small"><b>Ho letto e accetto:</b> pubblico volontariamente nome, data di nascita, ruolo, esperienze e numero WhatsApp. So che il numero sarà visibile a tutti. C5 Valdelsa è solo una bacheca, non è titolare del trattamento. Ogni responsabilità è di chi inserisce i dati. Posso chiedere la cancellazione a Admin / Contatti.</div></label>
+<button class="big" type="button" style="background:#25D366;color:#fff" onclick="addSvincolato()">✅ PUBBLICA IL TUO PROFILO</button>
+<p class="small">Il profilo diventa pubblico solo dopo l'approvazione di un Admin. Clicca sul nome per vedere le esperienze.</p>
+</div>
+<div class="card"><h2>📋 Svincolati disponibili</h2><div id="svinList"></div></div>
+<div class="card"><p class="small">Pubblicando dichiari di essere maggiorenne e di pubblicare volontariamente i tuoi dati. C5 Valdelsa è solo una bacheca, non è titolare del trattamento dei dati. Ogni responsabilità è di chi inserisce i dati. Per cancellazione scrivi a Admin / Contatti.</p></div>
+</div>
 <div id="disp" class="hidden">
   <div class="card"><h2>📋 Disposizioni Disciplinari</h2>
     <div class="label">COMPETIZIONE</div>
@@ -473,6 +488,7 @@ div:has(> img){
 <button type="button" id="btnAdm-disp" onclick="showAdmin('disp')">📋 Disposizioni</button>
 <button type="button" id="btnAdm-giocatori" onclick="showAdmin('giocatori')">👤 Inserimento Giocatori</button>
 <button type="button" id="btnAdm-contatti" onclick="showAdmin('contatti')">📞 Contatti</button>
+<button type="button" id="btnAdm-svincolati" onclick="showAdmin('svincolati')">🆓 Svincolati</button>
 <button type="button" id="btnAdm-sistema" onclick="showAdmin('sistema')">🔑 Sistema</button>
 </div>
 </div>
@@ -689,6 +705,10 @@ div:has(> img){
 <button class="big" type="button" onclick="rossoAggiungiManuale()">+ AGGIUNGI ROSSO A MANO - DA GESTIRE</button>
 <div id="dispStoricoList"></div>
 </div>
+<div id="adminSec-svincolati" style="display:none">
+<h3>🆓 Svincolati - Approva / Modifica / Cancella</h3>
+<div class="card"><p class="small">Solo quelli approvati diventano pubblici. Puoi correggere telefono, ruolo e esperienze.</p><div id="svinAdminList"></div></div>
+</div>
 <div id="adminSec-contatti" style="display:none">
 <h3>📞 Contatti Lega</h3>
 <div class="card" style="border-color:#25D366">
@@ -737,6 +757,7 @@ ids.push('contatti');
 ids.push('chiSiamo');
 ids.push('notizie');
 ids.push('admin');
+ids.push('svincolati');
 for(var i=0;i<ids.length;i++){
 var e=el(ids[i]);
 if(e){
@@ -784,6 +805,7 @@ secs.push('disc');
 secs.push('disp');
 secs.push('giocatori');
 secs.push('contatti');
+secs.push('svincolati');
 secs.push('sistema');
 for(var i=0;i<secs.length;i++){
 var s=el('adminSec-'+secs[i]);
@@ -993,6 +1015,7 @@ var legaBracket={size:0,slots:[],rounds:[],anno:0};
 var teamTitles=[];
 var indTitles=[];
 var players=[];
+var svincolati=[];
 players.push({n:"Francesco P.",r:"Mister",g:0,t:"Atletico Madrink F.C."});
 var contacts=[];
 contacts.push({nome:"Francesco Pizzetti",ruolo:"Presidente di Lega",tel:"393662652005",nota:""});
@@ -2698,6 +2721,7 @@ if(d.storico)storico=d.storico;
 if(d.squalificheDisciplinari) squalificheDisciplinari=d.squalificheDisciplinari;
 if(d.dispStorico) dispStorico=d.dispStorico;
 if(d.notizie) notizie=d.notizie;
+if(d.svincolati) svincolati=d.svincolati;
 }
 }catch(e){}
 try{
@@ -2779,6 +2803,7 @@ payload.storico=storico;
 payload.squalificheDisciplinari=squalificheDisciplinari;
 payload.dispStorico=dispStorico;
 payload.notizie=notizie;
+payload.svincolati=svincolati;
 var res=await fetch(DB,{method:"PUT",body:JSON.stringify(payload)});
 if(!res.ok){alert("Firebase errore "+res.status);}
 if(el('sync'))el('sync').textContent="● LIVE";
@@ -9719,4 +9744,99 @@ var nb = notizieBanner()[idxBanner];
 <style>
 #upcomingMatches .mComp, #pastMatches .mComp{ width:28px !important; height:28px !important; min-width:28px !important; }
 </style>
+<script>
+// SVINCOLATI 1.70
+function normTelSvin(t){
+  var s=String(t||'').replace(/[^0-9+]/g,'');
+  if(s.charAt(0)==='+') s=s.slice(1);
+  if(s.charAt(0)==='0') s='39'+s.slice(1);
+  if(s.indexOf('39')!==0 && s.length===10) s='39'+s;
+  return s;
+}
+function telBelloSvin(t){
+  var s=normTelSvin(t);
+  if(s.indexOf('39')===0 && s.length===12) return '+39 '+s.slice(2,5)+' '+s.slice(5,8)+' '+s.slice(8);
+  return '+'+s;
+}
+function dataITs(v){
+  if(!v) return '';
+  var p=String(v).split('-');
+  if(p.length===3) return p[2]+'/'+p[1]+'/'+p[0];
+  return v;
+}
+function renderSvincolati(){
+  var box=document.getElementById('svinList');
+  if(!box) return;
+  var list=(window.svincolati||[]).filter(function(x){ return x && x.ok; });
+  if(!list.length){ box.innerHTML="<p class='small'>Ancora nessuno svincolato. Compila il form sopra.</p>"; return; }
+  var h='';
+  list.forEach(function(s,idx){
+    var i=(window.svincolati||[]).indexOf(s);
+    var tel=normTelSvin(s.tel);
+    var msg=encodeURIComponent('Ciao '+s.nome+', ti ho visto su C5 Valdelsa - Svincolati. Sei ancora libero?');
+    h+="<div class='card' style='border-color:#c9a227'><div style='display:flex;align-items:center;gap:8px;flex-wrap:wrap'><b style='cursor:pointer;text-decoration:underline' onclick=\"svinPopup("+i+")\">"+s.nome+"</b><span style='font-size:10px;background:#facc15;color:#000;padding:4px 8px;border-radius:99px;font-weight:900'>"+s.ruolo+"</span></div>"
+    +"<div class='small'>"+dataITs(s.data)+"</div>"
+    +"<div style='font-size:13px;margin-top:2px'>📞 "+telBelloSvin(s.tel)+"</div>"
+    +"<div style='margin-top:6px'><a href='https://wa.me/"+tel+"?text="+msg+"' target='_blank' style='display:inline-block;background:#25D366;color:#fff;font-weight:900;font-size:12px;padding:7px 12px;border-radius:99px;text-decoration:none'>💬 Contatta</a></div></div>";
+  });
+  box.innerHTML=h;
+}
+function svinPopup(i){
+  var s=(window.svincolati||[])[i];
+  if(!s) return;
+  var old=document.getElementById('svinPopup');
+  if(old) old.remove();
+  var d=document.createElement('div');
+  d.id='svinPopup';
+  d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
+  d.onclick=function(e){ if(e.target===d) d.remove(); };
+  d.innerHTML="<div style='background:#111;border:1px solid #facc15;border-radius:14px;max-width:420px;width:100%;padding:18px'><h3 style='margin:0'>"+s.nome+" - "+s.ruolo+"</h3><p class='small'>"+dataITs(s.data)+"</p><p style='white-space:pre-wrap;line-height:1.5'>"+(s.esp||'Nessuna esperienza inserita.')+"</p><button class='big' onclick=\"document.getElementById('svinPopup').remove()\">Chiudi</button></div>";
+  document.body.appendChild(d);
+}
+function addSvincolato(){
+  var nome=document.getElementById('svNome').value.trim();
+  var data=document.getElementById('svData').value;
+  var ruolo=document.getElementById('svRuolo').value;
+  var tel=document.getElementById('svTel').value.trim();
+  var esp=document.getElementById('svEsp').value.trim().slice(0,100);
+  var priv=document.getElementById('svPrivacy').checked;
+  if(!nome||!data||!ruolo||!tel){ alert('Compila Nome, Data, Ruolo e Telefono'); return; }
+  if(!priv){ alert('Devi spuntare la privacy per pubblicare'); return; }
+  if(!window.svincolati) window.svincolati=[];
+  window.svincolati.push({nome:nome,data:data,ruolo:ruolo,tel:tel,esp:esp,ok:false});
+  save();
+  alert('Inviato! Un Admin lo deve approvare prima che diventi pubblico.');
+  document.getElementById('svNome').value='';
+  document.getElementById('svTel').value='';
+  document.getElementById('svEsp').value='';
+  document.getElementById('svPrivacy').checked=false;
+  renderSvincolati(); renderSvinAdmin();
+}
+function renderSvinAdmin(){
+  var box=document.getElementById('svinAdminList');
+  if(!box) return;
+  var list=window.svincolati||[];
+  if(!list.length){ box.innerHTML="<p class='small'>Nessuno svincolato.</p>"; return; }
+  var h='';
+  list.forEach(function(s,i){
+    h+="<div class='row'><div><b>"+s.nome+"</b> - "+s.ruolo+" - "+dataITs(s.data)+"<br><span class='small'>"+telBelloSvin(s.tel)+" - "+(s.esp||'')+" - "+(s.ok?'✅ Pubblico':'⏳ In attesa')+"</span></div><div style='display:flex;gap:5px;flex-wrap:wrap'><button type='button' onclick=\"svinOk("+i+")\">✅ Approva</button><button type='button' onclick=\"svinMod("+i+")\">✏️ Modifica</button><button class='del' type='button' onclick=\"svinDel("+i+")\">X</button></div></div>";
+  });
+  box.innerHTML=h;
+}
+function svinOk(i){ if(window.svincolati[i]){ window.svincolati[i].ok=true; save(); renderSvincolati(); renderSvinAdmin(); } }
+function svinDel(i){ if(!confirm('Cancellare questo svincolato?')) return; window.svincolati.splice(i,1); save(); renderSvincolati(); renderSvinAdmin(); }
+function svinMod(i){
+  var s=window.svincolati[i]; if(!s) return;
+  var nn=prompt('Nome e Cognome:',s.nome); if(nn===null) return;
+  var rr=prompt('Ruolo (Mister/Accompagnatore, Portiere, Difensore, Laterale, Pivot, Jolly):',s.ruolo); if(rr===null) return;
+  var tt=prompt('Telefono:',s.tel); if(tt===null) return;
+  var ee=prompt('Esperienze (max 100 caratteri):',s.esp||''); if(ee===null) return;
+  s.nome=nn.trim(); s.ruolo=rr.trim(); s.tel=tt.trim(); s.esp=ee.trim().slice(0,100);
+  save(); renderSvincolati(); renderSvinAdmin();
+}
+var _oldRenderSvin=window.render;
+window.render=function(){ _oldRenderSvin(); try{ renderSvincolati(); }catch(e){} try{ renderSvinAdmin(); }catch(e){} };
+setTimeout(function(){ try{ renderSvincolati(); }catch(e){} try{ renderSvinAdmin(); }catch(e){} },500);
+</script>
+</html>
 </html>

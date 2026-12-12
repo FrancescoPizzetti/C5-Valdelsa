@@ -1064,11 +1064,11 @@ function renderCarousel(){
   var box=el('c5Bg');
   if(!box||!settings.carousel||!settings.carousel.length){if(box)box.style.display='none';return;}
   box.style.display='block';
+  var dotsHtml='';
+  for(var d=0;d<settings.carousel.length;d++){ dotsHtml+='<span class="'+(d===c5Idx?'on':'')+'"></span>'; }
   box.innerHTML=settings.carousel.map(function(src,i){
     return '<img src="'+src+'" class="'+(i===c5Idx?'active':'')+'" loading="'+(i<2?'eager':'lazy')+'" alt="">';
-  }).join('')+'<div class="hero-dots">'+...
-    return '<span class="'+(i===c5Idx?'on':'')+'"></span>';
-  }).join('')+'</div>';
+  }).join('')+'<div class="hero-dots">'+dotsHtml+'</div>';
   box.onpointerdown=function(){c5Paused=true};
   box.onpointerup=function(){c5Paused=false};
   box.onpointerleave=function(){c5Paused=false};
@@ -2905,6 +2905,7 @@ if(el('hdrSub'))el('hdrSub').innerHTML="Stagione "+a1+"/"+a2;
 }
 function applySettings(){
 aggiornaHeaderStagione();
+if(!settings.carousel||!settings.carousel.length){settings.carousel=["1-parquet.webp","2-portiere.webp","3-tifosi.webp","4-cerchio.webp","5-esultanza.webp","6-outdoor.webp"];}
 renderCarousel();
 if(el('sTitle'))el('sTitle').value=settings.title;
 if(el('sSub'))el('sSub').value=settings.sub;

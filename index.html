@@ -10,11 +10,11 @@
 .logoTitolo{height:38px; width:auto; object-fit:contain; vertical-align:middle; margin-right:8px;}
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;color:#fff;background:linear-gradient(#161616,#0a0a0a)}
-header{text-align:center;padding:10px 12px 4px}
+header{text-align:center;padding:28px 12px 4px}
 header h1{font-size:26px;margin:6px 0 2px}
 header h1 span{color:#facc15}
 header p{color:#ddd;font-size:11px;margin:0}
-.topbar{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:rgba(0,0,0,0.65);position:sticky;top:0;z-index:30}
+.topbar{display:flex;align-items:center;justify-content:flex-start;padding:8px 10px;background:transparent;position:absolute;top:0;left:0;z-index:30}
 .burger{font-size:24px;background:#facc15;color:#000;border:0;width:44px;height:40px;border-radius:10px;cursor:pointer;font-weight:900}
 .topbarTitle{font-weight:900;letter-spacing:1px;font-size:14px}
 .topLive{font-size:12px;color:#4ade80;font-weight:800}
@@ -46,7 +46,7 @@ input,select{width:100%;padding:10px;border-radius:10px;border:1px solid #444;ma
 .logo{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;color:#000;flex-shrink:0;font-size:12px;overflow:hidden}
 .logo img{width:100%;height:100%;object-fit:cover}
 .teamline{display:flex;align-items:center;gap:6px}
-.homeLogo{width:72px;height:72px;border-radius:14px;background:rgba(0,0,0,0.5);border:2px solid #facc15;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+.homeLogo{width:48px;height:48px;border-radius:12px;background:rgba(0,0,0,0.5);border:2px solid #facc15;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
 .homeLogo img{width:100%;height:100%;object-fit:contain}
 .homeLogosRow{display:flex;justify-content:center;gap:12px;align-items:center;margin:6px 0}
 .subnav{display:flex;gap:8px;justify-content:center;margin:8px 0;flex-wrap:wrap}
@@ -242,8 +242,6 @@ div:has(> img){
 <div id="c5Bg"></div>
 <div class="topbar">
 <button class="burger" type="button" onclick="toggleDrawer()">☰</button>
-<div class="topbarTitle">C5 VALDELSA ⚽</div>
-<div class="topLive" id="sync">● LIVE</div>
 </div>
 <div class="overlay" id="overlay" onclick="chiudiDrawer()"></div>
 <div class="drawer" id="drawer">
@@ -255,16 +253,16 @@ div:has(> img){
 <button type="button" onclick="goMenu('albo')">Albo d'oro</button>
 <button type="button" onclick="goMenu('disp')">Disposizioni Disciplinari</button>
 <button type="button" onclick="goMenu('contatti')">Contatti</button>
-<p class="small" style="text-align:center;margin-top:14px;opacity:0.6">Versione 1.70 • by FCAM</p>
+<p class="small" style="text-align:center;margin-top:14px;opacity:0.6">Versione 1.71 • by FCAM</p>
 </div>
 <header>
-<div class="homeLogosRow">
-<div class="homeLogo" id="headerLogo1"><span style="font-size:24px">🏆</span></div>
 <h1 style="margin:0">C5 <span>VALDELSA</span></h1>
-<div class="homeLogo" id="headerLogo2"><span style="font-size:24px">⚽</span></div>
+<div class="homeLogosRow">
+<div class="homeLogo" id="headerLogo1"><span style="font-size:18px">🏆</span></div>
+<div class="homeLogo" id="headerLogo2"><span style="font-size:18px">⚽</span></div>
 </div>
 <p id="hdrSub">LEGA CALCIO A 5 VAL D'ELSA 2026/27 - 14 SERIE A + 16 SERIE B</p>
-</header><div class="wrap">
+</header>
 <div id="home">
 <div id="installBanner" class="card" style="background:#facc15;color:#000">
 <h2 style="margin:0 0 6px">📱 Metti C5 Valdelsa sul tuo telefono</h2>
@@ -274,7 +272,7 @@ div:has(> img){
 <div id="bannerNotizie"></div>
 <div class="card"><div class="p3-title"><h2>PROSSIME PARTITE</h2><button class="p3-btn" type="button" onclick="show('cal')">MOSTRA ALTRO</button></div><p class="small">Primo giorno utile - in ordine di orario</p><div id="nextMatch" style="display:none">Caricamento...</div><div id="upcomingMatches"></div><div style="text-align:center;margin-top:10px"><button class="p3-btn" type="button" onclick="show('cal')">MOSTRA ALTRO</button></div></div>
 <div class="card"><h2>ULTIMI RISULTATI</h2><div id="pastMatches"></div></div>
-<div class="versionFooter">Versione 1.70 • by FCAM</div>
+<div class="versionFooter">Versione 1.71 • by FCAM</div>
 </div>
 <div id="notizie" class="hidden"><div class="card"><h2>📰 Tutte le Notizie</h2><div id="listaNotizie"></div></div></div>
 <div id="chiSiamo" class="hidden"><div class="card"><h2>ℹ️ Chi Siamo</h2><img id="chiSiamoImg" style="width:100%;max-height:320px;object-fit:cover;border-radius:14px;display:none"><div id="chiSiamoText" style="white-space:pre-wrap;margin-top:12px;line-height:1.6"></div></div></div>
@@ -2877,14 +2875,12 @@ var a2=a1+1;
 var edizione=a1-2013;
 var rom=toRomano(edizione);
 var txtGrande=rom+" campionato di C5 della Valdelsa";
-var tutti=document.querySelectorAll('h1,h2,h3,div,span');
 var elVal=null;
+var tutti=document.querySelectorAll('h1,h2,h3,div,span');
 for(var i=0;i<tutti.length;i++){
 if(tutti[i].textContent.trim()==="VALDELSA"){
 elVal=tutti[i];
-elVal.textContent=txtGrande;
-elVal.style.fontSize="30px";
-elVal.style.lineHeight="1.1";
+elVal.innerHTML='<span style="display:block;font-size:14px;letter-spacing:4px;color:#fde68a;font-weight:700">'+rom+'</span><span style="display:block;font-size:26px;line-height:1.05;font-weight:900;letter-spacing:1px;color:#facc15">CAMPIONATO DI C5</span><span style="display:block;font-size:16px;font-weight:400;color:#fff;margin-top:2px">della Valdelsa</span>';
 elVal.style.textAlign="center";
 break;
 }

@@ -2783,6 +2783,7 @@ fillYears();
 applySettings();
 render();
 renderNotizie();
+if(!window.c5Poll){window.c5Poll=setInterval(async function(){try{var rr=await fetch(DB,{headers:{'If-None-Match':localStorage.getItem('c5_etag')||''}});if(rr.status===304)return;var dd=await rr.json();if(!dd)return;try{var et2=rr.headers.get('ETag');if(et2)localStorage.setItem('c5_etag',et2);}catch(e){}if(dd.matches)matches=dd.matches;if(dd.coppaMatches)coppaMatches=dd.coppaMatches;if(dd.settings)settings=Object.assign(settings,dd.settings);if(dd.notizie)notizie=dd.notizie;if(dd.players)players=dd.players;applySettings();render();renderNotizie();}catch(e){}},60000);}
 }
 async function save(){
 try{

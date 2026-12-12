@@ -5434,10 +5434,10 @@ tutte.forEach(function(item){
     var amm = (m.cards||[]).filter(function(c){ return c.tipo==='giallo'||c.tipo==='doppio'; }).map(function(c){ return c.n; }).join(', ') || 'Nessuno';
     var esp = (m.cards||[]).filter(function(c){ return c.tipo==='rosso'||c.tipo==='doppio'; }).map(function(c){ return c.n; }).join(', ') || 'Nessuno';
     var riepilogo = "<div style='font-size:10px;line-height:1.4;color:#ccc;border-top:1px solid rgba(255,255,255,0.12);padding-top:5px;margin-top:2px'>⚽ <b style='color:#fff'>Marcatori:</b> "+marc+"<br>🟨 <b style='color:#fff'>Ammoniti:</b> "+amm+" • 🟥 <b style='color:#fff'>Espulso:</b> "+esp+"</div>";
-  h2 += "<div class='mCard'><div style='display:flex;align-items:center;gap:8px'><div style='flex:1;height:4px;background:"+colTop+";border-radius:99px'></div><span class='mComp "+classeComp(comp||'Serie A')+"'>"+String(comp||'Serie A').toUpperCase()+"</span></div><div class='mTop'><div></div><div></div></div>"
+    h2 += "<div class='mCard'><div style='display:flex;align-items:center;gap:8px'><div style='flex:1;height:4px;background:"+colTop+";border-radius:99px'></div><span class='mComp "+classeComp(comp||'Serie A')+"'>"+String(comp||'Serie A').toUpperCase()+"</span></div><div style='font-size:10px;color:#ccc;line-height:1.3;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>📍 "+(m.luogo||'')+" - "+dataIT2(m.data)+(m.ora ? ' • '+m.ora : '')+"</div><div class='mTop'><div></div><div></div></div>"
     + "<div class='mRis'>"+(m.golC??'')+" - "+(m.golT??'')+(isDcr ? "<div class='mDcr'>"+dcrTxt+"</div>" : "")+"</div>"
     + "<div class='mTeams' style='justify-content:center'><span>"+m.casa+"</span><span style='opacity:.6;font-weight:400'> vs </span><span>"+m.tras+"</span></div>"
-    + "<div class='mMeta' style='text-align:center'>📍 "+(m.luogo||'')+" - "+dataIT2(m.data)+" • "+meta+"</div>"+riepilogo+"</div>";
+    + riepilogo+"</div>";
 });
 if(h2) box2.innerHTML=h2;
     }

@@ -469,7 +469,7 @@ div:has(> img){
 </div>
 <div id="admin" class="hidden">
 <div class="card"><h2>🔒 Admin</h2>
-<div id="loginBox"><input id="pw" type="password" placeholder="Password Admin"><button class="big" type="button" onclick="login()">Entra come Admin</button></div>
+<div id="loginBox"><input id="adminEmail" type="email" placeholder="Email Admin" value="judo.hawk.soldier@gmail.com"><input id="pw" type="password" placeholder="Password Admin"><button class="big" type="button" onclick="login()">Entra come Admin</button><p class="small">Tocca 5 volte il logo per aprire. Login verificato da Firebase.</p></div>
 <div id="adminPanel" class="hidden">
 <button class="big" type="button" style="background:#ef4444;color:#fff" onclick="logout()">🚪 Esci / Logout</button>
 <div class="card" style="border-color:#facc15">
@@ -518,7 +518,7 @@ div:has(> img){
 <div class="card"><h2>🎨 Grafica</h2><p>Titolo</p><input id="sTitle"><p>Sottotitolo</p><input id="sSub"><p>Testo Chi Siamo</p><textarea id="fChiSiamo" rows="5" placeholder="Scrivi qui chi siete..."></textarea><button class="big" type="button" onclick="saveSettings()">SALVA TESTO CHI SIAMO</button><p>Foto Chi Siamo (link immagine)</p><input id="fChiSiamoFoto" placeholder="https://..."><button class="big" type="button" onclick="saveSettings()">SALVA FOTO</button></div>
 </div>
 <div id="adminSec-sistema" style="display:none">
-<div class="card"><h2>🔑 Cambia Password</h2><input id="newPw" type="password" placeholder="Nuova password"><input id="newPw2" type="password" placeholder="Ripeti nuova password"><button class="big" type="button" onclick="changePw()">Cambia Password</button></div>
+<div class="card"><h2>🔑 Password Admin</h2><p class="small">Per sicurezza la password si cambia solo in Firebase Console > Authentication > Users. Non è più salvata in questa pagina.</p><button class="big" type="button" onclick="logout()">🚪 Esci / Logout</button></div>
 <div class="card"><h2>📜 Regola Avulsa</h2><input id="fRegola" placeholder="Regola..."><button class="big" type="button" onclick="saveRegola()">Salva Regola</button></div>
 </div>
 <div id="adminSec-squadre" style="display:none">
@@ -1045,11 +1045,12 @@ settings.title="C5 VALDELSA";
 settings.sub="LEGA CALCIO A 5 VAL D'ELSA 2026/27 - 14 SERIE A + 16 SERIE B";
 settings.color="#facc15";
 settings.regola="Avulsa: A=15, B=15, B1=10 + pos. 1a fase. Disciplina da 50.";
-settings.adminHash=740322054;
+settings.adminHash=0;
 settings.homeLogo1="";
 settings.homeLogo2="";
 settings.useScorers=true;
 settings.stagione="2026/27";
+var FB_API_KEY="AIzaSyCkEy7SRf5lNH3J90Vd5tBRLVz5X1qeFGI";
 function hashPw(v){
 var h=0;
 for(var i=0;i<v.length;i++){h=(h*31+v.charCodeAt(i))|0}
@@ -2736,10 +2737,7 @@ for(var mi=0;mi<matches.length;mi++){
 if(!matches[mi].scorers)matches[mi].scorers=[];
 }
 fixTeams();
-try{
-var hLocal=localStorage.getItem('c5_adminHash');
-if(hLocal)settings.adminHash=parseInt(hLocal);
-}catch(e){}
+try{ localStorage.removeItem('c5_adminHash'); }catch(e){}
 if(!disciplina||Object.keys(disciplina).length===0){
 var nn=teamNames();
 for(var i=0;i<nn.length;i++){
@@ -2926,39 +2924,34 @@ settings.homeLogo2="";
 save();
 alert("Loghi rimossi");
 }
+var adminLogged=false;
 function login(){
-var v=el('pw').value;
-var hashSalvato=settings.adminHash;
-try{
-var hLocal=localStorage.getItem('c5_adminHash');
-if(hLocal)hashSalvato=parseInt(hLocal);
-}catch(e){}
-if(hashPw(v)===hashSalvato){
-el('loginBox').classList.add('hidden');
-el('adminPanel').classList.remove('hidden');
+var em=document.getElementById('adminEmail').value.trim();
+var pw=document.getElementById('pw').value;
+if(!em||!pw){ alert("Metti Email e Password"); return; }
+fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key="+FB_API_KEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:em,password:pw,returnSecureToken:true})})
+.then(function(r){ return r.json(); })
+.then(function(d){
+if(d.error){ alert("Email o Password errate. Riprova."); return; }
+if(em.toLowerCase()!=="judo.hawk.soldier@gmail.com"){ alert("Questa mail non è admin."); return; }
+adminLogged=true; window.adminLogged=true;
+document.getElementById('loginBox').classList.add('hidden');
+document.getElementById('adminPanel').classList.remove('hidden');
 showAdmin(curAdmin);
 alert("Benvenuto, Presidente di Lega!");
-}else{alert("Password sbagliata!");}
+})
+.catch(function(){ alert("Errore di connessione, riprova."); });
 }
 function logout(){
-el('loginBox').classList.remove('hidden');
-el('adminPanel').classList.add('hidden');
-el('pw').value="";
+adminLogged=false; window.adminLogged=false;
+document.getElementById('loginBox').classList.remove('hidden');
+document.getElementById('adminPanel').classList.add('hidden');
+document.getElementById('pw').value="";
 show('home');
 }
 function changePw(){
-var a=el('newPw').value;
-var b=el('newPw2').value;
-if(!a||a.length<4){alert("Password troppo corta");return;}
-if(a!==b){alert("Le 2 password non sono uguali!");return;}
-var nh=hashPw(a);
-settings.adminHash=nh;
-try{localStorage.setItem('c5_adminHash',String(nh));}catch(e){}
-el('newPw').value="";
-el('newPw2').value="";
-save();
-alert("Password cambiata!");
-}
+alert("La password admin ora si cambia in Firebase Console > Authentication > Users. Non è più nel file, per sicurezza.");
+  }
 function saveRegola(){
 settings.regola=el('fRegola').value;
 save();
@@ -4947,17 +4940,10 @@ function _nuovaPartitaCoppa(coppa,fase){
     return "";
   }
   function _checkPw(){
-    var pw = prompt("Per sicurezza, inserisci la PASSWORD ADMIN:");
-    if(pw === null) return false;
-    try{
-      var salvato = settings.adminHash;
-      try{ var hL = localStorage.getItem('c5_adminHash'); if(hL) salvato = parseInt(hL); }catch(e){}
-      if(hashPw(pw) === salvato) return true;
-    }catch(e){}
-    alert("Password sbagliata! Operazione annullata.");
-    return false;
+if(window.adminLogged) return true;
+alert("Devi fare login come Admin per questa operazione. Tocca 5 volte il logo e fai login.");
+return false;
   }
-
   // ---------- 1) CALC: salta ritirata + toglie penalità ----------
   calc = function(){
     var t = {};

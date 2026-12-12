@@ -2725,9 +2725,7 @@ var dt=new Date(p[0],parseInt(p[1])-1,parseInt(p[2]));
 return giorni[dt.getDay()]+" "+p[2]+"/"+p[1]+"/"+p[0];
 async function load(){
 try{
-var r=await fetch(DB,{headers:{'If-None-Match':localStorage.getItem('c5_etag')||''}});
-if(r.status===304){applySettings();render();renderNotizie();return;}
-try{var et=r.headers.get('ETag');if(et)localStorage.setItem('c5_etag',et);}catch(e){}
+var r=await fetch(DB);
 var d=await r.json();
 if(d){
 if(d.teams){var raw=d.teams;var arr=Array.isArray(raw)?raw:Object.values(raw);var ft=arr.filter(function(x){return x&&x.n;});if(ft.length>0)teams=ft;}

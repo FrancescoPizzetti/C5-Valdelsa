@@ -232,6 +232,15 @@ div:has(> img){
 .dettPallini{margin-top:6px;display:flex;justify-content:center;gap:3px}
 .dettPallini span{width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:#000}
 .dettMeteo{margin-top:16px;padding:12px;border:1px solid #facc15;border-radius:12px;text-align:center;background:#1e1e1e}
+/* CAROSELLO C5 */
+.hero-carousel{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:16px;background:#000;margin:0 0 12px}
+.hero-carousel img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
+.hero-carousel img.active{opacity:1;animation:c5ken 5s ease-out forwards}
+@keyframes c5ken{from{transform:scale(1) translateX(-1.5%)}to{transform:scale(1.08) translateX(1.5%)}}
+.hero-carousel .hero-grad{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.65),rgba(0,0,0,0) 55%);pointer-events:none}
+.hero-dots{position:absolute;bottom:10px;right:14px;display:flex;gap:6px}
+.hero-dots span{width:6px;height:6px;border-radius:99px;background:rgba(255,255,255,.4)}
+.hero-dots span.on{background:#fff;width:18px}
 #upcomingMatches .row,#mostraAltroScreen .partitaSettimana{cursor:pointer}
 </style>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -269,6 +278,7 @@ div:has(> img){
 <p class="small" style="color:#333" id="installHint">Premi il bottone e segui le istruzioni.</p>
 </div>
 <div id="bannerNotizie"></div>
+<div id="c5Carousel" class="hero-carousel" style="display:none"></div>
 <div class="card"><div class="p3-title"><h2>PROSSIME PARTITE</h2><button class="p3-btn" type="button" onclick="show('cal')">MOSTRA ALTRO</button></div><p class="small">Primo giorno utile - in ordine di orario</p><div id="nextMatch" style="display:none">Caricamento...</div><div id="upcomingMatches"></div><div style="text-align:center;margin-top:10px"><button class="p3-btn" type="button" onclick="show('cal')">MOSTRA ALTRO</button></div></div>
 <div class="card"><h2>ULTIMI RISULTATI</h2><div id="pastMatches"></div></div>
 <div class="versionFooter">Versione 1.70 • by FCAM</div>
@@ -515,7 +525,7 @@ div:has(> img){
 <div class="row"><div><b>Logo 2 - Destra</b><br><span class="small" id="adminLogo2Text">Nessun logo</span></div><button class="big" type="button" style="width:auto;padding:8px 12px;margin:0" onclick="uploadHomeLogo(2)">📸 Carica Logo 2</button></div>
 <div class="row"><div><b>Azzerare</b></div><button class="del" type="button" onclick="clearHomeLogos()">Rimuovi Loghi</button></div>
 </div>
-<div class="card"><h2>🎨 Grafica</h2><p>Titolo</p><input id="sTitle"><p>Sottotitolo</p><input id="sSub"><p>Testo Chi Siamo</p><textarea id="fChiSiamo" rows="5" placeholder="Scrivi qui chi siete..."></textarea><button class="big" type="button" onclick="saveSettings()">SALVA TESTO CHI SIAMO</button><p>Foto Chi Siamo (link immagine)</p><input id="fChiSiamoFoto" placeholder="https://..."><button class="big" type="button" onclick="saveSettings()">SALVA FOTO</button></div>
+<div class="card"><h2>🎨 Grafica</h2><p>Titolo</p><input id="sTitle"><p>Sottotitolo</p><input id="sSub"><p>Testo Chi Siamo</p><textarea id="fChiSiamo" rows="5" placeholder="Scrivi qui chi siete..."></textarea><button class="big" type="button" onclick="saveSettings()">SALVA TESTO CHI SIAMO</button><p>Foto Chi Siamo (link immagine)</p><input id="fChiSiamoFoto" placeholder="https://..."><button class="big" type="button" onclick="saveSettings()">SALVA FOTO</button><div class="label">CAROSELLO HOME - 6 FOTO 16:9</div><div id="carouselAdminList"></div><input id="fCarouselNew" placeholder="Incolla link foto 16:9..."><button class="big" type="button" onclick="addCarouselFoto()">➕ AGGIUNGI FOTO CAROSELLO</button></div>
 </div>
 <div id="adminSec-sistema" style="display:none">
 <div class="card"><h2>🔑 Password Admin</h2><p class="small">Per sicurezza la password si cambia solo in Firebase Console > Authentication > Users. Non è più salvata in questa pagina.</p><button class="big" type="button" onclick="logout()">🚪 Esci / Logout</button></div>
@@ -1043,6 +1053,37 @@ var lastBackup=null;
 var settings={};
 settings.title="C5 VALDELSA";
 settings.sub="LEGA CALCIO A 5 VAL D'ELSA 2026/27 - 14 SERIE A + 16 SERIE B";
+settings.carousel=[
+  "1-parquet.webp",
+  "2-portiere.webp",
+  "3-tifosi.webp",
+  "4-cerchio.webp",
+  "5-esultanza.webp",
+  "6-outdoor.webp"
+];
+var c5Idx=Number(sessionStorage.getItem('c5-carousel-idx')||0);
+var c5Timer=null; var c5Paused=false;
+function renderCarousel(){
+  var box=el('c5Carousel');
+  if(!box||!settings.carousel||!settings.carousel.length){if(box)box.style.display='none';return;}
+  box.style.display='block';
+  box.innerHTML=settings.carousel.map(function(src,i){
+    return '<img src="'+src+'" class="'+(i===c5Idx?'active':'')+'" loading="'+(i<2?'eager':'lazy')+'" alt="">';
+  }).join('')+'<div class="hero-grad"></div><div class="hero-dots">'+settings.carousel.map(function(_,i){
+    return '<span class="'+(i===c5Idx?'on':'')+'"></span>';
+  }).join('')+'</div>';
+  box.onpointerdown=function(){c5Paused=true};
+  box.onpointerup=function(){c5Paused=false};
+  box.onpointerleave=function(){c5Paused=false};
+  clearTimeout(c5Timer);
+  if(!c5Paused){
+    c5Timer=setTimeout(function(){
+      c5Idx=(c5Idx+1)%settings.carousel.length;
+      sessionStorage.setItem('c5-carousel-idx',String(c5Idx));
+      renderCarousel();
+    },5000);
+  }
+}
 settings.color="#facc15";
 settings.regola="Avulsa: A=15, B=15, B1=10 + pos. 1a fase. Disciplina da 50.";
 settings.adminHash=0;
@@ -2867,6 +2908,7 @@ if(el('hdrSub'))el('hdrSub').innerHTML="Stagione "+a1+"/"+a2;
 }
 function applySettings(){
 aggiornaHeaderStagione();
+renderCarousel();
 if(el('sTitle'))el('sTitle').value=settings.title;
 if(el('sSub'))el('sSub').value=settings.sub;
 if(el('fChiSiamo'))el('fChiSiamo').value=settings.chiSiamo||'';
@@ -2956,6 +2998,22 @@ function saveRegola(){
 settings.regola=el('fRegola').value;
 save();
 alert("Regola salvata!");
+}
+function addCarouselFoto(){
+  var v=el('fCarouselNew').value.trim();
+  if(!v) return alert('Incolla link foto');
+  settings.carousel.push(v); el('fCarouselNew').value='';
+  save(); renderCarousel(); renderCarouselAdmin();
+}
+function delCarouselFoto(i){
+  if(!confirm('Eliminare questa foto?')) return;
+  settings.carousel.splice(i,1); save(); renderCarousel(); renderCarouselAdmin();
+}
+function renderCarouselAdmin(){
+  var box=el('carouselAdminList'); if(!box) return;
+  box.innerHTML=settings.carousel.map(function(src,i){
+    return '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><img src="'+src+'" style="width:90px;height:50px;object-fit:cover;border-radius:8px"><span style="flex:1;font-size:11px;word-break:break-all">'+src+'</span><button type="button" onclick="delCarouselFoto('+i+')">❌</button></div>';
+  }).join('');
 }
 function saveSettings(){
 settings.title=el('sTitle').value||"C5 VALDELSA";

@@ -2723,9 +2723,11 @@ giorni.push("Venerdì");
 giorni.push("Sabato");
 var dt=new Date(p[0],parseInt(p[1])-1,parseInt(p[2]));
 return giorni[dt.getDay()]+" "+p[2]+"/"+p[1]+"/"+p[0];
-  }async function load(){
+async function load(){
 try{
-var r=await fetch(DB);
+var r=await fetch(DB,{headers:{'If-None-Match':localStorage.getItem('c5_etag')||''}});
+if(r.status===304){applySettings();render();renderNotizie();return;}
+try{var et=r.headers.get('ETag');if(et)localStorage.setItem('c5_etag',et);}catch(e){}
 var d=await r.json();
 if(d){
 if(d.teams){var raw=d.teams;var arr=Array.isArray(raw)?raw:Object.values(raw);var ft=arr.filter(function(x){return x&&x.n;});if(ft.length>0)teams=ft;}
@@ -2837,6 +2839,7 @@ payload.dispStorico=dispStorico;
 payload.notizie=notizie;
 payload.svincolati=svincolati;
 var res=await fetch(DB,{method:"PUT",body:JSON.stringify(payload)});
+try{localStorage.setItem('c5_etag','');}catch(e){}
 if(!res.ok){alert("Firebase errore "+res.status);}
 if(el('sync'))el('sync').textContent="● LIVE";
 }catch(e){alert("Errore salvataggio, ma ho backup nel telefono.");}
@@ -2845,7 +2848,7 @@ render();
 async function salvaOraEVerifica(){
 await save();
 try{
-var r=await fetch(DB);
+var r=await fetch(DB,{headers:{'If-None-Match':localStorage.getItem('c5_etag')||''}});
 var d=await r.json();
 var quante=(d&&d.matches)?d.matches.length:0;
 alert("Nel telefono: "+matches.length+" partite. Su Firebase: "+quante+" partite.");

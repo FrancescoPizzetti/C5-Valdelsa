@@ -2933,7 +2933,7 @@ fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key
 .then(function(r){ return r.json(); })
 .then(function(d){
 if(d.error){ alert("Email o Password errate. Riprova."); return; }
-if(em.toLowerCase()!=="judo.hawk.soldier@gmail.com"){ alert("Questa mail non è admin."); return; }
+if(em.toLowerCase()!=="judo.hawksoldier@gmail.com"){ alert("Questa mail non è admin."); return; }
 adminLogged=true; window.adminLogged=true;
 document.getElementById('loginBox').classList.add('hidden');
 document.getElementById('adminPanel').classList.remove('hidden');

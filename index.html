@@ -99,7 +99,9 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#facc15;margin:0}
 .p3-tabs button{flex:1;padding:10px;border-radius:20px;border:1px solid #555;background:#1a1a1a;color:#fff;font-weight:900;cursor:pointer}
 .p3-tabs button.on{background:#facc15;color:#000;border-color:#facc15}
 /* Le righe che il tuo render() crea dentro #upcomingMatches e #pastMatches diventano quadrati 2x2 */
-#upcomingMatches,#pastMatches{display:grid!important;grid-template-columns:1fr!important;gap:10px}
+#upcomingMatches,#pastMatches{display:grid!important;grid-template-columns:1fr 1fr!important;gap:6px!important}
+#home .card:has(#upcomingMatches){padding-left:4px!important;padding-right:4px!important}
+#upcomingMatches .mCard,#pastMatches .mCard{width:100%!important;box-sizing:border-box!important;min-width:0!important;margin:0!important}
 #upcomingMatches .giornataTitle{grid-column:1/-1}
 #upcomingMatches .row,#pastMatches .row{background:rgba(10,10,10,.92);border:1px solid #c9a227;border-radius:12px;padding:12px;min-height:92px;flex-direction:column;align-items:flex-start;justify-content:center}
 #pastMatches .row{flex-direction:column;align-items:flex-start}

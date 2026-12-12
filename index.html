@@ -440,17 +440,18 @@ div:has(> img){
 <div class="card"><h2>📞 Contatti Lega</h2><div id="contactsPublicList"></div></div>
 </div>
 <div id="svincolati" class="hidden">
-<div class="card"><h2>🆓 Svincolati - Giocatori Liberi</h2>
+<div style="display:flex;gap:8px;margin-bottom:10px"><button type="button" id="btnSvForm" style="flex:1;background:#facc15;color:#000;font-weight:900;border:0;padding:12px;border-radius:10px" onclick="svinMostra('form')">Mettiti in lista</button><button type="button" id="btnSvLista" style="flex:1;background:#222;color:#fff;font-weight:900;border:0;padding:12px;border-radius:10px" onclick="svinMostra('lista')">Vedi gli svincolati</button></div>
+<div id="svFormBox"><div class="card"><h2>Svincolati - Giocatori Liberi</h2>
 <div class="label">NOME E COGNOME</div><input id="svNome" placeholder="Nome e Cognome" maxlength="60">
 <div class="label">DATA DI NASCITA</div><input id="svData" type="date">
 <div class="label">RUOLO</div><select id="svRuolo"><option>Mister/Accompagnatore</option><option>Portiere</option><option>Difensore</option><option>Laterale</option><option>Pivot</option><option>Jolly</option></select>
 <div class="label">TELEFONO WHATSAPP</div><input id="svTel" placeholder="Es: 333 123 4567" inputmode="tel">
 <div class="label">ESPERIENZE CALCISTICHE PASSATE (max 100 caratteri)</div><textarea id="svEsp" rows="2" maxlength="100" placeholder="Es: 3 anni in Serie B, ex Alfa..."></textarea><p class="small" id="svConta">0 / 100</p>
-<label class="checkBox"><input type="checkbox" id="svPrivacy"><div class="small"><b>Ho letto e accetto:</b> pubblico volontariamente nome, data di nascita, ruolo, esperienze e numero WhatsApp. So che il numero sarà visibile a tutti. C5 Valdelsa è solo una bacheca, non è titolare del trattamento. Ogni responsabilità è di chi inserisce i dati. Posso chiedere la cancellazione a Admin / Contatti.</div></label>
-<button class="big" type="button" style="background:#25D366;color:#fff" onclick="addSvincolato()">✅ PUBBLICA IL TUO PROFILO</button>
+<label class="checkBox"><input type="checkbox" id="svPrivacy" onchange="svinCheckPrivacy()"><div class="small"><b>Ho letto e accetto:</b> pubblico volontariamente nome, data di nascita, ruolo, esperienze e numero WhatsApp. So che il numero sarà visibile a tutti. C5 Valdelsa è solo una bacheca, non è titolare del trattamento. Ogni responsabilità è di chi inserisce i dati. Posso chiedere la cancellazione a Admin / Contatti.</div></label>
+<button id="btnSvPubblica" class="big" type="button" style="background:#25D366;color:#fff" onclick="addSvincolato()" disabled>✅ PUBBLICA IL TUO PROFILO</button>
 <p class="small">Il profilo diventa pubblico solo dopo l'approvazione di un Admin. Clicca sul nome per vedere le esperienze.</p>
-</div>
-<div class="card"><h2>📋 Svincolati disponibili</h2><div id="svinList"></div></div>
+</div></div>
+<div id="svListBox" style="display:none"><div class="card"><h2>📋 Svincolati disponibili</h2><div id="svinList"></div></div></div>
 <div class="card"><p class="small">Pubblicando dichiari di essere maggiorenne e di pubblicare volontariamente i tuoi dati. C5 Valdelsa è solo una bacheca, non è titolare del trattamento dei dati. Ogni responsabilità è di chi inserisce i dati. Per cancellazione scrivi a Admin / Contatti.</p></div>
 </div>
 <div id="disp" class="hidden">
@@ -9793,6 +9794,20 @@ function svinPopup(i){
   d.innerHTML="<div style='background:#111;border:1px solid #facc15;border-radius:14px;max-width:420px;width:100%;padding:18px'><h3 style='margin:0'>"+s.nome+" - "+s.ruolo+"</h3><p class='small'>"+dataITs(s.data)+"</p><p style='white-space:pre-wrap;line-height:1.5'>"+(s.esp||'Nessuna esperienza inserita.')+"</p><button class='big' onclick=\"document.getElementById('svinPopup').remove()\">Chiudi</button></div>";
   document.body.appendChild(d);
 }
+function svinMostra(che){
+  var f=document.getElementById('svFormBox');
+  var l=document.getElementById('svListBox');
+  var bf=document.getElementById('btnSvForm');
+  var bl=document.getElementById('btnSvLista');
+  if(!f||!l) return;
+  if(che==='lista'){ f.style.display='none'; l.style.display='block'; if(bf){ bf.style.background='#222'; bf.style.color='#fff'; } if(bl){ bl.style.background='#facc15'; bl.style.color='#000'; } renderSvincolati(); }
+  else { f.style.display='block'; l.style.display='none'; if(bf){ bf.style.background='#facc15'; bf.style.color='#000'; } if(bl){ bl.style.background='#222'; bl.style.color='#fff'; } }
+}
+function svinCheckPrivacy(){
+  var c=document.getElementById('svPrivacy');
+  var b=document.getElementById('btnSvPubblica');
+  if(c&&b){ b.disabled=!c.checked; b.style.opacity=c.checked?'1':'0.4'; }
+}
 function addSvincolato(){
   var nome=document.getElementById('svNome').value.trim();
   var data=document.getElementById('svData').value;
@@ -9801,7 +9816,7 @@ function addSvincolato(){
   var esp=document.getElementById('svEsp').value.trim().slice(0,100);
   var priv=document.getElementById('svPrivacy').checked;
   if(!nome||!data||!ruolo||!tel){ alert('Compila Nome, Data, Ruolo e Telefono'); return; }
-  if(!priv){ alert('Devi spuntare la privacy per pubblicare'); return; }
+  if(!priv){ alert('⚠️ Devi spuntare "Ho letto e accetto" per pubblicare. Senza spunta non puoi inviare il form.'); return; }
   if(!window.svincolati) window.svincolati=[];
   window.svincolati.push({nome:nome,data:data,ruolo:ruolo,tel:tel,esp:esp,ok:false});
   save();
@@ -9823,7 +9838,7 @@ function renderSvinAdmin(){
   });
   box.innerHTML=h;
 }
-function svinOk(i){ if(window.svincolati[i]){ window.svincolati[i].ok=true; save(); renderSvincolati(); renderSvinAdmin(); } }
+function svinOk(i){ if(window.svincolati[i]){ window.svincolati[i].ok=true; save(); renderSvincolati(); renderSvinAdmin(); alert('✅ '+window.svincolati[i].nome+' approvato! Ora è pubblico in Svincolati.'); } }
 function svinDel(i){ if(!confirm('Cancellare questo svincolato?')) return; window.svincolati.splice(i,1); save(); renderSvincolati(); renderSvinAdmin(); }
 function svinMod(i){
   var s=window.svincolati[i]; if(!s) return;

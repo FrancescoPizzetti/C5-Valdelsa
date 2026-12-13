@@ -517,7 +517,9 @@ div:has(> img){
 <div class="row"><div><b>Logo 2 - Destra</b><br><span class="small" id="adminLogo2Text">Nessun logo</span></div><button class="big" type="button" style="width:auto;padding:8px 12px;margin:0" onclick="uploadHomeLogo(2)">📸 Carica Logo 2</button></div>
 <div class="row"><div><b>Azzerare</b></div><button class="del" type="button" onclick="clearHomeLogos()">Rimuovi Loghi</button></div>
 </div>
-<div class="card"><h2>🎨 Grafica</h2><p>Titolo</p><input id="sTitle"><p>Sottotitolo</p><input id="sSub"><p>Testo Chi Siamo</p><textarea id="fChiSiamo" rows="5" placeholder="Scrivi qui chi siete..."></textarea><button class="big" type="button" onclick="saveSettings()">SALVA TESTO CHI SIAMO</button><p>Foto Chi Siamo (link immagine)</p><input id="fChiSiamoFoto" placeholder="https://..."><button class="big" type="button" onclick="saveSettings()">SALVA FOTO</button><div class="label">CAROSELLO HOME - 6 FOTO 16:9</div><div id="carouselAdminList"></div><input id="fCarouselNew" placeholder="Incolla link foto 16:9..."><button class="big" type="button" onclick="addCarouselFoto()">➕ AGGIUNGI FOTO CAROSELLO</button></div>
+<div class="card"><h2>🎨 Grafica</h2><p>Titolo</p><input id="sTitle"><p>Sottotitolo</p><input id="sSub"><p>Testo Chi Siamo</p><textarea id="fChiSiamo" rows="5" placeholder="Scrivi qui chi siete..."></textarea><button class="big" type="button" onclick="saveSettings()">SALVA TESTO CHI SIAMO</button><p>Foto Chi Siamo (link immagine)</p><input id="fChiSiamoFoto" placeholder="https://..."><button class="big" type="button" onclick="saveSettings()">SALVA FOTO</button><div class="label">CAROSELLO HOME - 8 FOTO 16:9</div><div id="carouselAdminList"></div><input id="fCarouselNew" placeholder="Incolla link foto 16:9..."><button class="big" type="button" onclick="addCarouselFoto()">➕ AGGIUNGI FOTO CAROSELLO</button></div>
+<button class="big" type="button" onclick="uploadCarouselFoto()">📸 CARICA FOTO DA TELEFONO</button>
+<button class="big" type="button" onclick="if(confirm('Cancellare tutte le foto del carosello?')){settings.carousel=[];save();renderCarousel();renderCarouselAdmin();}" style="background:#ff3b30;color:#fff">🗑️ CANCELLA TUTTE</button>
 </div>
 <div id="adminSec-sistema" style="display:none">
 <div class="card"><h2>🔑 Password Admin</h2><p class="small">Per sicurezza la password si cambia solo in Firebase Console > Authentication > Users. Non è più salvata in questa pagina.</p><button class="big" type="button" onclick="logout()">🚪 Esci / Logout</button></div>
@@ -1045,14 +1047,7 @@ var lastBackup=null;
 var settings={};
 settings.title="C5 VALDELSA";
 settings.sub="LEGA CALCIO A 5 VAL D'ELSA 2026/27 - 14 SERIE A + 16 SERIE B";
-settings.carousel=[
-  "1-parquet.webp",
-  "2-portiere.webp",
-  "3-tifosi.webp",
-  "4-cerchio.webp",
-  "5-esultanza.webp",
-  "6-outdoor.webp"
-];
+settings.carousel=[];
 var c5Idx=Number(sessionStorage.getItem('c5-carousel-idx')||0);
 var c5Timer=null; var c5Paused=false;
 function renderCarousel(){
@@ -2898,7 +2893,7 @@ if(el('hdrSub'))el('hdrSub').innerHTML="Stagione "+a1+"/"+a2;
 }
 function applySettings(){
 aggiornaHeaderStagione();
-if(!settings.carousel||!settings.carousel.length){settings.carousel=["1-parquet.webp","2-portiere.webp","3-tifosi.webp","4-cerchio.webp","5-esultanza.webp","6-outdoor.webp"];}
+if(!settings.carousel) settings.carousel=[];
 renderCarousel();
 if(el('sTitle'))el('sTitle').value=settings.title;
 if(el('sSub'))el('sSub').value=settings.sub;
@@ -2995,6 +2990,31 @@ function addCarouselFoto(){
   if(!v) return alert('Incolla link foto');
   settings.carousel.push(v); el('fCarouselNew').value='';
   save(); renderCarousel(); renderCarouselAdmin();
+}
+function uploadCarouselFoto(){
+  var inp=document.createElement('input');
+  inp.type='file'; inp.accept='image/*';
+  inp.onchange=function(e){
+    var f=e.target.files[0]; if(!f) return;
+    var reader=new FileReader();
+    reader.onload=function(ev){
+      var img=new Image();
+      img.onload=function(){
+        var canvas=document.createElement('canvas');
+        var max=1920; var w=img.width; var h=img.height;
+        if(w>max){ h=h*max/w; w=max; }
+        canvas.width=w; canvas.height=h;
+        canvas.getContext('2d').drawImage(img,0,0,w,h);
+        var data=canvas.toDataURL('image/jpeg',0.82);
+        settings.carousel.push(data);
+        save(); renderCarousel(); renderCarouselAdmin();
+        alert("Foto caricata! Ora sono "+settings.carousel.length);
+      };
+      img.src=ev.target.result;
+    };
+    reader.readAsDataURL(f);
+  };
+  inp.click();
 }
 function delCarouselFoto(i){
   if(!confirm('Eliminare questa foto?')) return;

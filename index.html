@@ -8579,9 +8579,13 @@ function dispProssimeGlobali(squadra){
 }
 function dispScontateGlobali(squadra, e){
   var n = 0, dEv = dispParseData(e.data||"");
-  var _visteScontate = {};
+    var _visteScontate = {};
   function contaUnaSola(dataStr, casa, tras){
-    var chiave = (dataStr||"") + "|" + dispNormSq(casa||"") + "|" + dispNormSq(tras||"");
+    // Chiave con data NORMALIZZATA, non testo grezzo
+    // Così 10/12/2026 e 2026-12-10 sono la stessa partita, contata 1 volta sola
+    var _d = dispParseData(dataStr||"");
+    var chiaveData = _d ? _d.getTime() : (dataStr||"");
+    var chiave = chiaveData + "|" + dispNormSq(casa||"") + "|" + dispNormSq(tras||"");
     if(_visteScontate[chiave]) return;
     _visteScontate[chiave] = 1;
     n++;

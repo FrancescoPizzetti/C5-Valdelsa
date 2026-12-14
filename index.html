@@ -8366,7 +8366,7 @@ function dispRaccogli(){
       if(!_mm) continue;
       var _faseLega = (typeof dispFaseLega==="function" ? dispFaseLega(_r, _rounds.length) : "Coppa di Lega");
       (_mm.cards||[]).forEach(function(c){
-        out.push({comp:"Coppa di Lega", giornata:_faseLega, giornataNum:0, data:_mm.data||"", nome:c.n||c.nome||"", squadra:c.team||c.squadra||"", tipo:c.tipo||"giallo", giornate:parseInt(c.giornate||0,10)||0, aTempo:!!c.aTempo, finoAl:c.finoAl||"", motivo:c.motivo||"", fonte:"coppa", ordine:1});
+              out.push({comp:"Coppa di Lega", giornata:_faseLega, turno:_faseLega, turnoOrd:_r, giornataNum:0, data:_mm.data||"", nome:c.n||c.nome||"", squadra:c.team||c.squadra||"", tipo:c.tipo||"giallo", giornate:parseInt(c.giornate||0,10)||0, aTempo:!!c.aTempo, finoAl:c.finoAl||"", motivo:c.motivo||"", fonte:"coppa", ordine:1});
       });
     }
   }
@@ -8605,6 +8605,57 @@ function dispScontateGlobali(squadra, e){
   });
   return n;
 }
+// FIX Lunetto v2 - generica per TUTTI i giocatori, non solo Lunetto
+// Non calcola le giornate, prende quelle disposte dal giudice in Gestione rossi
+// Abbina in ordine: 1° rosso -> 1ª gestita, 2° rosso -> 2ª gestita
+function dispGiornateGestitePerEvento(nome, squadra, dataEv, giornateCard){
+  var gCard = parseInt(giornateCard||0,10)||0;
+  if(gCard > 0) return gCard;
+  var eventi = [];
+  try{
+    dispRaccogli().forEach(function(ev){
+      if(ev.nome !== nome) return;
+      if(ev.squadra !== squadra) return;
+      if(ev.tipo !== "rosso" && ev.tipo !== "doppio") return;
+      if(ev.aTempo) return;
+      eventi.push(ev);
+    });
+  }catch(e){}
+  eventi.sort(function(a,b){
+    var da = dispParseData(a.data||"");
+    var db = dispParseData(b.data||"");
+    if(da && db) return da.getTime() - db.getTime();
+    return (parseInt(a.giornataNum||0,10)||0) - (parseInt(b.giornataNum||0,10)||0);
+  });
+  var idx = 0;
+  for(var i=0; i<eventi.length; i++){
+    if(eventi[i].data === dataEv) { idx = i; break; }
+    if(i === eventi.length-1) idx = i;
+  }
+  var gestite = [];
+  try{
+    (window.squalificheDisciplinari||[]).forEach(function(s){
+      if(s.soloSquadra) return;
+      if((s.n||"") !== nome) return;
+      if((s.squadra||"") !== squadra) return;
+      if(s.aTempo) return;
+      gestite.push(s);
+    });
+  }catch(e2){}
+  try{
+    (window.dispStorico||[]).forEach(function(s){
+      if((s.n||s.nome||"") !== nome) return;
+      if((s.squadra||"") !== squadra) return;
+      if(s.aTempo) return;
+      gestite.push(s);
+    });
+  }catch(e3){}
+  if(gestite[idx]){
+    var g = parseInt(gestite[idx].giornate||0,10)||0;
+    if(g > 0) return g;
+  }
+  return 1;
+}
 function dispRender(){
   var box = document.getElementById("dispBox");
   if(!box) return;
@@ -8702,13 +8753,18 @@ dispRaccogli().forEach(function(e){
     var _eCoppa = (comp.indexOf("Coppa")!==-1 || comp==="Mitropa" || comp==="Conference" || comp==="Supercoppa" || comp==="Playoff" || comp==="Playout");
     var primaG;
     if(_eCoppa){
-      // In Coppa giornataNum è sempre 0, quindi conto per data, non per giornata
+          // In Coppa giornataNum è sempre 0, quindi conto per data, non per giornata
+      // ECCEZIONE Coppa di Lega: conto per turno, non per data
       primaG = 0;
       dispRaccogli().forEach(function(ev2){
         if(ev2.nome!==e.nome) return;
         if(ev2.squadra!==e.squadra) return;
         if(ev2.tipo!=="giallo") return;
         if(ev2.comp!==comp) return;
+        if(comp==="Coppa di Lega" && typeof ev2.turnoOrd==="number" && typeof e.turnoOrd==="number"){
+          if(ev2.turnoOrd < e.turnoOrd) primaG++;
+          return;
+        }
         var d1 = dispParseData(ev2.data||""), d2 = dispParseData(e.data||"");
         if(d1 && d2 && d1.getTime() < d2.getTime()) primaG++;
       });
@@ -8716,7 +8772,7 @@ dispRaccogli().forEach(function(e){
       primaG = dispGialliPrima(e.nome, e.squadra, comp, e.giornataNum);
     }
     if((_eCoppa && primaG===1) || (!_eCoppa && primaG===2)){
-      var kDiff = e.nome+"|"+e.squadra+"|"+e.giornataNum+"|"+(e.data||"");
+      var kDiff = e.nome+"|"+e.squadra+"|"+e.giornataNum+"|"+(e.turno||e.giornata||"")+"|"+(e.data||"");
       if(!vistoDiffida[kDiff]){
         vistoDiffida[kDiff]=1;
         var kD = _eCoppa ? ("COPPA - "+comp + (e.turno ? " - "+e.turno : "")) : (e.giornataNum+1)+"ª GIORNATA";
@@ -8732,7 +8788,7 @@ dispRaccogli().forEach(function(e){
     if(primaD>=2){ tot = 2; dettaglio = "1 per diffida + 1 per doppio giallo"; }
     else { dettaglio = "doppio giallo"; }
   } else {
-    tot = parseInt(e.giornate||1,10)||1;
+        tot = dispGiornateGestitePerEvento(e.nome, e.squadra, e.data, e.giornate);
     dettaglio = tot+" giornata/e";
   }
   // Rosso/doppio: conto GLOBALE, non per competizione

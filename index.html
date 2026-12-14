@@ -8552,15 +8552,22 @@ function dispProssimaPerComp(squadra, comp){
   return fil.length ? fil[0] : null;
 }
 function dispProssimeGlobali(squadra){
+  function isRiposa(m){
+    var c = dispNormSq(m.casa||m.squadraCasa||'');
+    var t = dispNormSq(m.tras||m.trasferta||m.squadraTrasferta||'');
+    return c === 'riposa' || t === 'riposa';
+  }
   var out = [];
   (window.matches||[]).forEach(function(m){
     if(!m || m.stato==="Giocata" || m.stato==="Disputata") return;
+    if(isRiposa(m)) return;
     if(!m.casa || !m.tras) return;
     if(dispNormSq(m.casa)!==dispNormSq(squadra) && dispNormSq(m.tras)!==dispNormSq(squadra)) return;
     out.push({data:dispParseData(m.data||"")||new Date(9999,0,1), giornata:parseInt(m.giornata||0,10)||0, coppa:"", fase:"", comp:dispCompDiPartita(m)});
   });
   (window.coppaMatches||[]).forEach(function(m){
     if(!m || m.stato==="Giocata" || m.stato==="Disputata") return;
+    if(isRiposa(m)) return;
     if(!m.casa || !m.tras) return;
     if(dispNormSq(m.casa)!==dispNormSq(squadra) && dispNormSq(m.tras)!==dispNormSq(squadra)) return;
     out.push({data:dispParseData(m.data||"")||new Date(9999,0,1), giornata:0, coppa:m.coppa||"", fase:m.fase||"", comp:m.coppa||""});
@@ -8570,6 +8577,7 @@ function dispProssimeGlobali(squadra){
     for(var mm=0;mm<rounds[r].length;mm++){
       var m2 = rounds[r][mm]; if(!m2) continue;
       if(m2.stato==="Giocata" || m2.stato==="Disputata") continue;
+      if(isRiposa(m2)) continue;
       if(!m2.casa || !m2.tras) continue;
       if(dispNormSq(m2.casa)!==dispNormSq(squadra) && dispNormSq(m2.tras)!==dispNormSq(squadra)) continue;
       out.push({data:dispParseData(m2.data||"")||new Date(9999,0,1), giornata:0, coppa:"Coppa di Lega", fase:dispFaseLega(r, rounds.length), comp:"Coppa di Lega"});
@@ -9961,22 +9969,5 @@ function svinMod(i){
 var _oldRenderSvin=window.render;
 window.render=function(){ _oldRenderSvin(); try{ renderSvincolati(); }catch(e){} try{ renderSvinAdmin(); }catch(e){} };
 setTimeout(function(){ try{ renderSvincolati(); }catch(e){} try{ renderSvinAdmin(); }catch(e){} },500);
-setTimeout(function(){
-  try{
-    var target = dispNormSq('S.Gimignano');
-    var txt = 'target=' + target + ' esempio casa=' + dispNormSq((window.matches[0]||{}).casa||'') + '\n';
-    var n=0;
-    (window.matches||[]).forEach(function(m){
-      var casa = m.casa||m.squadraCasa||'';
-      var tras = m.tras||m.trasferta||m.squadraTrasferta||'';
-      if(dispNormSq(casa)===target || dispNormSq(tras)===target){
-        n++;
-        txt += 'gior=' + JSON.stringify(m.giornata) + ' ' + casa + ' vs ' + tras + ' stato=' + (m.stato||'(vuoto)') + ' data=' + (m.data||'') + '\n';
-      }
-    });
-    txt += 'TOT=' + n;
-    alert(txt.slice(0, 1500));
-  }catch(err){ alert('ERRORE: ' + err); }
-}, 10000);
 </script>
 </html>

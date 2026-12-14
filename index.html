@@ -8626,6 +8626,19 @@ function dispScontateGlobali(squadra, e){
   });
   return n;
 }
+function dispGiornateGestitePerEvento(a, b, c, d, e, f){
+  // Se viene chiamata con l'oggetto intero, tipo dispGiornateGestitePerEvento(e)
+  if(a && typeof a === 'object'){
+    var g = parseInt(a.giornateCard || a.giornate || 0, 10) || 0;
+    if(g > 0) return g;
+    if(a.tipo === 'rosso') return 1;
+    return 1;
+  }
+  // Se viene chiamata con i 6 argomenti, come fa il sito: (nome, squadra, data, giornateCard, giornataNum, comp)
+  var gCard = parseInt(d || 0, 10) || 0;
+  if(gCard > 0) return gCard;
+  return 1;
+}
 // FIX Lunetto v3 - generica per TUTTI i giocatori
 // Non calcola le giornate, prende quelle disposte dal giudice in Gestione rossi
 // Distingue i 2 rossi per GIORNATA + DATA + COMP, non solo per data

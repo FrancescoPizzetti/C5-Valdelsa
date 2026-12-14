@@ -9963,25 +9963,18 @@ window.render=function(){ _oldRenderSvin(); try{ renderSvincolati(); }catch(e){}
 setTimeout(function(){ try{ renderSvincolati(); }catch(e){} try{ renderSvinAdmin(); }catch(e){} },500);
 setTimeout(function(){
   try{
-    var txt = 'MATCHES Gimignano:\n';
+    var target = dispNormSq('S.Gimignano');
+    var txt = 'target=' + target + ' esempio casa=' + dispNormSq((window.matches[0]||{}).casa||'') + '\n';
     var n=0;
     (window.matches||[]).forEach(function(m){
       var casa = m.casa||m.squadraCasa||'';
       var tras = m.tras||m.trasferta||m.squadraTrasferta||'';
-      if(dispNormSq(casa)==='s.gimignano' || dispNormSq(tras)==='s.gimignano'){
+      if(dispNormSq(casa)===target || dispNormSq(tras)===target){
         n++;
-        txt += 'gior_raw=' + JSON.stringify(m.giornata) + ' ' + casa + ' vs ' + tras + ' stato=' + (m.stato||'(vuoto)') + ' data=' + (m.data||'') + '\n';
+        txt += 'gior=' + JSON.stringify(m.giornata) + ' ' + casa + ' vs ' + tras + ' stato=' + (m.stato||'(vuoto)') + ' data=' + (m.data||'') + '\n';
       }
     });
-    txt += 'TOT Gimignano in matches=' + n + '\n';
-    txt += 'COPPA Gimignano:\n';
-    (window.coppaMatches||[]).forEach(function(m){
-      var casa = m.casa||m.squadraCasa||'';
-      var tras = m.tras||m.trasferta||m.squadraTrasferta||'';
-      if(dispNormSq(casa)==='s.gimignano' || dispNormSq(tras)==='s.gimignano'){
-        txt += 'coppa=' + (m.coppa||'') + ' fase=' + (m.fase||'') + ' ' + casa + ' vs ' + tras + ' stato=' + (m.stato||'(vuoto)') + '\n';
-      }
-    });
+    txt += 'TOT=' + n;
     alert(txt.slice(0, 1500));
   }catch(err){ alert('ERRORE: ' + err); }
 }, 10000);

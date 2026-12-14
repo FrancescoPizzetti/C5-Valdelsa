@@ -8629,27 +8629,6 @@ function dispScontateGlobali(squadra, e){
 // FIX Lunetto v3 - generica per TUTTI i giocatori
 // Non calcola le giornate, prende quelle disposte dal giudice in Gestione rossi
 // Distingue i 2 rossi per GIORNATA + DATA + COMP, non solo per data
-function dispGiornateGestitePerEvento(e){
-  var nome = (e.nome || e.giocatore || '').toLowerCase().trim();
-  var sq = dispNormSq(e.squadra || '');
-  // 1. Prima guarda Gestione rossi, che è quella che hai messo tu a mano
-  var gestite = window.squalificheDisciplinari || window.squalifiche || [];
-  var best = 0;
-  gestite.forEach(function(g){
-    var gn = ((g.nome || g.giocatore || '') + '').toLowerCase().trim();
-    var gsq = dispNormSq(g.squadra || '');
-    if(gn === nome && gsq === sq){
-      var gg = parseInt(g.giornate || g.giorni || g.giornata || 0, 10);
-      if(gg > best) best = gg;
-    }
-  });
-  if(best > 0) return best;
-  // 2. Se non c'è gestita, usa quella della partita
-  var gCard = parseInt(e.giornateCard || e.giornate || 0, 10);
-  if(gCard > 0) return gCard;
-  if(e.tipo === 'rosso') return 1;
-  return 1;
-}
 // Turno dopo in Coppa di Lega: chi prende il 2° giallo agli Ottavi, salta i Quarti
 function dispTurnoSuccessivoCoppa(turno){
   var t = String(turno||"");
@@ -9970,4 +9949,18 @@ var _oldRenderSvin=window.render;
 window.render=function(){ _oldRenderSvin(); try{ renderSvincolati(); }catch(e){} try{ renderSvinAdmin(); }catch(e){} };
 setTimeout(function(){ try{ renderSvincolati(); }catch(e){} try{ renderSvinAdmin(); }catch(e){} },500);
 </script>
+setTimeout(function(){
+  try{
+    var evs = dispRaccogli().filter(function(e){ return (e.nome||'').toLowerCase().indexOf('lunetto') > -1 && e.tipo==='rosso'; });
+    var txt = 'ROSSI LUNETTO: ' + evs.length + '\n';
+    evs.forEach(function(e){
+      var tot = dispGiornateGestitePerEvento(e.nome, e.squadra, e.data, e.giornate, e.giornataNum, e.comp);
+      var scon = dispScontateGlobali(e.squadra, e);
+      var pros = dispProssimeGlobali(e.squadra) || [];
+      var prosTxt = pros.slice(0,3).map(function(p){ return (p.giornata||'') + ' ' + (p.coppa||p.comp||'') + ' ' + (p.fase||''); }).join(' | ');
+      txt += 'gior=' + e.giornataNum + ' data=' + e.data + ' e.giornate=' + e.giornate + ' tot=' + tot + ' scon=' + scon + ' PROSSIME=' + prosTxt + '\n';
+    });
+    alert(txt);
+  }catch(err){ alert('ERRORE: ' + err); }
+}, 10000);
 </html>

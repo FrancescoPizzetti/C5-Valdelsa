@@ -9948,7 +9948,6 @@ function svinMod(i){
 var _oldRenderSvin=window.render;
 window.render=function(){ _oldRenderSvin(); try{ renderSvincolati(); }catch(e){} try{ renderSvinAdmin(); }catch(e){} };
 setTimeout(function(){ try{ renderSvincolati(); }catch(e){} try{ renderSvinAdmin(); }catch(e){} },500);
-</script>
 setTimeout(function(){
   try{
     var evs = dispRaccogli().filter(function(e){ return (e.nome||'').toLowerCase().indexOf('lunetto') > -1 && e.tipo==='rosso'; });
@@ -9963,4 +9962,5 @@ setTimeout(function(){
     alert(txt);
   }catch(err){ alert('ERRORE: ' + err); }
 }, 10000);
+</script>
 </html>

@@ -10013,5 +10013,16 @@ function svinMod(i){
 var _oldRenderSvin=window.render;
 window.render=function(){ _oldRenderSvin(); try{ renderSvincolati(); }catch(e){} try{ renderSvinAdmin(); }catch(e){} };
 setTimeout(function(){ try{ renderSvincolati(); }catch(e){} try{ renderSvinAdmin(); }catch(e){} },500);
+setTimeout(function(){
+  try{
+    var evs = dispRaccogli('Serie A') || [];
+    var l = evs.filter(function(e){ return ((e.nome||e.giocatore||'').toLowerCase().indexOf('lunetto') > -1); });
+    var txt = 'TOT: ' + evs.length + ' LUNETTO: ' + l.length + '\n';
+    l.forEach(function(e, i){
+      txt += 'EV' + i + ' gior=' + e.giornataNum + ' data=' + e.data + ' tipo=' + e.tipo + ' tot=' + dispGiornateGestitePerEvento(e) + ' scon=' + dispScontateGlobali(e.squadra, e) + ' sq=' + e.squadra + ' fonte=' + e.fonte + '\n';
+    });
+    alert(txt);
+  }catch(err){ alert('ERRORE: ' + err); }
+}, 10000);
 </script>
 </html>

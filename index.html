@@ -8580,9 +8580,7 @@ function dispProssimeGlobali(squadra){
 }
 function dispScontateGlobali(squadra, e){
   var n = 0, dEv = dispParseData(e.data||"");
-    var _visteScontate = {};
-  // Normalizza la data togliendo l'orario: 10/12/2026 21:30 -> 10/12/2026
-  // Così la stessa partita, con o senza orario, è contata 1 volta sola
+  var _visteScontate = {};
   function chiaveDataRobusta(dataStr){
     var s = String(dataStr||"").trim();
     var m = s.match(/(\d{4})-(\d{2})-(\d{2})/);
@@ -8591,8 +8589,13 @@ function dispScontateGlobali(squadra, e){
     if(m2) return m2[3]+"-"+("0"+m2[2]).slice(-2)+"-"+("0"+m2[1]).slice(-2);
     return s;
   }
+  function casaDi(m){ return m.casa||m.squadraCasa||m.home||""; }
+  function trasDi(m){ return m.tras||m.trasferta||m.squadraTrasferta||m.away||""; }
   function contaUnaSola(dataStr, casa, tras){
-    var chiave = chiaveDataRobusta(dataStr) + "|" + dispNormSq(casa||"") + "|" + dispNormSq(tras||"");
+    var a = dispNormSq(casa||"");
+    var b = dispNormSq(tras||"");
+    if(a > b){ var t = a; a = b; b = t; }
+    var chiave = chiaveDataRobusta(dataStr) + "|" + a + "|" + b;
     if(_visteScontate[chiave]) return;
     _visteScontate[chiave] = 1;
     n++;
@@ -8605,20 +8608,20 @@ function dispScontateGlobali(squadra, e){
   }
   (window.matches||[]).forEach(function(m){
     if(!m || (m.stato!=="Giocata" && m.stato!=="Disputata")) return;
-    if(dispNormSq(m.casa)!==dispNormSq(squadra) && dispNormSq(m.tras)!==dispNormSq(squadra)) return;
-        if(dopo(m.data||"", m.giornata||0)) contaUnaSola(m.data||"", m.casa||"", m.tras||"");
+    if(dispNormSq(casaDi(m))!==dispNormSq(squadra) && dispNormSq(trasDi(m))!==dispNormSq(squadra)) return;
+    if(dopo(m.data||"", m.giornata||0)) contaUnaSola(m.data||"", casaDi(m), trasDi(m));
   });
   (window.coppaMatches||[]).forEach(function(m){
     if(!m || (m.stato!=="Giocata" && m.stato!=="Disputata")) return;
-    if(dispNormSq(m.casa)!==dispNormSq(squadra) && dispNormSq(m.tras)!==dispNormSq(squadra)) return;
-    if(dopo(m.data||"", 0)) contaUnaSola(m.data||"", m.casa||"", m.tras||"");
+    if(dispNormSq(casaDi(m))!==dispNormSq(squadra) && dispNormSq(trasDi(m))!==dispNormSq(squadra)) return;
+    if(dopo(m.data||"", 0)) contaUnaSola(m.data||"", casaDi(m), trasDi(m));
   });
   var rounds = (window.legaBracket && window.legaBracket.rounds) || [];
   rounds.forEach(function(round){
     round.forEach(function(m){
       if(!m || (m.stato!=="Giocata" && m.stato!=="Disputata")) return;
-      if(dispNormSq(m.casa)!==dispNormSq(squadra) && dispNormSq(m.tras)!==dispNormSq(squadra)) return;
-            if(dopo(m.data||"", 0)) contaUnaSola(m.data||"", m.casa||"", m.tras||"");
+      if(dispNormSq(casaDi(m))!==dispNormSq(squadra) && dispNormSq(trasDi(m))!==dispNormSq(squadra)) return;
+      if(dopo(m.data||"", 0)) contaUnaSola(m.data||"", casaDi(m), trasDi(m));
     });
   });
   return n;

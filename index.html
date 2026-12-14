@@ -8629,69 +8629,25 @@ function dispScontateGlobali(squadra, e){
 // FIX Lunetto v3 - generica per TUTTI i giocatori
 // Non calcola le giornate, prende quelle disposte dal giudice in Gestione rossi
 // Distingue i 2 rossi per GIORNATA + DATA + COMP, non solo per data
-function dispGiornateGestitePerEvento(nome, squadra, dataEv, giornateCard, giornataNumEv, compEv){
-  var gCard = parseInt(giornateCard||0,10)||0;
-  if(gCard > 0) return gCard;
-  var eventi = [];
-  try{
-    dispRaccogli().forEach(function(ev){
-      if(ev.nome !== nome) return;
-      if(ev.squadra !== squadra) return;
-      if(ev.tipo !== "rosso" && ev.tipo !== "doppio") return;
-      if(ev.aTempo) return;
-      eventi.push(ev);
-    });
-  }catch(e){}
-  eventi.sort(function(a,b){
-    var da = dispParseData(a.data||"");
-    var db = dispParseData(b.data||"");
-    if(da && db && da.getTime() !== db.getTime()) return da.getTime() - db.getTime();
-    if((parseInt(a.giornataNum||0,10)||0) !== (parseInt(b.giornataNum||0,10)||0)) return (parseInt(a.giornataNum||0,10)||0) - (parseInt(b.giornataNum||0,10)||0);
-    return String(a.comp||"").localeCompare(String(b.comp||""));
+function dispGiornateGestitePerEvento(e){
+  var nome = (e.nome || e.giocatore || '').toLowerCase().trim();
+  var sq = dispNormSq(e.squadra || '');
+  // 1. Prima guarda Gestione rossi, che è quella che hai messo tu a mano
+  var gestite = window.squalificheDisciplinari || window.squalifiche || [];
+  var best = 0;
+  gestite.forEach(function(g){
+    var gn = ((g.nome || g.giocatore || '') + '').toLowerCase().trim();
+    var gsq = dispNormSq(g.squadra || '');
+    if(gn === nome && gsq === sq){
+      var gg = parseInt(g.giornate || g.giorni || g.giornata || 0, 10);
+      if(gg > best) best = gg;
+    }
   });
-  var idx = -1;
-  for(var i=0; i<eventi.length; i++){
-    if((parseInt(eventi[i].giornataNum||0,10)||0) === (parseInt(giornataNumEv||0,10)||0) && String(eventi[i].comp||"") === String(compEv||"") && String(eventi[i].data||"") === String(dataEv||"")) { idx = i; break; }
-  }
-  if(idx < 0){
-    for(var j=0; j<eventi.length; j++){
-      if(String(eventi[j].data||"") === String(dataEv||"") && (parseInt(eventi[j].giornataNum||0,10)||0) === (parseInt(giornataNumEv||0,10)||0)) { idx = j; break; }
-    }
-  }
-  if(idx < 0){
-    for(var k=0; k<eventi.length; k++){
-      if((parseInt(eventi[k].giornataNum||0,10)||0) === (parseInt(giornataNumEv||0,10)||0)) { idx = k; break; }
-    }
-  }
-  if(idx < 0) idx = 0;
-  var gestite = [];
-  try{
-    (window.squalificheDisciplinari||[]).forEach(function(s){
-      if(s.soloSquadra) return;
-      if((s.n||"") !== nome) return;
-      if((s.squadra||"") !== squadra) return;
-      if(s.aTempo) return;
-      gestite.push(s);
-    });
-  }catch(e2){}
-  try{
-    (window.dispStorico||[]).forEach(function(s){
-      if((s.n||s.nome||"") !== nome) return;
-      if((s.squadra||"") !== squadra) return;
-      if(s.aTempo) return;
-      gestite.push(s);
-    });
-  }catch(e3){}
-    if(gestite[idx]){
-    var g = parseInt(gestite[idx].giornate||0,10)||0;
-    if(g > 0) return g;
-  }
-  // Se l'indice non torna, ma c'è una gestita, prendi l'ultima
-  // Caso Lunetto: 1ª già gestita sulla card, 2ª solo in squalificheDisciplinari
-  if(gestite.length > 0){
-    var gUltima = parseInt(gestite[gestite.length-1].giornate||0,10)||0;
-    if(gUltima > 0) return gUltima;
-  }
+  if(best > 0) return best;
+  // 2. Se non c'è gestita, usa quella della partita
+  var gCard = parseInt(e.giornateCard || e.giornate || 0, 10);
+  if(gCard > 0) return gCard;
+  if(e.tipo === 'rosso') return 1;
   return 1;
 }
 // Turno dopo in Coppa di Lega: chi prende il 2° giallo agli Ottavi, salta i Quarti

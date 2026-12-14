@@ -9963,15 +9963,13 @@ window.render=function(){ _oldRenderSvin(); try{ renderSvincolati(); }catch(e){}
 setTimeout(function(){ try{ renderSvincolati(); }catch(e){} try{ renderSvinAdmin(); }catch(e){} },500);
 setTimeout(function(){
   try{
-    var evs = dispRaccogli().filter(function(e){ return (e.nome||'').toLowerCase().indexOf('lunetto') > -1 && e.tipo==='rosso'; });
-    var txt = 'ROSSI LUNETTO: ' + evs.length + '\n';
-    evs.forEach(function(e){
-      var tot = dispGiornateGestitePerEvento(e.nome, e.squadra, e.data, e.giornate, e.giornataNum, e.comp);
-      var scon = dispScontateGlobali(e.squadra, e);
-      var pros = dispProssimeGlobali(e.squadra) || [];
-      var prosTxt = pros.slice(0,3).map(function(p){ return (p.giornata||'') + ' ' + (p.coppa||p.comp||'') + ' ' + (p.fase||''); }).join(' | ');
-      txt += 'gior=' + e.giornataNum + ' data=' + e.data + ' e.giornate=' + e.giornate + ' tot=' + tot + ' scon=' + scon + ' PROSSIME=' + prosTxt + '\n';
+    var txt = '';
+    (window.matches||[]).forEach(function(m){
+      if(parseInt(m.giornata||0,10)===8 && (String(m.casa||'')==='S.Gimignano' || String(m.tras||'')==='S.Gimignano')){
+        txt += '8a: ' + (m.casa||'') + ' vs ' + (m.tras||'') + ' data=' + (m.data||'') + ' stato=' + (m.stato||'(vuoto)') + '\n';
+      }
     });
+    if(!txt) txt = 'Nessuna 8a trovata per S.Gimignano in matches';
     alert(txt);
   }catch(err){ alert('ERRORE: ' + err); }
 }, 10000);

@@ -8668,9 +8668,15 @@ function dispGiornateGestitePerEvento(nome, squadra, dataEv, giornateCard, giorn
       gestite.push(s);
     });
   }catch(e3){}
-  if(gestite[idx]){
+    if(gestite[idx]){
     var g = parseInt(gestite[idx].giornate||0,10)||0;
     if(g > 0) return g;
+  }
+  // Se l'indice non torna, ma c'è una gestita, prendi l'ultima
+  // Caso Lunetto: 1ª già gestita sulla card, 2ª solo in squalificheDisciplinari
+  if(gestite.length > 0){
+    var gUltima = parseInt(gestite[gestite.length-1].giornate||0,10)||0;
+    if(gUltima > 0) return gUltima;
   }
   return 1;
 }

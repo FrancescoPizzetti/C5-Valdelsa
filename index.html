@@ -8579,6 +8579,13 @@ function dispProssimeGlobali(squadra){
 }
 function dispScontateGlobali(squadra, e){
   var n = 0, dEv = dispParseData(e.data||"");
+  var _visteScontate = {};
+  function contaUnaSola(dataStr, casa, tras){
+    var chiave = (dataStr||"") + "|" + dispNormSq(casa||"") + "|" + dispNormSq(tras||"");
+    if(_visteScontate[chiave]) return;
+    _visteScontate[chiave] = 1;
+    n++;
+  }
   function dopo(dataStr, giornataNum){
     if(dEv && dispParseData(dataStr||"")){
       return dispParseData(dataStr||"").getTime() > dEv.getTime();
@@ -8588,19 +8595,19 @@ function dispScontateGlobali(squadra, e){
   (window.matches||[]).forEach(function(m){
     if(!m || (m.stato!=="Giocata" && m.stato!=="Disputata")) return;
     if(dispNormSq(m.casa)!==dispNormSq(squadra) && dispNormSq(m.tras)!==dispNormSq(squadra)) return;
-    if(dopo(m.data||"", m.giornata||0)) n++;
+        if(dopo(m.data||"", m.giornata||0)) contaUnaSola(m.data||"", m.casa||"", m.tras||"");
   });
   (window.coppaMatches||[]).forEach(function(m){
     if(!m || (m.stato!=="Giocata" && m.stato!=="Disputata")) return;
     if(dispNormSq(m.casa)!==dispNormSq(squadra) && dispNormSq(m.tras)!==dispNormSq(squadra)) return;
-    if(dopo(m.data||"", 0)) n++;
+    if(dopo(m.data||"", 0)) contaUnaSola(m.data||"", m.casa||"", m.tras||"");
   });
   var rounds = (window.legaBracket && window.legaBracket.rounds) || [];
   rounds.forEach(function(round){
     round.forEach(function(m){
       if(!m || (m.stato!=="Giocata" && m.stato!=="Disputata")) return;
       if(dispNormSq(m.casa)!==dispNormSq(squadra) && dispNormSq(m.tras)!==dispNormSq(squadra)) return;
-      if(dopo(m.data||"", 0)) n++;
+            if(dopo(m.data||"", 0)) contaUnaSola(m.data||"", m.casa||"", m.tras||"");
     });
   });
   return n;
@@ -8655,6 +8662,16 @@ function dispGiornateGestitePerEvento(nome, squadra, dataEv, giornateCard){
     if(g > 0) return g;
   }
   return 1;
+}
+// Turno dopo in Coppa di Lega: chi prende il 2° giallo agli Ottavi, salta i Quarti
+function dispTurnoSuccessivoCoppa(turno){
+  var t = String(turno||"");
+  if(t.indexOf("Sedicesimi")>=0) return "Ottavi di Finale";
+  if(t.indexOf("Ottavi")>=0) return "Quarti di Finale";
+  if(t.indexOf("Quarti")>=0) return "Semifinale";
+  if(t.indexOf("Semifinale")>=0) return "Finale";
+  if(t.indexOf("Trentaduesimi")>=0) return "Sedicesimi di Finale";
+  return t;
 }
 function dispRender(){
   var box = document.getElementById("dispBox");
@@ -8775,7 +8792,7 @@ dispRaccogli().forEach(function(e){
       var kDiff = e.nome+"|"+e.squadra+"|"+e.giornataNum+"|"+(e.turno||e.giornata||"")+"|"+(e.data||"");
       if(!vistoDiffida[kDiff]){
         vistoDiffida[kDiff]=1;
-        var kD = _eCoppa ? ("COPPA - "+comp + (e.turno ? " - "+e.turno : "")) : (e.giornataNum+1)+"ª GIORNATA";
+        var kD = _eCoppa ? ("COPPA - "+comp + (e.turno ? " - "+dispTurnoSuccessivoCoppa(e.turno) : "")) : (e.giornataNum+1)+"ª GIORNATA";
         (perGiornata[kD]=perGiornata[kD]||[]).push({nome:e.nome, squadra:e.squadra, dettaglio:"1 giornata per diffida"});
       }
     }

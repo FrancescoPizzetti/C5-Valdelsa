@@ -8464,6 +8464,7 @@ function dispProssimePartiteSquadra(squadra, quante){
   var tutte = [];
   (window.matches||[]).forEach(function(m){
     if(!m) return;
+    if(typeof window._isRiposa === 'function' && (window._isRiposa(m.casa) || window._isRiposa(m.tras))) return;
     if(m.stato==="Giocata" || m.stato==="Disputata") return;
     if(dispNormSq(m.casa)!==dispNormSq(squadra) && dispNormSq(m.tras)!==dispNormSq(squadra)) return;
   tutte.push({data:dispParseData(m.data||"")||new Date(9999,0,1), giornata:parseInt(m.giornata||0,10)||0, coppa:m.coppa||"", fase:m.fase||"", comp:dispCompDiPartita(m)});
@@ -8473,6 +8474,7 @@ function dispProssimePartiteSquadra(squadra, quante){
     if(m.stato==="Giocata" || m.stato==="Disputata") return;
     var casa = m.casa||m.squadraCasa||"";
     var trasf = m.tras||m.trasferta||m.squadraTrasferta||"";
+    if(typeof window._isRiposa === 'function' && (window._isRiposa(casa) || window._isRiposa(trasf))) return;
     if(dispNormSq(casa)!==dispNormSq(squadra) && dispNormSq(trasf)!==dispNormSq(squadra)) return;
     var dCoppa = dispParseData(m.data||"");
 if(!dCoppa) dCoppa = new Date();

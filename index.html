@@ -8425,10 +8425,11 @@ function dispCoppaProssima(squadra){
 function dispParseData(s){
   if(!s) return null;
   s = String(s).trim();
-  if(/^\d{4}-\d{2}-\d{2}/.test(s)) return new Date(s + "T00:00:00");
-  var p = s.split(/[\/\-]/);
-  if(p.length!==3) return null;
-  return new Date(p[2], p[1]-1, p[0]);
+  var mIso = s.match(/(\d{4})-(\d{2})-(\d{2})/);
+  if(mIso) return new Date(parseInt(mIso[1],10), parseInt(mIso[2],10)-1, parseInt(mIso[3],10));
+  var mIt = s.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+  if(mIt) return new Date(parseInt(mIt[3],10), parseInt(mIt[2],10)-1, parseInt(mIt[1],10));
+  return null;
 }
 function dispDataGiornata(compC, giornataNum){
   var best = null;

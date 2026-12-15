@@ -7814,8 +7814,8 @@ function modificaDataOraCoppa(){
     var c=m.cards[k];
     if(c.team!==squadra) continue;
     trovati++;
-    var clsNomeC = String(c.n||"").length > 18 ? "font-size:13px;" : "font-size:15px;";
-out+="<div style='padding:8px 0;border-bottom:1px solid #333;text-align:center;overflow:hidden'>"+cardIcons(c.tipo)+" <b style='white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block;max-width:100%;vertical-align:middle;"+clsNomeC+"'>"+c.n+"</b><br><span class='small'>"+cardLabel(c.tipo)+"</span></div>";
+    var nomeC2 = String(c.n||"").replace(/'/g,"&#39;");
+out+="<div style='display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid #333;gap:8px'><b style='flex:1;min-width:0;white-space:nowrap;overflow:hidden;font-size:13px;font-weight:700'>"+nomeC2+"</b><span style='flex-shrink:0;white-space:nowrap'>"+cardIcons(c.tipo)+"</span></div>";
   }
   if(!trovati) return "<p class='small' style='text-align:center'>Nessun cartellino</p>";
   return out;
@@ -7884,8 +7884,8 @@ function mostraMarcatoriCal(btn){
       var s = m.scorers[k];
       if(s.team!==squadra) continue;
       trovati++;
-      var clsNome = String(s.n||"").length > 18 ? "font-size:13px;" : "font-size:15px;";
-out += "<div style='padding:8px 0;border-bottom:1px solid #333;text-align:center;overflow:hidden'><b style='white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;"+clsNome+"'>"+s.n+"</b><br><span class='small'>"+(s.autogol?"AUTOGOL • ":"")+ "⚽ "+s.gol+(s.gol>1?" gol":" gol")+"</span></div>";
+    var nomeS = String(s.n||"").replace(/'/g,"&#39;");
+out += "<div style='display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid #333;gap:8px'><b style='flex:1;min-width:0;white-space:nowrap;overflow:hidden;font-size:13px;font-weight:700'>"+(s.autogol?"AUTOGOL • ":"")+nomeS+"</b><span style='flex-shrink:0;white-space:nowrap;font-size:13px'>⚽ x"+s.gol+"</span></div>";
     }
     if(!trovati) return "<p class='small' style='text-align:center'>Nessun marcatore</p>";
     return out;
@@ -7906,11 +7906,11 @@ div.innerHTML = "<div style='background:#111827;border:1px solid #facc15;border-
     + "<div style='display:flex;align-items:center;gap:8px'>"+bloccoSquadra(casa)
     + "<div style='text-align:center;min-width:80px'><div style='font-size:30px;font-weight:900;white-space:nowrap'>"+(m?((m.golC??"")+" - "+(m.golT??"")):"")+"</div><div class='small'>"+(m?(m.data||"")+" "+(m.ora||""):"")+"<br>"+(m?(m.luogo||""):"")+"</div></div>"
     + bloccoSquadra(tras) + "</div>"
-    + "<div style='text-align:center;font-weight:900;color:#facc15;margin-top:16px;margin-bottom:6px'>⚽ MARCATORI</div>"
++ "<div style='text-align:center;font-weight:900;color:#facc15;margin-top:14px;margin-bottom:2px'>MARCATORI</div>"
 + "<div style='display:flex;gap:12px'><div style='flex:1'>"+listaScoreri(casa)+"</div>"
 + "<div style='width:1px;background:#444'></div>"
 + "<div style='flex:1'>"+listaScoreri(tras)+"</div></div>"
-    + "<div style='text-align:center;font-weight:900;color:#ef4444;margin-top:16px;margin-bottom:6px'>🟨🟥 CARTELLINI</div>"
++ "<div style='text-align:center;font-weight:900;color:#ef4444;margin-top:14px;margin-bottom:2px'>CARTELLINI</div>"
 + "<div style='display:flex;gap:12px'><div style='flex:1'>"+listaCartellini(m,casa)+"</div>"
 + "<div style='width:1px;background:#444'></div>"
 + "<div style='flex:1'>"+listaCartellini(m,tras)+"</div></div>"
@@ -7968,7 +7968,7 @@ function apriDettaglioCoppa(casa,tras,coppa){
   function listaGol(team){
     var out="";
     (m.scorers||[]).forEach(function(sc){
-    if(_normSq(sc.team)===_normSq(team) || sc.team===team){ var nomeSc = (sc.autogol?"AUTOGOL ":sc.n); var clsS = String(nomeSc||"").length > 18 ? "font-size:13px;" : "font-size:15px;"; out+="<div style='display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #222;gap:8px;overflow:hidden'><span style='white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"+clsS+"'>"+nomeSc+"</span><span style='flex-shrink:0;white-space:nowrap'>⚽ "+sc.gol+" gol</span></div>"; }
+  if(_normSq(sc.team)===_normSq(team) || sc.team===team){ var nomeSc = String(sc.autogol?"AUTOGOL ":sc.n).replace(/'/g,"&#39;"); out+="<div style='display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid #222;gap:8px'><span style='flex:1;min-width:0;white-space:nowrap;overflow:hidden;font-size:13px'>"+nomeSc+"</span><span style='flex-shrink:0;white-space:nowrap;font-size:13px'>⚽ x"+sc.gol+"</span></div>"; }
     });
     return out||"<div class='small'>Nessun marcatore</div>";
   }
@@ -7977,8 +7977,8 @@ function apriDettaglioCoppa(casa,tras,coppa){
     (m.cards||[]).forEach(function(cd){
       if(_normSq(cd.team)===_normSq(team) || cd.team===team){
       var ic=cd.tipo==="rosso"?"<span style='display:inline-block;width:14px;height:18px;background:#ef4444;border-radius:3px'></span>":cd.tipo==="doppio"?"<span style='display:inline-block;width:14px;height:18px;background:#facc15;border-radius:3px;margin-right:3px'></span><span style='display:inline-block;width:14px;height:18px;background:#ef4444;border-radius:3px'></span>":"<span style='display:inline-block;width:14px;height:18px;background:#facc15;border-radius:3px'></span>";
-var clsC = String(cd.n||"").length > 18 ? "font-size:13px;" : "font-size:15px;";
-out+="<div style='display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #222;gap:8px;overflow:hidden'><span style='white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"+clsC+"'>"+cd.n+"</span><span style='flex-shrink:0'>"+ic+"</span></div>";
+var nomeC = String(cd.n||"").replace(/'/g,"&#39;");
+out+="<div style='display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid #222;gap:8px'><span style='flex:1;min-width:0;white-space:nowrap;overflow:hidden;font-size:13px'>"+nomeC+"</span><span style='flex-shrink:0'>"+ic+"</span></div>";
       }
     });
     return out||"<div class='small'>Nessun cartellino</div>";
@@ -7990,11 +7990,11 @@ out+="<div style='display:flex;justify-content:space-between;align-items:center;
   +"<div style='text-align:center;min-width:90px'><div style='font-size:11px;color:#9ca3af;letter-spacing:1px;margin-bottom:4px'>"+(coppa||"Coppa di Lega")+" - "+(m.fase||"")+"</div><div style='font-size:28px;font-weight:900'>"+ris+"</div><div class='small'>"+(m.data||"")+" "+(m.ora||"")+"<br>"+(m.luogo||m.campo||"")+"</div></div>"
   +"<div style='text-align:center;flex:1'>"+logoHtml(m.tras)+"<div style='font-weight:900;margin-top:6px'>"+m.tras+"</div></div>"
   +"</div>"
-  +"<div style='text-align:center;font-weight:900;letter-spacing:2px;margin-top:16px;margin-bottom:4px'>⚽ MARCATORI</div>"
++"<div style='text-align:center;font-weight:900;letter-spacing:2px;margin-top:16px;margin-bottom:4px'>⚽ MARCATORI</div>"
 +"<div style='display:grid;grid-template-columns:1fr 1fr;gap:14px'><div>"+listaGol(m.casa)+"</div><div>"+listaGol(m.tras)+"</div></div>"
-  +"<div style='text-align:center;font-weight:900;letter-spacing:2px;margin-top:18px;padding-top:12px;border-top:1px solid #333'>🟨🟥 CARTELLINI</div>"
++"<div style='text-align:center;font-weight:900;letter-spacing:2px;margin-top:14px;padding-top:10px;border-top:1px solid #333'>CARTELLINI</div>"
 +"<div style='display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px'><div>"+listaCard(m.casa)+"</div><div>"+listaCard(m.tras)+"</div></div>"
-  +"<button type='button' onclick=\"document.getElementById('dettCoppaScreen').remove()\" style='width:100%;margin-top:18px;background:#FFD700;color:#000;border:0;border-radius:12px;padding:12px;font-weight:900;font-size:16px'>Chiudi</button>"
++"<button type='button' onclick=\"document.getElementById('dettCoppaScreen').remove()\" style='width:100%;margin-top:18px;background:#FFD700;color:#000;border:0;border-radius:12px;padding:12px;font-weight:900;font-size:16px'>Chiudi</button>"
   +"</div></div>";
   document.body.insertAdjacentHTML("beforeend",h);
   window.scrollTo(0,0);

@@ -7885,7 +7885,7 @@ function mostraMarcatoriCal(btn){
       if(s.team!==squadra) continue;
       trovati++;
     var nomeS = String(s.n||"").replace(/'/g,"&#39;");
-out += "<div style='display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid #333;gap:8px'><b class='nome-fit' style='flex:1;min-width:0;white-space:nowrap;overflow:hidden;font-size:13px;font-weight:700;display:block'>+(s.autogol?"AUTOGOL • ":"")+nomeS+"</b><span style='flex-shrink:0;white-space:nowrap;font-size:13px'>⚽ x"+s.gol+"</span></div>";
+out += "<div style='display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid #333;gap:8px'><b class='nome-fit' style='flex:1;min-width:0;white-space:nowrap;overflow:hidden;font-size:13px;font-weight:700;display:block'>"+(s.autogol?"AUTOGOL • ":"")+nomeS+"</b><span style='flex-shrink:0;white-space:nowrap;font-size:13px'>⚽ x"+s.gol+"</span></div>";
     }
     if(!trovati) return "<p class='small' style='text-align:center'>Nessun marcatore</p>";
     return out;

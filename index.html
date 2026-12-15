@@ -7907,13 +7907,13 @@ div.innerHTML = "<div style='background:#111827;border:1px solid #facc15;border-
     + "<div style='text-align:center;min-width:80px'><div style='font-size:30px;font-weight:900;white-space:nowrap'>"+(m?((m.golC??"")+" - "+(m.golT??"")):"")+"</div><div class='small'>"+(m?(m.data||"")+" "+(m.ora||""):"")+"<br>"+(m?(m.luogo||""):"")+"</div></div>"
     + bloccoSquadra(tras) + "</div>"
 + "<div style='text-align:center;font-weight:900;color:#facc15;margin-top:14px;margin-bottom:2px'>MARCATORI</div>"
-+ "<div style='display:flex;gap:12px'><div style='flex:1'>"+listaScoreri(casa)+"</div>"
++ "<div style='display:flex;gap:10px'><div style='flex:1;min-width:0;overflow:hidden'>"+listaScoreri(casa)+"</div>"
 + "<div style='width:1px;background:#444'></div>"
-+ "<div style='flex:1'>"+listaScoreri(tras)+"</div></div>"
++ "<div style='flex:1;min-width:0;overflow:hidden'>"+listaScoreri(tras)+"</div></div>"
 + "<div style='text-align:center;font-weight:900;color:#ef4444;margin-top:14px;margin-bottom:2px'>CARTELLINI</div>"
-+ "<div style='display:flex;gap:12px'><div style='flex:1'>"+listaCartellini(m,casa)+"</div>"
++ "<div style='display:flex;gap:10px'><div style='flex:1;min-width:0;overflow:hidden'>"+listaCartellini(m,casa)+"</div>"
 + "<div style='width:1px;background:#444'></div>"
-+ "<div style='flex:1'>"+listaCartellini(m,tras)+"</div></div>"
++ "<div style='flex:1;min-width:0;overflow:hidden'>"+listaCartellini(m,tras)+"</div></div>"
     + "<button onclick=\"document.getElementById('popupMarcatori').remove()\" style='width:100%;margin-top:16px;padding:12px;border-radius:10px;background:#facc15;color:#000;font-weight:900;border:0'>Chiudi</button></div>";
   div.addEventListener("click", function(e){ if(e.target===div) div.remove(); });
   document.body.appendChild(div);
@@ -7990,10 +7990,10 @@ out+="<div style='display:flex;justify-content:space-between;align-items:center;
   +"<div style='text-align:center;min-width:90px'><div style='font-size:11px;color:#9ca3af;letter-spacing:1px;margin-bottom:4px'>"+(coppa||"Coppa di Lega")+" - "+(m.fase||"")+"</div><div style='font-size:28px;font-weight:900'>"+ris+"</div><div class='small'>"+(m.data||"")+" "+(m.ora||"")+"<br>"+(m.luogo||m.campo||"")+"</div></div>"
   +"<div style='text-align:center;flex:1'>"+logoHtml(m.tras)+"<div style='font-weight:900;margin-top:6px'>"+m.tras+"</div></div>"
   +"</div>"
-+"<div style='text-align:center;font-weight:900;letter-spacing:2px;margin-top:16px;margin-bottom:4px'>⚽ MARCATORI</div>"
-+"<div style='display:grid;grid-template-columns:1fr 1fr;gap:14px'><div>"+listaGol(m.casa)+"</div><div>"+listaGol(m.tras)+"</div></div>"
++"<div style='text-align:center;font-weight:900;letter-spacing:2px;margin-top:16px;margin-bottom:4px'>MARCATORI</div>"
++"<div style='display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px'><div style='min-width:0;overflow:hidden'>"+listaGol(m.casa)+"</div><div style='min-width:0;overflow:hidden'>"+listaGol(m.tras)+"</div></div>"
 +"<div style='text-align:center;font-weight:900;letter-spacing:2px;margin-top:14px;padding-top:10px;border-top:1px solid #333'>CARTELLINI</div>"
-+"<div style='display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px'><div>"+listaCard(m.casa)+"</div><div>"+listaCard(m.tras)+"</div></div>"
++"<div style='display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px'><div style='min-width:0;overflow:hidden'>"+listaCard(m.casa)+"</div><div style='min-width:0;overflow:hidden'>"+listaCard(m.tras)+"</div></div>"
 +"<button type='button' onclick=\"document.getElementById('dettCoppaScreen').remove()\" style='width:100%;margin-top:18px;background:#FFD700;color:#000;border:0;border-radius:12px;padding:12px;font-weight:900;font-size:16px'>Chiudi</button>"
   +"</div></div>";
   document.body.insertAdjacentHTML("beforeend",h);

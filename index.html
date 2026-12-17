@@ -6048,22 +6048,29 @@ function calFotoGiornata(delta){
   renderCalFix();
   var b=document.getElementById('calList'); if(b) b.scrollIntoView();
 }
-function calFotoQuestaSettimana(){
+function calFotoQuestaSettimana(noRender){
+  if(window.__calFotoBusy) return; window.__calFotoBusy = true;
   var oggi=new Date(); oggi.setHours(0,0,0,0);
-  var best=null, bestDiff=999999999;
+  var cfQ=document.getElementById('calFilter'); var cf=cfQ && cfQ.value ? String(cfQ.value) : "Serie A";
+  window.calGiornataFotoCF = cf;
+  var perG={};
   (window.matches||[]).forEach(function(x){
-    var cfQ=document.getElementById('calFilter'); if(cfQ && cfQ.value && legaDi(x)!==cfQ.value) return;
-    if(!x.data) return;
+    if(legaDi(x)!==cf) return; if(!x.data) return;
     var s=String(x.data); var d=null;
-    if(s.indexOf("/")>=0){ var p=s.split("/"); d=new Date(parseInt(p[2]),parseInt(p[1])-1,parseInt(p[0])); }
-    else if(s.indexOf("-")>=0){ var q=s.split("-"); d=new Date(parseInt(q[0]),parseInt(q[1])-1,parseInt(q[2])); }
+    if(s.indexOf("/")>=0){ var p=s.split("/"); var yy=p[2]?parseInt(p[2],10):oggi.getFullYear(); d=new Date(yy,parseInt(p[1],10)-1,parseInt(p[0],10)); }
+    else if(s.indexOf("-")>=0){ var q=s.split("-"); d=new Date(parseInt(q[0],10),parseInt(q[1],10)-1,parseInt(q[2],10)); }
     if(!d||isNaN(d)) return; d.setHours(0,0,0,0);
-    var diff=Math.abs(d-oggi);
-    if(d>=oggi && diff<bestDiff){ bestDiff=diff; best=x; }
+    var g=parseInt(x.giornata||1,10);
+    if(!perG[g]) perG[g]={min:d,max:d};
+    if(d<perG[g].min) perG[g].min=d; if(d>perG[g].max) perG[g].max=d;
   });
-  if(best) window.calGiornataFoto = parseInt(best.giornata||1,10);
-  else { var mx=1; (window.matches||[]).forEach(function(x){ var g=parseInt(x.giornata||0,10); if(g>mx) mx=g; }); window.calGiornataFoto = mx; }
-  renderCalFix();
+  var scelta=null;
+  for(var g in perG){ if(oggi>=perG[g].min && oggi<=perG[g].max.getTime()+86400000*2){ scelta=parseInt(g,10); break; } }
+  if(!scelta){ var next=null; for(var g2 in perG){ if(perG[g2].min>=oggi && (!next || perG[g2].min<perG[next].min)) next=parseInt(g2,10); } scelta=next; }
+  if(!scelta){ var last=null; for(var g3 in perG){ if(perG[g3].max<=oggi && (!last || perG[g3].max>perG[last].max)) last=parseInt(g3,10); } scelta=last; }
+  if(scelta) window.calGiornataFoto=scelta;
+  window.__calFotoBusy = false;
+  if(!noRender) renderCalFix();
   var b=document.getElementById('calList'); if(b) b.scrollIntoView();
   }
 window.calFotoGiornata = calFotoGiornata;
@@ -6075,7 +6082,7 @@ var tutti=(window.matches||[]).filter(function(x){ return x.youtubeFilmed && leg
 var tuttiC=(window.coppaMatches||[]).filter(function(x){ return x.youtubeFilmed && x.coppa===cf; });
   tutti=tutti.concat(tuttiC).slice(0,2);
   if(!tutti.length) return "";
-  var h="<div class='calFoto-yt'><span class='calFoto-yt-ball'><svg viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='#fff'/><circle cx='50' cy='50' r='48' fill='none' stroke='#2563EB' stroke-width='3'/><path d='M50 2 C65 20 65 80 50 98' fill='none' stroke='#2563EB' stroke-width='3'/><path d='M2 50 C20 35 80 35 98 50' fill='none' stroke='#2563EB' stroke-width='3'/><path d='M10 28 C35 42 65 42 90 28' fill='none' stroke='#A3E635' stroke-width='4'/><path d='M10 72 C35 58 65 58 90 72' fill='none' stroke='#A3E635' stroke-width='4'/><circle cx='50' cy='50' r='17' fill='#2563EB'/><text x='50' y='49' text-anchor='middle' fill='#fff' font-size='8' font-weight='900' font-family='Arial'>KIPSTA</text><text x='50' y='59' text-anchor='middle' fill='#A3E635' font-size='5' font-weight='700' font-family='Arial'>FUTSAL</text></svg></span><div style='display:flex;justify-content:flex-start;align-items:center;gap:8px'><span style='background:#FF0000;color:#fff;border-radius:6px;padding:2px 6px;font-size:12px;flex:none'>▶</span><b style='color:#8FB3D6;font-size:11px;letter-spacing:1px'>PARTITE RIPRESE SU YOUTUBE</b></div>";
+      var h="<div class='calFoto-yt'><span class='calFoto-yt-ball'><svg viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='#fff'/><circle cx='50' cy='50' r='48' fill='none' stroke='#2563EB' stroke-width='3'/><path d='M50 2 C65 20 65 80 50 98' fill='none' stroke='#2563EB' stroke-width='3'/><path d='M2 50 C20 35 80 35 98 50' fill='none' stroke='#2563EB' stroke-width='3'/><path d='M10 28 C35 42 65 42 90 28' fill='none' stroke='#A3E635' stroke-width='4'/><path d='M10 72 C35 58 65 58 90 72' fill='none' stroke='#A3E635' stroke-width='4'/><circle cx='50' cy='50' r='17' fill='#2563EB'/></svg></span><div style='display:flex;justify-content:flex-start;align-items:center;gap:8px'><span style='background:#FF0000;color:#fff;border-radius:6px;padding:2px 6px;font-size:12px;flex:none'>▶</span><b style='color:#8FB3D6;font-size:11px;letter-spacing:1px'>PARTITE RIPRESE SU YOUTUBE</b></div>";
   tutti.forEach(function(fm){
     var btn="<span style='background:#7F1D1D;color:#fff;padding:5px 8px;border-radius:99px;font-weight:900;font-size:10px;white-space:nowrap;display:inline-flex;align-items:center;gap:5px'><span style='background:#FF0000;color:#fff;border-radius:4px;padding:1px 5px;font-size:10px;line-height:1'>▶</span>YouTube</span>";
     var az=fm.youtubeUrl ? "onclick=\"window.open('"+fm.youtubeUrl+"','_blank')\"" : "";
@@ -6173,7 +6180,7 @@ var ka=k(a),kb=k(b);return ka<kb?-1:ka>kb?1:0;
     // --- CAMPIONATO FOTO: solo 1 giornata, con nav Giornata X di Y ---
     var listAll = (window.matches||[]).filter(function(m){ return legaDi(m) === cf; });
     var totG = 1; listAll.forEach(function(x){ var g=numG(x.giornata); if(g!==999 && g>totG) totG=g; });
-    if(!window.calGiornataFoto || window.calGiornataFotoCF !== cf){ calFotoQuestaSettimana(); window.calGiornataFotoCF = cf; if(!window.calGiornataFoto) window.calGiornataFoto = 1; }
+    if(!window.calGiornataFoto || window.calGiornataFotoCF !== cf){ window.calGiornataFotoCF = cf; calFotoQuestaSettimana(true); if(!window.calGiornataFoto) window.calGiornataFoto = 1; }
     if(window.calGiornataFoto>totG) window.calGiornataFoto=totG;
     var list = listAll.filter(function(m){ return numG(m.giornata)===window.calGiornataFoto; });
     if(window.calFotoFiltroStato) list = list.filter(function(m){ return m.stato===window.calFotoFiltroStato; });

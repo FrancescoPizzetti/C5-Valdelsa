@@ -6086,7 +6086,7 @@ function calFotoYoutube(cf){
   tutti.forEach(function(fm){
     var btn=fm.youtubeUrl ? "<span style='background:#C81E1E;color:#fff;padding:6px 10px;border-radius:8px;font-weight:900;font-size:12px'>▶ YouTube</span>" : "<span style='background:#333;color:#fff;padding:6px 10px;border-radius:8px;font-size:12px'>🎥 VERRÀ RIPRESA</span>";
     var az=fm.youtubeUrl ? "onclick=\"window.open('"+fm.youtubeUrl+"','_blank')\"" : "";
-    h+="<div class='calFoto-yt-row' "+az+"><div style='display:flex;gap:8px;align-items:center'><div class='calFoto-loghi'>"+logoHtml(fm.casa)+logoHtml(fm.tras)+"</div><div><b style='color:#fff'>"+(fm.casa||"")+" vs "+(fm.tras||"")+"</b><br><small style='color:#CBD5E1'>"+(fm.data||"")+" "+(fm.ora||"")+" • "+(fm.luogo||"")+"</small></div></div>"+btn+"</div>";
+    h+="<div class='calFoto-yt-row' "+az+"><div style='display:flex;gap:8px;align-items:center'><div class='calFoto-loghi'>"+logoHtml(fm.casa)+logoHtml(fm.tras)+"</div><div><b style='color:#fff'>"+(fm.casa||"")+" vs "+(fm.tras||"")+"</b><br><small style='color:#CBD5E1'>"+calFotoData(fm).g+" "+calFotoData(fm).n+" "+calFotoData(fm).m+", "+(fm.ora||"")+" • "+(fm.luogo||"")+"</small></div></div>"+btn+"</div>";
   });
   h+="<div style='text-align:right'><span style='background:#fff;color:#000;padding:8px 12px;border-radius:99px;font-weight:900;font-size:12px;display:inline-block'>Guarda su YouTube &gt;</span></div></div>";
   return h;
@@ -10233,6 +10233,18 @@ setTimeout(function(){ try{ renderSvincolati(); }catch(e){} try{ renderSvinAdmin
 .calFoto-meta{color:#8FB3D6!important;font-size:12px!important;margin-top:4px!important}
 .calFoto-ris{background:#FACC15!important;color:#000!important;font-weight:900!important;border:0!important;border-radius:10px!important;padding:12px 14px!important;font-size:18px!important;cursor:pointer!important;white-space:nowrap!important;flex:none!important}
 .calFoto-dcr{font-size:11px!important;font-weight:800!important;color:#FACC15!important;text-align:center!important;margin-top:2px!important}
+/* FIX FOTO 1 - banner, titolo, nav, YouTube */
+#cal{padding-top:100px!important}
+#c5Bg{height:180px!important;opacity:.4!important}
+#cal .calFoto-titolo h2{font-size:22px!important;white-space:nowrap!important}
+#cal .calFoto-titolo h2 select{font-size:14px!important;padding:8px 14px!important}
+#cal .calFoto-yt-row{flex-wrap:nowrap!important}
+#cal .calFoto-yt-row b{font-size:14px!important;line-height:1.2!important}
+#cal .calFoto-yt-row span{white-space:nowrap!important;flex:none!important}
+#cal .calFoto-nav{flex-wrap:nowrap!important;gap:8px!important}
+#cal .calFoto-nav .calFoto-questa{width:auto!important;height:auto!important;border-radius:99px!important;font-size:12px!important;padding:8px 10px!important;white-space:nowrap!important;flex:none!important}
+#cal .calFoto-nav button{flex:none!important}
+#cal .calFoto-nav div{flex:1!important;text-align:center!important;white-space:nowrap!important}
 /* FIX FINALE FOTO 1-2 - deve stare ULTIMO, vince su tutto */
 .foto-titolo{color:#FACC15!important;font-size:24px!important;font-weight:900!important;margin:0!important}
 .foto-sub{color:#8FB3D6!important;font-size:12px!important;margin:4px 0 12px!important}

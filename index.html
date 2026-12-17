@@ -2312,6 +2312,7 @@ if(!list.length)html+="<option value=''>Nessun giocatore in rosa</option>";
 playSel.innerHTML=html;
 if(curP)playSel.value=curP;
 try{ refreshCardPlayers(); }catch(e){}
+if(typeof refreshYoutubeCamp==="function") refreshYoutubeCamp();
 }
 // ===== BLOCCO SICUREZZA - Campionato e Coppa SEPARATI =====
 function contaGolCampionato(m){

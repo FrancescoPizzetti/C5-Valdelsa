@@ -278,7 +278,7 @@ div:has(> img){
 <div id="notizie" class="hidden"><div class="card"><h2>📰 Tutte le Notizie</h2><div id="listaNotizie"></div></div></div>
 <div id="chiSiamo" class="hidden"><div class="card"><h2>ℹ️ Chi Siamo</h2><img id="chiSiamoImg" style="width:100%;max-height:320px;object-fit:cover;border-radius:14px;display:none"><div id="chiSiamoText" style="white-space:pre-wrap;margin-top:12px;line-height:1.6"></div></div></div>
 <div id="cal" class="hidden">
-<div class="card"><h2>📅 CALENDARIO</h2>
+<div class="card"><h2 style="color:#FACC15;text-align:center">📅 CALENDARIO</h2>
 <select id="calFilter" onchange="setCalFilter(this.value)">
 <option>Serie A</option>
 <option>Serie B</option>
@@ -606,34 +606,39 @@ div:has(> img){
 <button ... onclick="svuotaCalendario()">🗑️ ELIMINA TUTTE LE PARTITE DI CAMPIONATO</button>
 </div>
 <div id="adminSec-risultati" style="display:none">
-<h3>📋 GESTIONE RISULTATI - Risultato Campionato</h3>
+<h3>📋 GESTIONE RISULTATI</h3>
 <div class="label">SCEGLI LA PARTITA</div><select id="fMatchSelect" onchange="refreshScorerPlayers();refreshAdminLists()"></select>
 <div style="display:flex;gap:8px"><div style="flex:1"><div class="label">GOL CASA</div><input id="fResGolC" type="number" placeholder="Gol Casa"></div><div style="flex:1"><div class="label">GOL TRASFERTA</div><input id="fResGolT" type="number" placeholder="Gol Trasferta"></div></div>
 <button class="big" type="button" style="background:#22c55e" onclick="saveResultFromCal()">✅ SALVA TUTTO</button>
 <button class="big" type="button" style="background:#3b82f6;color:#fff" onclick="modificaDataOra()">🕘 MODIFICA DATA / ORA / LUOGO</button>
 <div class="card" id="youtubeBox" style="border-color:#ef4444;background:#1a1a1a">
-  <h3 style="margin:0 0 6px">🎥 RIPRESA YOUTUBE</h3>
-  <label class="checkBox"><input type="checkbox" id="fYoutubeFilmed" onchange="salvaYoutubeDaAdmin()"><div><b>Questa partita è stata ripresa</b><br><span class="small">Puoi spuntarla in qualsiasi momento, anche dopo aver generato il calendario.</span></div></label>
+  <h3 style="margin:0 0 6px;display:flex;justify-content:space-between;align-items:center">🎥 RIPRESA YOUTUBE <span class="yt-on" id="ytOnOff">OFF</span></h3>
+  <label class="checkBox"><input type="checkbox" id="fYoutubeFilmed" onchange="salvaYoutubeDaAdmin(); document.getElementById('ytOnOff').textContent=this.checked?'ON':'OFF'"><div><b>Questa partita è stata ripresa</b><br><span class="small">Puoi spuntarla in qualsiasi momento, anche dopo aver generato il calendario.</span></div></label>
   <div class="label">LINK VIDEO YOUTUBE</div>
   <input id="fYoutubeUrl" type="text" placeholder="Incolla quando carichi il video con commenti tecnici" onchange="salvaYoutubeDaAdmin()">
   <p class="small">Senza link: "🎥 VERRÀ RIPRESA". Con link: "▶ GUARDA SU YOUTUBE".</p>
+  <button class="big" type="button" style="background:#ef4444;color:#fff" onclick="salvaYoutubeDaAdmin(); alert('Ripresa YouTube salvata!')">💾 SALVA SOLO YOUTUBE</button>
 </div>
 <label class="checkBox"><input type="checkbox" id="fUseScorers" checked onchange="toggleUseScorers()"><div><b>⚽ Voglio inserire anche i MARCATORI</b></div></label>
 <div class="card" id="scorersBox" style="border-color:#facc15;background:#1a1a1a">
-<h3 style="margin:0 0 6px">⚽ CHI HA FATTO GOL?</h3>
+<h3 class="mock-closed" onclick="var b=document.getElementById('scorersBody'); b.style.display=(b.style.display==='none'?'block':'none')">⚽ MARCATORI <span><span class="mock-count" id="scorersCount">[0]</span> &gt;</span></h3>
+<div id="scorersBody" style="display:none">
 <div class="label">SQUADRA CHE HA SEGNATO</div><select id="fScorerTeam" onchange="refreshScorerPlayers()"></select>
 <div class="label">GIOCATORE</div><select id="fScorerPlayer"></select>
 <div class="label">QUANTI GOL?</div><input id="fScorerGol" type="number" value="1" min="1" max="10">
 <button class="big" type="button" style="background:#facc15;color:#000" onclick="addScorer()">+ AGGIUNGI MARCATORE</button>
 <div id="scorersAdminList"></div>
 </div>
+</div>
 <div class="card" id="cardsBox" style="border-color:#ef4444;background:#1a1a1a">
-<h3 style="margin:0 0 6px">🟨🟥 CARTELLINI</h3>
+<h3 class="mock-closed" onclick="var b=document.getElementById('cardsBody'); b.style.display=(b.style.display==='none'?'block':'none')">🟨🟥 CARTELLINI <span><span class="mock-count" id="cardsCount">[0]</span> &gt;</span></h3>
+<div id="cardsBody" style="display:none">
 <div class="label">SQUADRA</div><select id="fCardTeam" onchange="refreshCardPlayers()"></select>
 <div class="label">GIOCATORE</div><select id="fCardPlayer"></select>
 <div class="label">TIPO</div><select id="fCardTipo"><option value="giallo">🟨 Giallo</option><option value="doppio">🟨🟨🟥 Doppio Giallo + Rosso - Espulso per somma</option><option value="rosso">🟥 Rosso Diretto</option></select>
 <button class="big" type="button" style="background:#ef4444;color:#fff" onclick="addCard()">+ AGGIUNGI CARTELLINO</button>
 <div id="cardsAdminList"></div>
+</div>
 </div>
 <div id="matchesList"></div>
 </div>
@@ -676,6 +681,7 @@ div:has(> img){
   <label class="checkBox"><input type="checkbox" id="fYoutubeFilmedCoppa" onchange="salvaYoutubeCoppaDaAdmin()"><div><b>Questa partita di coppa è stata ripresa</b><br><span class="small">Stessa spunta del campionato, vale anche per le coppe.</span></div></label>
   <div class="label">LINK VIDEO YOUTUBE</div>
   <input id="fYoutubeUrlCoppa" type="text" placeholder="Incolla quando carichi il video" onchange="salvaYoutubeCoppaDaAdmin()">
+<button class="big" type="button" style="background:#ef4444;color:#fff" onclick="salvaYoutubeCoppaDaAdmin(); alert('Ripresa YouTube Coppa salvata!')">💾 SALVA SOLO YOUTUBE COPPA</button>
 </div>
 <button class="big" type="button" style="background:#111827;color:#fff;border:1px solid #444" onclick="svuotaCoppe()">🗑️ ELIMINA TUTTE LE PARTITE DI COPPA</button>
 <div id="legaAdminBox"></div><div id="coppaAdminList"></div>
@@ -10156,34 +10162,43 @@ setTimeout(function(){ try{ renderSvincolati(); }catch(e){} try{ renderSvinAdmin
 })();
 </script>
 <script>
-// YOUTUBE - Card Calendario, indipendente da renderCal45
 (function(){
-  if(window.__ytCardCal) return;
-  window.__ytCardCal = true;
-  function disegnaCardYT(){
-    var box = document.getElementById('calList');
-    if(!box) return;
-    if(document.getElementById('ytCardCalendario')) return;
-    var sel = document.getElementById('calFilter');
-    var cf = sel ? (sel.value || "Serie A") : "Serie A";
-    var filmed = (window.matches||[]).filter(function(x){ return x.youtubeFilmed && (x.fase===cf || x.lega===cf); });
-    var filmedK = (window.coppaMatches||[]).filter(function(x){ return x.youtubeFilmed && x.coppa===cf; });
-    var tutti = filmed.concat(filmedK);
+  if(window.__ytCardCal2) return;
+  window.__ytCardCal2 = true;
+  function disegna(){
+    var calBox = document.querySelector('#cal .card');
+    if(!calBox) return;
+    var vecchia = document.getElementById('ytCardCalendario');
+    if(vecchia) vecchia.remove();
+    var tutti = [];
+    (window.matches||[]).forEach(function(x){ if(x.youtubeFilmed) tutti.push(x); });
+    (window.coppaMatches||[]).forEach(function(x){ if(x.youtubeFilmed) tutti.push(x); });
     if(!tutti.length) return;
-    var h = "<div id='ytCardCalendario' class='card' style='border-color:#ef4444'><h3>▶ PARTITE RIPRESE SU YOUTUBE</h3>";
+    var h = "<div id='ytCardCalendario'><h3>▶ PARTITE RIPRESE SU YOUTUBE</h3>";
     tutti.forEach(function(fm){
       var testo = fm.youtubeUrl ? "▶ GUARDA SU YOUTUBE" : "🎥 VERRÀ RIPRESA";
       var azione = fm.youtubeUrl ? "onclick=\"window.open('"+fm.youtubeUrl+"','_blank')\"" : "";
-      h += "<div "+azione+" style='cursor:pointer'><b>"+(fm.casa||"")+" vs "+(fm.tras||"")+"</b><br><small>"+(fm.data||"")+" "+(fm.ora||"")+" • "+(fm.luogo||"")+"</small><br><b>"+testo+"</b></div>";
+      h += "<div "+azione+" style='cursor:pointer;padding:10px 0;border-bottom:1px solid #2A3348'><b>"+(fm.casa||"")+" vs "+(fm.tras||"")+"</b><br><small style='color:#9AA7BD'>"+(fm.data||"")+" "+(fm.ora||"")+" • "+(fm.luogo||"")+"</small><br><b style='color:#EF4444'>"+testo+"</b></div>";
     });
     h += "</div>";
-    box.insertAdjacentHTML('beforebegin', h);
+    calBox.insertAdjacentHTML('beforebegin', h);
   }
-  setInterval(function(){
-    var card = document.getElementById('ytCardCalendario');
-    if(card) card.remove();
-    try{ disegnaCardYT(); }catch(e){}
-  }, 800);
+  setInterval(function(){ try{ disegna(); }catch(e){} }, 800);
 })();
 </script>
+<style>
+/* GRAFICA MOCKUP FOTO 4-5-6 - solo aspetto */
+#adminSec-risultati, #adminSec-coppe{background:#0B1220!important;border-radius:16px!important;padding:14px!important}
+#adminSec-risultati h3, #adminSec-coppe h3{color:#FACC15!important;font-size:20px!important;font-weight:900!important;letter-spacing:1px!important;border-bottom:2px solid #FACC15!important;padding-bottom:8px!important}
+#adminSec-risultati .card, #adminSec-coppe .card{background:#111827!important;border:1px solid #2A3348!important;border-radius:14px!important;padding:12px!important}
+#adminSec-risultati .label, #adminSec-coppe .label{color:#9AA7BD!important;font-size:11px!important;font-weight:900!important;letter-spacing:1px!important}
+#adminSec-risultati select, #adminSec-risultati input, #adminSec-coppe select, #adminSec-coppe input{background:#000!important;border:1px solid #374151!important;border-radius:10px!important;color:#fff!important;padding:12px!important;font-size:15px!important}
+#adminSec-risultati .big, #adminSec-coppe .big{border-radius:12px!important;padding:14px!important;font-size:15px!important}
+#cal .card{background:#0B1220!important;border-radius:16px!important}
+#ytCardCalendario{background:#111827!important;border:1px solid #EF4444!important;border-radius:14px!important;padding:12px!important}
+#ytCardCalendario h3{color:#fff!important}
+.yt-on{background:#EF4444!important;color:#fff!important;padding:4px 10px!important;border-radius:99px!important;font-size:12px!important;font-weight:900!important}
+.mock-closed{display:flex!important;justify-content:space-between!important;align-items:center!important;cursor:pointer!important}
+.mock-count{background:#1F2937!important;color:#fff!important;padding:4px 10px!important;border-radius:99px!important;font-weight:900!important}
+</style>
 </html>

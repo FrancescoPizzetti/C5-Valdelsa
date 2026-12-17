@@ -2373,15 +2373,6 @@ var nome=el('fScorerPlayer').value;
 var gol=parseInt(el('fScorerGol').value||1);
 if(!squadra||!nome){alert("Scegli squadra e giocatore!");return;}
 if(isNaN(gol)||gol<1)gol=1;
-// BLOCCO - PRIMA di players[j].g a riga 2327
-var mProva = {casa: m.casa, tras: m.tras, scorers: m.scorers.slice()};
-mProva.scorers.push({n: nome, team: squadra, gol: gol, autogol: (nome==="AUTOGOL")});
-var gcB = el('fResGolC').value;
-var gtB = el('fResGolT').value;
-if(gcB!=="" && gtB!==""){
-  var errB = verificaBloccoCampionato(mProva, gcB, gtB);
-  if(errB){ alert(errB); return; }
-}
 if(nome==="AUTOGOL"){
 m.scorers.push({n:"AUTOGOL",team:squadra,gol:gol,autogol:true});
 }else{
@@ -2645,14 +2636,6 @@ function addScorerCoppa(){
   var nome=el('fScorerCoppaPlayer').value;
   var gol=parseInt(el('fScorerCoppaGol').value||1);
   if(!squadra||!nome){ alert("Scegli squadra e giocatore!"); return; }
-// BLOCCO COPPA - PRIMA di salvare
-var golCoppa = parseInt(el('fScorerCoppaGol').value||1);
-var mProvaC = {casa: m.casa, tras: m.tras, scorers: (m.scorers||[]).slice()};
-mProvaC.scorers.push({n: nome, team: squadra, gol: golCoppa, autogol: (nome==="AUTOGOL")});
-if(m.golC!=="" && m.golC!=null && m.golT!=="" && m.golT!=null){
-  var errC = verificaBloccoCoppa(mProvaC, m.golC, m.golT);
-  if(errC){ alert(errC); return; }
-}
   if(nome==="AUTOGOL"){ m.scorers.push({n:"AUTOGOL",team:squadra,gol:gol,autogol:true}); }
   else {
     var trovato=false;

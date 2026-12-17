@@ -6074,19 +6074,30 @@ function calFotoGiornata(delta){
   var b=document.getElementById('calList'); if(b) b.scrollIntoView();
 }
 function calFotoQuestaSettimana(){
-  var list=(window.matches||[]).filter(function(x){ return x.stato==="Programmata"; });
-  list.sort(function(a,b){ return (a.giornata||99)-(b.giornata||99); });
-  window.calGiornataFoto = list.length ? (list[0].giornata||1) : 1;
+  var oggi=new Date(); oggi.setHours(0,0,0,0);
+  var best=null, bestDiff=999999999;
+  (window.matches||[]).forEach(function(x){
+    if(!x.data) return;
+    var s=String(x.data); var d=null;
+    if(s.indexOf("/")>=0){ var p=s.split("/"); d=new Date(parseInt(p[2]),parseInt(p[1])-1,parseInt(p[0])); }
+    else if(s.indexOf("-")>=0){ var q=s.split("-"); d=new Date(parseInt(q[0]),parseInt(q[1])-1,parseInt(q[2])); }
+    if(!d||isNaN(d)) return; d.setHours(0,0,0,0);
+    var diff=Math.abs(d-oggi);
+    if(d>=oggi && diff<bestDiff){ bestDiff=diff; best=x; }
+  });
+  if(best) window.calGiornataFoto = parseInt(best.giornata||1,10);
+  else { var mx=1; (window.matches||[]).forEach(function(x){ var g=parseInt(x.giornata||0,10); if(g>mx) mx=g; }); window.calGiornataFoto = mx; }
   renderCalFix();
-}
+  var b=document.getElementById('calList'); if(b) b.scrollIntoView();
+  }
 window.calFotoGiornata = calFotoGiornata;
 window.calFotoQuestaSettimana = calFotoQuestaSettimana;
 function calFotoYoutube(cf){
-  var tutti=(window.matches||[]).filter(function(x){ return x.youtubeFilmed && legaDi(x)===cf; });
-  var tuttiC=(window.coppaMatches||[]).filter(function(x){ return x.youtubeFilmed && x.coppa===cf; });
+var tutti=(window.matches||[]).filter(function(x){ return x.youtubeFilmed && legaDi(x)===cf && String(x.giornata||1)===String(window.calGiornataFoto||4); });
+var tuttiC=(window.coppaMatches||[]).filter(function(x){ return x.youtubeFilmed && x.coppa===cf; });
   tutti=tutti.concat(tuttiC).slice(0,2);
   if(!tutti.length) return "";
-  var h="<div class='calFoto-yt'><div style='display:flex;justify-content:space-between;align-items:center'><b style='color:#fff;font-size:12px'>▶ PARTITE RIPRESE SU YOUTUBE</b><span style='background:#122B52;color:#fff;padding:4px 10px;border-radius:99px;font-size:11px'>• Giornata "+(window.calGiornataFoto||4)+"</span></div>";
+  var h="<div class='calFoto-yt'><div style='display:flex;justify-content:space-between;align-items:center'><span style='background:#FF0000;color:#fff;border-radius:6px;padding:2px 6px;font-size:12px'>▶</span><b style='color:#8FB3D6;font-size:12px;letter-spacing:1px'>PARTITE RIPRESE SU YOUTUBE</b><span style='background:#122B52;color:#fff;padding:4px 10px;border-radius:99px;font-size:11px'>• Giornata "+(window.calGiornataFoto||4)+"</span></div>";
   tutti.forEach(function(fm){
     var btn=fm.youtubeUrl ? "<span style='background:#C81E1E;color:#fff;padding:6px 10px;border-radius:8px;font-weight:900;font-size:12px'>▶ YouTube</span>" : "<span style='background:#333;color:#fff;padding:6px 10px;border-radius:8px;font-size:12px'>🎥 VERRÀ RIPRESA</span>";
     var az=fm.youtubeUrl ? "onclick=\"window.open('"+fm.youtubeUrl+"','_blank')\"" : "";
@@ -10239,7 +10250,6 @@ setTimeout(function(){ try{ renderSvincolati(); }catch(e){} try{ renderSvinAdmin
 .calFoto-dcr{font-size:11px!important;font-weight:800!important;color:#FACC15!important;text-align:center!important;margin-top:2px!important}
 /* FIX FOTO 1 - banner, titolo, nav, YouTube */
 #cal{padding-top:100px!important}
-#c5Bg{height:180px!important;opacity:.4!important}
 #cal .calFoto-titolo h2{font-size:22px!important;white-space:nowrap!important}
 #cal .calFoto-titolo h2 select{font-size:14px!important;padding:8px 14px!important}
 #cal .calFoto-yt-row{flex-wrap:nowrap!important}
@@ -10252,6 +10262,19 @@ setTimeout(function(){ try{ renderSvincolati(); }catch(e){} try{ renderSvinAdmin
 /* CALENDARIO SOLO A SCHERMO INTERO - copre carosello, solo qui */
 #cal{position:fixed!important;inset:0!important;overflow-y:auto!important;z-index:90!important;background:#061A33!important;padding:16px 12px 110px!important}
 #cal.hidden{display:none!important}
+/* CAROSELLO: nascosto SOLO quando Calendario è aperto, in Home torna normale */
+body:has(#cal:not(.hidden)) header, body:has(#cal:not(.hidden)) #c5Bg{display:none!important}
+/* PALLONE TRASPARENTE di Foto 1, solo in Calendario */
+#cal::before{content:"⚽"!important;position:fixed!important;top:-30px!important;right:-30px!important;font-size:280px!important;opacity:.07!important;pointer-events:none!important;z-index:0!important;transform:rotate(-20deg)!important}
+#cal .card{position:relative!important;z-index:1!important}
+/* YouTube Foto 1: titolo piccolo azzurrino, linea tra le partite, Casa che non manda a capo */
+.calFoto-yt-row{border-bottom:1px solid rgba(255,255,255,.15)!important}
+.calFoto-yt-row:last-child{border-bottom:none!important}
+.calFoto-nomi b{font-size:15px!important}
+.calFoto-casa{white-space:nowrap!important}
+.calFoto-row{padding:10px!important}
+.calFoto-data .gg{font-size:20px!important}
+.calFoto-ris{padding:10px 12px!important;font-size:16px!important}
 /* FIX FINALE FOTO 1-2 - deve stare ULTIMO, vince su tutto */
 .foto-titolo{color:#FACC15!important;font-size:24px!important;font-weight:900!important;margin:0!important}
 .foto-sub{color:#8FB3D6!important;font-size:12px!important;margin:4px 0 12px!important}

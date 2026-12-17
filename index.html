@@ -2273,13 +2273,15 @@ function fotoFiltraLega(lega, btn){
   window.fotoFiltroLega = (lega==="Tutte" ? "" : lega);
   document.querySelectorAll('#adminSec-risultati .foto-pills button').forEach(function(b){ b.classList.remove('on'); });
   if(btn) btn.classList.add('on');
-  if(typeof rebuild==="function") rebuild();
+  if(typeof window.rebuildFoto==="function") window.rebuildFoto();
+if(typeof window.render==="function") window.render();
   if(typeof refreshAdminLists==="function") refreshAdminLists();
   if(typeof aggiornaContiFoto12==="function") aggiornaContiFoto12();
 }
 function fotoVaiGiornata(g){
   window.fotoFiltroGiornata = g || "";
-  if(typeof rebuild==="function") rebuild();
+  if(typeof window.rebuildFoto==="function") window.rebuildFoto();
+if(typeof window.render==="function") window.render();
   if(typeof refreshAdminLists==="function") refreshAdminLists();
   if(typeof aggiornaContiFoto12==="function") aggiornaContiFoto12();
 }
@@ -5972,7 +5974,7 @@ else if(sel.options.length) sel.selectedIndex = 0;
       if(typeof refreshScorerPlayers === "function"){ try{ refreshScorerPlayers(); }catch(e){} }
     }
   }
-
+  window.rebuildFoto = rebuild;
   function iniettaFiltro(){
     var sel = document.getElementById("fMatchSelect");
     if(!sel || document.getElementById("filtroP2Box")) return;

@@ -5808,22 +5808,6 @@ function legaCal(m){
   try{ return teamLeague(m.casa) || "Serie A"; }catch(e){ return "Serie A"; }
 }
 function renderCal45(){
-  // YOUTUBE - Card Partite Riprese - da mettere prima della lista
-  var cfYT = (document.getElementById("calFilter") ? document.getElementById("calFilter").value : "Serie A") || "Serie A";
-  var filmedC = (window.matches||[]).filter(function(x){ return x.youtubeFilmed && (x.fase===cfYT || x.lega===cfYT); });
-  var filmedK = (window.coppaMatches||[]).filter(function(x){ return x.youtubeFilmed && x.coppa===cfYT; });
-  var tuttiFilmed = filmedC.concat(filmedK);
-  var hYT = "";
-  if(tuttiFilmed.length){
-    hYT += "<div class='card' style='border-color:#ef4444'><h3>▶ PARTITE RIPRESE SU YOUTUBE</h3>";
-    tuttiFilmed.forEach(function(fm){
-      var testo = fm.youtubeUrl ? "▶ GUARDA SU YOUTUBE" : "🎥 VERRÀ RIPRESA";
-      var azione = fm.youtubeUrl ? "onclick=\"window.open('"+fm.youtubeUrl+"','_blank')\"" : "";
-      hYT += "<div "+azione+" style='cursor:pointer'><b>"+(fm.casa||"")+" vs "+(fm.tras||"")+"</b><br><small>"+(fm.data||"")+" "+(fm.ora||"")+" • "+(fm.luogo||"")+"</small><br><b>"+testo+"</b></div>";
-    });
-    hYT += "</div>";
-  }
-  // Poi, dove fai box.innerHTML = h; devi fare box.innerHTML = hYT + h;
   var box = document.getElementById("calList");
   var sel = document.getElementById("calFilter");
   if(!box || !sel) return;
@@ -5861,7 +5845,7 @@ function renderCal45(){
     }
   }
   if(!h) h = "<p class='small'>Calendario vuoto.</p>";
-  box.innerHTML = hYT + h;
+  box.innerHTML = h;
 }
 // Questa è la funzione che il menù chiama con onchange - prima non esisteva
 window.setCalFilter = function(v){
@@ -10169,6 +10153,37 @@ setTimeout(function(){ try{ renderSvincolati(); }catch(e){} try{ renderSvinAdmin
     if(m.youtubeFilmed === undefined) m.youtubeFilmed = false;
     if(m.youtubeUrl === undefined) m.youtubeUrl = "";
   });
+})();
+</script>
+<script>
+// YOUTUBE - Card Calendario, indipendente da renderCal45
+(function(){
+  if(window.__ytCardCal) return;
+  window.__ytCardCal = true;
+  function disegnaCardYT(){
+    var box = document.getElementById('calList');
+    if(!box) return;
+    if(document.getElementById('ytCardCalendario')) return;
+    var sel = document.getElementById('calFilter');
+    var cf = sel ? (sel.value || "Serie A") : "Serie A";
+    var filmed = (window.matches||[]).filter(function(x){ return x.youtubeFilmed && (x.fase===cf || x.lega===cf); });
+    var filmedK = (window.coppaMatches||[]).filter(function(x){ return x.youtubeFilmed && x.coppa===cf; });
+    var tutti = filmed.concat(filmedK);
+    if(!tutti.length) return;
+    var h = "<div id='ytCardCalendario' class='card' style='border-color:#ef4444'><h3>▶ PARTITE RIPRESE SU YOUTUBE</h3>";
+    tutti.forEach(function(fm){
+      var testo = fm.youtubeUrl ? "▶ GUARDA SU YOUTUBE" : "🎥 VERRÀ RIPRESA";
+      var azione = fm.youtubeUrl ? "onclick=\"window.open('"+fm.youtubeUrl+"','_blank')\"" : "";
+      h += "<div "+azione+" style='cursor:pointer'><b>"+(fm.casa||"")+" vs "+(fm.tras||"")+"</b><br><small>"+(fm.data||"")+" "+(fm.ora||"")+" • "+(fm.luogo||"")+"</small><br><b>"+testo+"</b></div>";
+    });
+    h += "</div>";
+    box.insertAdjacentHTML('beforebegin', h);
+  }
+  setInterval(function(){
+    var card = document.getElementById('ytCardCalendario');
+    if(card) card.remove();
+    try{ disegnaCardYT(); }catch(e){}
+  }, 800);
 })();
 </script>
 </html>

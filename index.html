@@ -6077,6 +6077,7 @@ function calFotoQuestaSettimana(){
   var oggi=new Date(); oggi.setHours(0,0,0,0);
   var best=null, bestDiff=999999999;
   (window.matches||[]).forEach(function(x){
+    var cfQ=document.getElementById('calFilter'); if(cfQ && cfQ.value && legaDi(x)!==cfQ.value) return;
     if(!x.data) return;
     var s=String(x.data); var d=null;
     if(s.indexOf("/")>=0){ var p=s.split("/"); d=new Date(parseInt(p[2]),parseInt(p[1])-1,parseInt(p[0])); }
@@ -6092,6 +6093,8 @@ function calFotoQuestaSettimana(){
   }
 window.calFotoGiornata = calFotoGiornata;
 window.calFotoQuestaSettimana = calFotoQuestaSettimana;
+function calFotoSetStato(s){ window.calFotoFiltroStato=s||""; renderCalFix(); }
+window.calFotoSetStato = calFotoSetStato;
 function calFotoYoutube(cf){
 var tutti=(window.matches||[]).filter(function(x){ return x.youtubeFilmed && legaDi(x)===cf && String(x.giornata||1)===String(window.calGiornataFoto||4); });
 var tuttiC=(window.coppaMatches||[]).filter(function(x){ return x.youtubeFilmed && x.coppa===cf; });
@@ -6195,11 +6198,12 @@ var ka=k(a),kb=k(b);return ka<kb?-1:ka>kb?1:0;
     if(!window.calGiornataFoto) window.calGiornataFoto = (totG>=4 ? 4 : 1);
     if(window.calGiornataFoto>totG) window.calGiornataFoto=totG;
     var list = listAll.filter(function(m){ return numG(m.giornata)===window.calGiornataFoto; });
+    if(window.calFotoFiltroStato) list = list.filter(function(m){ return m.stato===window.calFotoFiltroStato; });
     list.sort(function(a,b){ var da=String(a.data||'').split('/').reverse().join('-'); var db=String(b.data||'').split('/').reverse().join('-'); if(da!==db) return da<db?-1:1; return String(a.ora||'')<String(b.ora||'')?-1:1; });
     window.calFotoPrima = list[0] || null;
     h += calFotoYoutube(cf);
     h += "<div class='calFoto-nav'><button type='button' onclick='calFotoGiornata(-1)'>‹</button><div style='text-align:center'><b style='color:#fff;font-size:16px'>Giornata "+window.calGiornataFoto+"</b> <span style='color:#8FB3D6'>di "+totG+"</span></div><button type='button' onclick='calFotoGiornata(1)'>›</button><button type='button' class='calFoto-questa' onclick='calFotoQuestaSettimana()'>📅 Questa settimana</button></div>";
-    h += "<span class='calFoto-tutte'>≡ Tutte</span>";
+    h += "<span class='calFoto-tutte"+(window.calFotoFiltroStato?"":" on")+"' onclick='calFotoSetStato(\"\")'>≡ Tutte</span> <span class='calFoto-tutte"+(window.calFotoFiltroStato==="Giocata"?" on":"")+"' onclick='calFotoSetStato(\"Giocata\")'>Giocate</span> <span class='calFoto-tutte"+(window.calFotoFiltroStato==="Programmata"?" on":"")+"' onclick='calFotoSetStato(\"Programmata\")'>Da giocare</span>";
     for(var q=0;q<list.length;q++){ h += rigaCal(list[q]); }
     if(!list.length) h += "<p class='small'>Nessuna partita in questa giornata.</p>";
     box.innerHTML = h;
@@ -10275,6 +10279,32 @@ body:has(#cal:not(.hidden)) header, body:has(#cal:not(.hidden)) #c5Bg{display:no
 .calFoto-row{padding:10px!important}
 .calFoto-data .gg{font-size:20px!important}
 .calFoto-ris{padding:10px 12px!important;font-size:16px!important}
+/* ULTIMI RITOCCHI FOTO 2 */
+/* Pallone SOLO in card YouTube, non ti segue più */
+#cal::before{display:none!important}
+.calFoto-yt{position:relative!important;overflow:visible!important}
+.calFoto-yt::after{content:"⚽"!important;position:absolute!important;top:-24px!important;right:-12px!important;font-size:90px!important;opacity:.12!important;pointer-events:none!important;z-index:0!important}
+.calFoto-yt > *{position:relative!important;z-index:1!important}
+/* YouTube 1 riga sola, piccolo come Foto 2 */
+.calFoto-yt > div:first-child{flex-wrap:nowrap!important;gap:6px!important}
+.calFoto-yt > div:first-child b{flex:1!important;font-size:11px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+.calFoto-yt-row{flex-wrap:nowrap!important}
+.calFoto-yt-row b{font-size:13px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+.calFoto-yt-row small{font-size:11px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:block!important}
+.calFoto-yt-row .logo{width:28px!important;height:28px!important}
+.calFoto-yt-row span{font-size:11px!important;padding:5px 8px!important}
+/* Nav dentro 1 pills grande, come Foto 2 */
+.calFoto-nav{background:#0E2A4A!important;border:1px solid #1E4A7A!important;border-radius:99px!important;padding:6px!important;gap:6px!important}
+.calFoto-nav button{width:34px!important;height:34px!important}
+.calFoto-nav .calFoto-questa{font-size:12px!important;padding:8px 12px!important}
+.calFoto-tutte.on{background:#FACC15!important;color:#000!important}
+/* Date più piccole + linea verticale, partite font più piccolo */
+.calFoto-data{border-right:1px solid rgba(255,255,255,.15)!important;padding-right:10px!important;margin-right:2px!important}
+.calFoto-data b{font-size:11px!important}
+.calFoto-data .gg{font-size:18px!important}
+.calFoto-nomi b{font-size:13px!important}
+.calFoto-meta{font-size:11px!important}
+.calFoto-ris{font-size:15px!important;padding:9px 11px!important}
 /* FIX FINALE FOTO 1-2 - deve stare ULTIMO, vince su tutto */
 .foto-titolo{color:#FACC15!important;font-size:24px!important;font-weight:900!important;margin:0!important}
 .foto-sub{color:#8FB3D6!important;font-size:12px!important;margin:4px 0 12px!important}

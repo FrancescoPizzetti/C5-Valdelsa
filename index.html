@@ -6033,15 +6033,11 @@ else if(sel.options.length) sel.selectedIndex = 0;
     return isNaN(n) ? 999 : n;
   }
   function _isRiposa(nome){
-  if(!nome) return false;
-  if(String(nome).trim().toUpperCase()==="RIPOSA") return true;
-  try{
-    for(var i=0;i<(window.teams||[]).length;i++){
-      if(window.teams[i].n===nome && window.teams[i].ritirata) return true;
-    }
-  }catch(e){}
-  return false;
-}
+    if(!nome) return false;
+    if(String(nome).trim().toUpperCase()==="RIPOSA") return true;
+    return false;
+  }
+  // Ritirata MAI = RIPOSA. La ritirata non si vede proprio, è filtrata altrove.
 function calFotoData(m){
   var s=String(m.data||""); var d=null;
   if(s.indexOf("/")>=0){ var p=s.split("/"); d=new Date(parseInt(p[2]),parseInt(p[1])-1,parseInt(p[0])); }
@@ -6083,9 +6079,9 @@ var tutti=(window.matches||[]).filter(function(x){ return x.youtubeFilmed && leg
 var tuttiC=(window.coppaMatches||[]).filter(function(x){ return x.youtubeFilmed && x.coppa===cf; });
   tutti=tutti.concat(tuttiC).slice(0,2);
   if(!tutti.length) return "";
-  var h="<div class='calFoto-yt'><div style='display:flex;justify-content:space-between;align-items:center'><span style='background:#FF0000;color:#fff;border-radius:6px;padding:2px 6px;font-size:12px'>▶</span><b style='color:#8FB3D6;font-size:12px;letter-spacing:1px'>PARTITE RIPRESE SU YOUTUBE</b><span style='background:#122B52;color:#fff;padding:4px 10px;border-radius:99px;font-size:11px'>• Giornata "+(window.calGiornataFoto||4)+"</span></div>";
+  var h="<div class='calFoto-yt'><div style='display:flex;justify-content:space-between;align-items:center'><span style='background:#FF0000;color:#fff;border-radius:6px;padding:2px 6px;font-size:12px'>▶</span><b style='color:#8FB3D6;font-size:12px;letter-spacing:1px'>PARTITE RIPRESE</b><span style='background:#FF0000;color:#fff;border-radius:99px;padding:4px 8px;font-size:11px;font-weight:900'>▶ YouTube</span></div>";
   tutti.forEach(function(fm){
-    var btn="<span style='background:#C81E1E;color:#fff;padding:5px 8px;border-radius:8px;font-weight:900;font-size:11px;white-space:nowrap'>▶ YouTube</span>";
+    var btn="<span style='background:#FF0000;color:#fff;padding:5px 8px;border-radius:99px;font-weight:900;font-size:11px;white-space:nowrap'>▶ YouTube</span>";
     var az=fm.youtubeUrl ? "onclick=\"window.open('"+fm.youtubeUrl+"','_blank')\"" : "";
     h+="<div class='calFoto-yt-row' "+az+"><div style='display:flex;gap:8px;align-items:center'><div class='calFoto-loghi'>"+logoHtml(fm.casa)+logoHtml(fm.tras)+"</div><div><b style='color:#fff'>"+(fm.casa||"")+" vs "+(fm.tras||"")+"</b><br><small style='color:#CBD5E1'>"+calFotoData(fm).g+" "+calFotoData(fm).n+" "+calFotoData(fm).m+", "+(fm.ora||"")+" • "+(fm.luogo||"")+"</small></div></div>"+btn+"</div>";
   });
@@ -6103,7 +6099,8 @@ function rigaCal(m){
     : (m.stato==="Giocata")
     ? "<div><button type='button' class='calFoto-ris' onclick='mostraMarcatoriCal(this)' data-casa='"+(m.casa||"")+"' data-tras='"+(m.tras||"")+"' data-giornata='"+(m.giornata||"")+"' data-fase='"+(m.fase||"")+"'>"+(m.golC==null?"":m.golC)+" - "+(m.golT==null?"":m.golT)+"</button>"+_dcr+"</div>"
     : "<span class='badge'>Da giocare</span>";
-  var cls = _rip ? "calFoto-row calFoto-rip" : ((window.calFotoPrima===m) ? "calFoto-row prima" : "calFoto-row");
+    var cls = _rip ? "calFoto-row calFoto-rip" : ((window.calFotoPrima===m) ? "calFoto-row prima" : "calFoto-row");
+  if(_rip){ var _chiRiposa = (String(m.casa).toUpperCase()==="RIPOSA" ? m.tras : m.casa); return "<div class='"+cls+"'><div class='calFoto-data'><b>"+dt.g+"</b><br><span class='gg'>"+dt.n+"</span><br><b>"+dt.m+"</b></div><div class='calFoto-loghi'>"+logoHtml(_chiRiposa)+"</div><div class='calFoto-nomi'><b>"+_chiRiposa+"</b><div class='calFoto-meta'>Turno di riposo 🌙</div></div><span style='background:#334155;color:#CBD5E1;padding:8px 10px;border-radius:99px;font-size:11px;font-weight:700;white-space:nowrap'>⏸ RIPOSA</span></div>"; }
   return "<div class='"+cls+"'><div class='calFoto-data'><b>"+dt.g+"</b><br><span class='gg'>"+dt.n+"</span><br><b>"+dt.m+"</b></div><div class='calFoto-loghi'>"+logoHtml(m.casa)+logoHtml(m.tras)+"</div><div class='calFoto-nomi'><b>"+(m.casa||"")+"</b> <span class='calFoto-casa'>● Casa</span><br><b>"+(m.tras||"")+"</b><div class='calFoto-meta'>🕘 "+(m.ora||"")+" • "+(m.luogo||"")+"</div></div>"+sc+"</div>";
 }
   function renderCalFix(){
@@ -6178,14 +6175,14 @@ var ka=k(a),kb=k(b);return ka<kb?-1:ka>kb?1:0;
     // --- CAMPIONATO FOTO: solo 1 giornata, con nav Giornata X di Y ---
     var listAll = (window.matches||[]).filter(function(m){ return legaDi(m) === cf; });
     var totG = 1; listAll.forEach(function(x){ var g=numG(x.giornata); if(g!==999 && g>totG) totG=g; });
-    if(!window.calGiornataFoto) window.calGiornataFoto = (totG>=4 ? 4 : 1);
+    if(!window.calGiornataFoto){ calFotoQuestaSettimana(); if(!window.calGiornataFoto) window.calGiornataFoto = 1; }
     if(window.calGiornataFoto>totG) window.calGiornataFoto=totG;
     var list = listAll.filter(function(m){ return numG(m.giornata)===window.calGiornataFoto; });
     if(window.calFotoFiltroStato) list = list.filter(function(m){ return m.stato===window.calFotoFiltroStato; });
     list.sort(function(a,b){ var da=String(a.data||'').split('/').reverse().join('-'); var db=String(b.data||'').split('/').reverse().join('-'); if(da!==db) return da<db?-1:1; return String(a.ora||'')<String(b.ora||'')?-1:1; });
     window.calFotoPrima = list[0] || null;
     h += calFotoYoutube(cf);
-    h += "<div class='calFoto-nav'><button type='button' onclick='calFotoGiornata(-1)'>‹</button><div style='text-align:center'><b style='color:#fff;font-size:14px'>Giornata "+window.calGiornataFoto+"</b> <span style='color:#8FB3D6'>di "+totG+"</span></div><button type='button' onclick='calFotoGiornata(1)'>›</button><button type='button' class='calFoto-questa' onclick='calFotoQuestaSettimana()'>Questa settimana 🗓️</button></div>";
+    h += "<div class='calFoto-nav'><button type='button' onclick='calFotoGiornata(-1)'>‹</button><div style='text-align:center'><b style='color:#fff;font-size:26px'>Giornata "+window.calGiornataFoto+"</b> <span style='color:#8FB3D6;font-size:15px'>di "+totG+"</span></div><button type='button' onclick='calFotoGiornata(1)'>›</button><button type='button' class='calFoto-questa' onclick='calFotoQuestaSettimana()'>Questa settimana 🗓️</button></div>";
     h += "<span class='calFoto-tutte"+(window.calFotoFiltroStato?"":" on")+"' onclick='calFotoSetStato(\"\")'>≡ Tutte</span> <span class='calFoto-tutte"+(window.calFotoFiltroStato==="Giocata"?" on":"")+"' onclick='calFotoSetStato(\"Giocata\")'>Giocate</span> <span class='calFoto-tutte"+(window.calFotoFiltroStato==="Programmata"?" on":"")+"' onclick='calFotoSetStato(\"Programmata\")'>Da giocare</span>";
     for(var q=0;q<list.length;q++){ h += rigaCal(list[q]); }
     if(!list.length) h += "<p class='small'>Nessuna partita in questa giornata.</p>";
@@ -10222,7 +10219,7 @@ setTimeout(function(){ try{ renderSvincolati(); }catch(e){} try{ renderSvinAdmin
 .calFoto-nav button{width:38px!important;height:38px!important;border-radius:50%!important;background:#122B52!important;color:#fff!important;border:1px solid #24487A!important;font-size:18px!important;cursor:pointer!important;flex:none!important}
 .calFoto-questa{background:#1E4A8A!important;color:#fff!important;border:0!important;border-radius:99px!important;padding:10px 14px!important;font-weight:700!important;cursor:pointer!important;width:auto!important}
 .calFoto-tutte{display:inline-block!important;background:#1E4A8A!important;color:#fff!important;border-radius:99px!important;padding:8px 14px!important;font-size:12px!important;font-weight:700!important;margin:0 0 10px!important}
-.calFoto-row{display:flex!important;gap:10px!important;align-items:center!important;background:#0E2A4A!important;border:1px solid #1E4A7A!important;border-radius:16px!important;padding:12px!important;margin:0 0 10px!important}
+.calFoto-row{display:flex!important;gap:10px!important;align-items:center!important;background:rgba(14,42,74,.6)!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:14px!important;padding:10px 12px!important;margin:0 0 8px!important;min-height:64px!important}
 .calFoto-row.prima{background:linear-gradient(180deg,#2A5A9A,#1E4A8A)!important}
 .calFoto-data{width:44px!important;text-align:center!important;flex:none!important;line-height:1.1!important}
 .calFoto-data b{color:#fff!important;font-size:13px!important}
@@ -10233,7 +10230,7 @@ setTimeout(function(){ try{ renderSvincolati(); }catch(e){} try{ renderSvinAdmin
 .calFoto-nomi b{color:#fff!important;font-size:14px!important}
 .calFoto-casa{color:#38BDF8!important;font-size:11px!important}
 .calFoto-meta{color:#8FB3D6!important;font-size:12px!important;margin-top:4px!important}
-.calFoto-ris{background:#FACC15!important;color:#000!important;font-weight:900!important;border:0!important;border-radius:10px!important;padding:12px 14px!important;font-size:18px!important;cursor:pointer!important;white-space:nowrap!important;flex:none!important}
+.calFoto-ris{background:#FACC15!important;color:#000!important;font-weight:900!important;border:0!important;border-radius:10px!important;padding:0 8px!important;font-size:13px!important;cursor:pointer!important;white-space:nowrap!important;flex:none!important;min-width:52px!important;height:44px!important;display:flex!important;align-items:center!important;justify-content:center!important}
 .calFoto-dcr{font-size:11px!important;font-weight:800!important;color:#FACC15!important;text-align:center!important;margin-top:2px!important}
 /* FIX FOTO 1 - banner, titolo, nav, YouTube */
 #cal{padding-top:100px!important}
@@ -10263,10 +10260,10 @@ body:has(#cal:not(.hidden)) header, body:has(#cal:not(.hidden)) #c5Bg{display:no
 .calFoto-data .gg{font-size:20px!important}
 .calFoto-ris{padding:10px 12px!important;font-size:16px!important}
 /* ULTIMI RITOCCHI FOTO 2 */
-/* Pallone SOLO in card YouTube, non ti segue più */
+/* Pallone Kipsta SOLO in card YouTube */
 #cal::before{display:none!important}
-.calFoto-yt{position:relative!important;overflow:visible!important}
-.calFoto-yt::after{content:"⚽"!important;position:absolute!important;top:-24px!important;right:-12px!important;font-size:90px!important;opacity:.12!important;pointer-events:none!important;z-index:0!important}
+.calFoto-yt{position:relative!important;overflow:hidden!important}
+.calFoto-yt::after{content:""!important;position:absolute!important;top:-30px!important;right:-20px!important;width:150px!important;height:150px!important;opacity:.16!important;pointer-events:none!important;z-index:0!important;background:radial-gradient(circle at 35% 35%,#fff 0%,#fff 55%,#2563EB 56%,#2563EB 62%,#D9F99D 63%,#D9F99D 68%,#fff 69%);border-radius:50%!important;border:3px solid #2563EB!important}
 .calFoto-yt > *{position:relative!important;z-index:1!important}
 /* YouTube 1 riga sola, piccolo come Foto 2 */
 .calFoto-yt > div:first-child{flex-wrap:nowrap!important;gap:6px!important}
@@ -10309,14 +10306,14 @@ body:has(#cal:not(.hidden)) header, body:has(#cal:not(.hidden)) #c5Bg{display:no
 .calFoto-meta{font-size:11px!important}
 .calFoto-ris{font-size:15px!important;padding:9px 11px!important}
 /* RIPOSA spenta, in pausa */
-.calFoto-rip{opacity:.55!important;background:#0A1E3C!important;border-style:dashed!important}
-.calFoto-rip .calFoto-nomi b{color:#94A3B8!important}
-.calFoto-rip .calFoto-data b, .calFoto-rip .calFoto-data .gg{color:#94A3B8!important}
+.calFoto-rip{opacity:1!important;background:rgba(14,42,74,.6)!important;border:1px solid rgba(255,255,255,.08)!important}
+.calFoto-rip .calFoto-nomi b{color:#fff!important}
+.calFoto-rip .calFoto-data b, .calFoto-rip .calFoto-data .gg{color:#fff!important}
 /* FOTO 2 IDENTICA - gradiente YouTube, font piccoli, capsule come sfondo */
 /* Card YouTube: blu acceso a sinistra che sfuma in trasparente */
 .calFoto-yt{background:linear-gradient(90deg,#2563EB 0%,#1E4A8A 35%,rgba(18,43,82,.55) 70%,rgba(6,26,51,0) 100%)!important;border:none!important}
 /* YouTube righe: scudetti piccoli attaccati, match 1 riga */
-.calFoto-yt-row .calFoto-loghi{gap:2px!important}
+.calFoto-yt-row .calFoto-loghi{gap:2px!important;flex-direction:row!important}
 .calFoto-yt-row .logo{width:24px!important;height:24px!important;border:1px solid rgba(255,255,255,.3)!important}
 .calFoto-yt-row b{font-size:12px!important}
 .calFoto-yt-row small{font-size:11px!important}

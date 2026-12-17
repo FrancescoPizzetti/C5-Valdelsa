@@ -6068,8 +6068,10 @@ function calFotoData(m){
   return {g:gg[d.getDay()], n:String(d.getDate()), m:mm[d.getMonth()]};
 }
 function calFotoGiornata(delta){
-  window.calGiornataFoto = Math.max(1,(window.calGiornataFoto||4)+delta);
+  var tot=1; (window.matches||[]).forEach(function(x){ var g=parseInt(x.giornata||0,10); if(g>tot) tot=g; });
+  window.calGiornataFoto = Math.min(tot, Math.max(1,(window.calGiornataFoto||4)+delta));
   renderCalFix();
+  var b=document.getElementById('calList'); if(b) b.scrollIntoView();
 }
 function calFotoQuestaSettimana(){
   var list=(window.matches||[]).filter(function(x){ return x.stato==="Programmata"; });
@@ -6077,6 +6079,8 @@ function calFotoQuestaSettimana(){
   window.calGiornataFoto = list.length ? (list[0].giornata||1) : 1;
   renderCalFix();
 }
+window.calFotoGiornata = calFotoGiornata;
+window.calFotoQuestaSettimana = calFotoQuestaSettimana;
 function calFotoYoutube(cf){
   var tutti=(window.matches||[]).filter(function(x){ return x.youtubeFilmed && legaDi(x)===cf; });
   var tuttiC=(window.coppaMatches||[]).filter(function(x){ return x.youtubeFilmed && x.coppa===cf; });
@@ -10245,6 +10249,9 @@ setTimeout(function(){ try{ renderSvincolati(); }catch(e){} try{ renderSvinAdmin
 #cal .calFoto-nav .calFoto-questa{width:auto!important;height:auto!important;border-radius:99px!important;font-size:12px!important;padding:8px 10px!important;white-space:nowrap!important;flex:none!important}
 #cal .calFoto-nav button{flex:none!important}
 #cal .calFoto-nav div{flex:1!important;text-align:center!important;white-space:nowrap!important}
+/* CALENDARIO SOLO A SCHERMO INTERO - copre carosello, solo qui */
+#cal{position:fixed!important;inset:0!important;overflow-y:auto!important;z-index:90!important;background:#061A33!important;padding:16px 12px 110px!important}
+#cal.hidden{display:none!important}
 /* FIX FINALE FOTO 1-2 - deve stare ULTIMO, vince su tutto */
 .foto-titolo{color:#FACC15!important;font-size:24px!important;font-weight:900!important;margin:0!important}
 .foto-sub{color:#8FB3D6!important;font-size:12px!important;margin:4px 0 12px!important}

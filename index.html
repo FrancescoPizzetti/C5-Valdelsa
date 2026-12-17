@@ -10179,4 +10179,42 @@ setTimeout(function(){ try{ renderSvincolati(); }catch(e){} try{ renderSvinAdmin
   }
   setInterval(function(){ try{ disegna(); }catch(e){} }, 800);
 })();
+<style>
+/* FIX FINALE FOTO 1-2 - deve stare ULTIMO, vince su tutto */
+#adminSec-risultati .foto-pills{display:flex!important;gap:6px!important;flex-wrap:wrap!important}
+#adminSec-risultati .foto-pills button{background:#122B52!important;color:#8FB3D6!important;border:1px solid #24487A!important;border-radius:99px!important;padding:8px 12px!important;font-size:12px!important;width:auto!important}
+#adminSec-risultati .foto-pills button.on{background:#FACC15!important;color:#000!important}
+/* Nascondi barra FILTRA vecchia */
+#adminSec-risultati ~ div:has(strong){display:none!important}
+div:has(> span:first-child){}
+/* Gol in orizzontale, come foto 2 */
+#adminSec-risultati .foto-golbox{display:flex!important;flex-direction:row!important;gap:8px!important;align-items:center!important}
+#adminSec-risultati .foto-golbox input{flex:1 1 0!important;width:0!important;min-width:0!important;text-align:center!important;font-size:30px!important;font-weight:900!important}
+#adminSec-risultati .foto-golbox .pm{width:40px!important;height:40px!important;min-width:40px!important;max-width:40px!important;border-radius:50%!important;flex:none!important}
+#adminSec-risultati .foto-sotto{display:flex!important;flex-direction:row!important;justify-content:space-between!important}
+/* Incolla in riga */
+#adminSec-risultati .foto-linkrow{display:flex!important;flex-direction:row!important;gap:8px!important}
+#adminSec-risultati .foto-linkrow input{flex:1 1 0!important;width:0!important;min-width:0!important}
+#adminSec-risultati .foto-linkrow button{flex:none!important;width:auto!important}
+/* SALVA TUTTO giallo largo */
+#adminSec-risultati .foto-salva{background:#FACC15!important;color:#000!important;font-weight:900!important;border-radius:12px!important;padding:16px!important;width:100%!important;font-size:16px!important;display:block!important}
+/* Marcatori / Cartellini in riga */
+#adminSec-risultati .foto-riga{display:flex!important;flex-direction:row!important;justify-content:space-between!important;align-items:center!important}
+</style>
+<script>
+/* Forza aggiornamento conti + nascondi FILTRA vecchia */
+(function(){
+  function nascondiFiltra(){
+    document.querySelectorAll('#adminSec-risultati div').forEach(function(d){
+      if(d.textContent && d.textContent.indexOf('FILTRA:')===0){ d.style.display='none'; }
+    });
+  }
+  setInterval(function(){
+    try{
+      nascondiFiltra();
+      if(typeof aggiornaContiFoto12==='function') aggiornaContiFoto12();
+    }catch(e){}
+  }, 800);
+})();
+</script>
 </html>

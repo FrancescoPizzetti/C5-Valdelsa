@@ -601,7 +601,8 @@ div:has(> img){
 <div id="adminSec-risultati" style="display:none">
 <h3 class="foto-titolo">📋 GESTIONE RISULTATI</h3>
 <p class="foto-sub">Modifica il risultato, i marcatori e la ripresa di una partita.</p>
-<div class="foto-pills"><button type="button" class="on">Tutte</button><button type="button">Serie A</button><button type="button">Serie B</button><button type="button">Serie B1</button><button type="button">Serie B2</button><button type="button">Mostra tutto</button></div>
+<div class="foto-pills"><button type="button" class="on" onclick="fotoFiltraLega('Tutte',this)">Tutte</button><button type="button" onclick="fotoFiltraLega('Serie A',this)">Serie A</button><button type="button" onclick="fotoFiltraLega('Serie B',this)">Serie B</button><button type="button" onclick="fotoFiltraLega('Serie B1',this)">Serie B1</button><button type="button" onclick="fotoFiltraLega('Serie B2',this)">Serie B2</button><button type="button" onclick="fotoFiltraLega('Tutte',this); fotoVaiGiornata('')">Mostra tutto</button></div>
+<div style="display:flex;gap:8px;align-items:center;margin:0 0 10px"><span style="color:#8FB3D6;font-size:11px;font-weight:700">VAI A GIORNATA</span><select id="fotoGiornataSel" style="flex:1" onchange="fotoVaiGiornata(this.value)"><option value="">Tutte le giornate</option><option value="1">Giornata 1</option><option value="2">Giornata 2</option><option value="3">Giornata 3</option><option value="4">Giornata 4</option><option value="5">Giornata 5</option><option value="6">Giornata 6</option><option value="7">Giornata 7</option><option value="8">Giornata 8</option><option value="9">Giornata 9</option><option value="10">Giornata 10</option><option value="11">Giornata 11</option><option value="12">Giornata 12</option><option value="13">Giornata 13</option><option value="14">Giornata 14</option><option value="15">Giornata 15</option></select></div>
 <div class="card"><div class="label">📅 SCEGLI LA PARTITA</div><select id="fMatchSelect" onchange="refreshScorerPlayers();refreshAdminLists()"></select><div id="fotoMatchCard" style="margin-top:10px"></div></div>
 <div class="card"><div style="display:flex;justify-content:space-between"><b style="color:#fff">RISULTATO</b><span id="fDataOraLabel" style="color:#8FB3D6;font-size:12px"></span></div>
 <div class="foto-golbox"><button type="button" class="pm" onclick="var i=document.getElementById('fResGolC'); i.value=Math.max(0,(parseInt(i.value||0)-1))">−</button><input id="fResGolC" type="number" placeholder="0"><span style="color:#fff;font-weight:900">-</span><input id="fResGolT" type="number" placeholder="0"><button type="button" class="pm" onclick="var i=document.getElementById('fResGolT'); i.value=(parseInt(i.value||0)+1)">+</button></div><div class="foto-sotto"><span>GOL CASA</span><span>GOL TRASFERTA</span></div></div>
@@ -2248,8 +2249,11 @@ function aggiornaContiFoto12(){
   var idx=findMatchBySelect(); if(idx<0) return; var m=matches[idx];
   var sc=document.getElementById('scorersCount'); if(sc) sc.textContent="["+(m.scorers||[]).length+"]";
   var cc=document.getElementById('cardsCount'); if(cc) cc.textContent="["+(m.cards||[]).length+"]";
-  var dl=document.getElementById('fDataOraLabel'); if(dl) dl.textContent=(m.data||"")+" "+(m.ora||"")+" • "+(m.luogo||"");
-  var dl2=document.getElementById('fotoDataOra'); if(dl2) dl2.textContent=(m.data||"")+", "+(m.ora||"")+" • "+(m.luogo||"");
+  var dataIT = (typeof formatDataIT==="function") ? formatDataIT(m.data||"") : (m.data||"");
+// formatDataIT torna "Giovedì 19/11/2026", noi teniamo solo "19/11/2026"
+dataIT = dataIT.replace(/^[A-Za-zàèéìòù ]+ /,"");
+var dl=document.getElementById('fDataOraLabel'); if(dl) dl.textContent=dataIT+" "+(m.ora||"")+" • "+(m.luogo||"");
+var dl2=document.getElementById('fotoDataOra'); if(dl2) dl2.textContent=dataIT+", "+(m.ora||"")+" • "+(m.luogo||"");
   var sw=document.getElementById('fotoSwitch'); if(sw) sw.className="foto-switch"+(m.youtubeFilmed?"":" off");
   var on=document.getElementById('fotoOnOff'); if(on) on.textContent=m.youtubeFilmed?"ON":"OFF";
   // Card partita foto 2: scudetti + vs giallo + pill
@@ -2258,7 +2262,21 @@ function aggiornaContiFoto12(){
   var gt=document.getElementById('fResGolT'); if(gt && m.golT!==undefined && m.golT!=="") gt.value=m.golT;
 }
 function fotoToggleYoutube(){ var c=document.getElementById('fYoutubeFilmed'); c.checked=!c.checked; salvaYoutubeDaAdmin(); aggiornaContiFoto12(); }
-  function refreshScorerPlayers(){
+function fotoFiltraLega(lega, btn){
+  window.fotoFiltroLega = (lega==="Tutte" ? "" : lega);
+  document.querySelectorAll('#adminSec-risultati .foto-pills button').forEach(function(b){ b.classList.remove('on'); });
+  if(btn) btn.classList.add('on');
+  if(typeof rebuild==="function") rebuild();
+  if(typeof refreshAdminLists==="function") refreshAdminLists();
+  if(typeof aggiornaContiFoto12==="function") aggiornaContiFoto12();
+}
+function fotoVaiGiornata(g){
+  window.fotoFiltroGiornata = g || "";
+  if(typeof rebuild==="function") rebuild();
+  if(typeof refreshAdminLists==="function") refreshAdminLists();
+  if(typeof aggiornaContiFoto12==="function") aggiornaContiFoto12();
+}
+function refreshScorerPlayers(){
 var idx=findMatchBySelect();
 var teamSel=el('fScorerTeam');
 var playSel=el('fScorerPlayer');
@@ -4087,6 +4105,8 @@ var curM=el('fMatchSelect').value;
 var prog2=matches.slice();
 var _filtroLega=el('fLegaMatch')?el('fLegaMatch').value:"";
 prog2.sort(function(a,b){return (a.giornata||1)-(b.giornata||1);});
+if(window.fotoFiltroLega) prog2 = prog2.filter(function(x){ return (x.fase||x.lega||"")===window.fotoFiltroLega; });
+if(window.fotoFiltroGiornata) prog2 = prog2.filter(function(x){ return String(x.giornata||1)===String(window.fotoFiltroGiornata); });
 var hsel="";
 for(var smi=0;smi<prog2.length;smi++){
 var msel=prog2[smi];
@@ -4101,7 +4121,7 @@ hsel+="'>";
 var _isCoppa=(msel.fase||"").indexOf("Coppa")===0;
 if(_isCoppa){hsel+=(msel.fase+" - ");}else{hsel+="Giornata "+gsel+" ";}
 hsel+=msel.casa+" vs "+msel.tras;
-if(msel.data)hsel+=" - "+msel.data;
+if(msel.data)hsel+=" - "+formatDataIT(msel.data);
 if(msel.stato==="Giocata"){
 hsel+=" [";
 hsel+=msel.golC;
@@ -5919,10 +5939,8 @@ body, html{ overflow-x:hidden!important; max-width:100%!important; }
     if(!sel) return;
     // Blocca Altra squadra su questo menù
     sel.dataset.altraSquadra = "1";
-    var gSel = document.getElementById("filtroP2Giornata");
-    var lSel = document.getElementById("filtroP2Lega");
-    var g = gSel ? gSel.value : "";
-    var lega = lSel ? lSel.value : "";
+    var g = window.fotoFiltroGiornata || (document.getElementById("filtroP2Giornata") ? document.getElementById("filtroP2Giornata").value : "");
+var lega = window.fotoFiltroLega || (document.getElementById("filtroP2Lega") ? document.getElementById("filtroP2Lega").value : "");
     var cur = sel.value;
     var h = "";
     var list = (window.matches||[]).slice();
@@ -5933,7 +5951,7 @@ body, html{ overflow-x:hidden!important; max-width:100%!important; }
       if(lega && (m.fase||m.lega||"") !== lega) continue;
       var val = (m.casa||"") + "||" + (m.tras||"") + "||" + (m.giornata||1);
       var txt = "Giornata " + (m.giornata||1) + " " + (m.casa||"") + " vs " + (m.tras||"");
-      if(m.data) txt += " - " + m.data;
+      if(m.data) txt += " - " + formatDataIT(m.data);
       if(m.stato === "Giocata") txt += " [" + m.golC + "-" + m.golT + "]";
       h += "<option value='" + val + "'>" + txt + "</option>";
     }

@@ -609,8 +609,15 @@ div:has(> img){
 <h3>📋 GESTIONE RISULTATI - Risultato Campionato</h3>
 <div class="label">SCEGLI LA PARTITA</div><select id="fMatchSelect" onchange="refreshScorerPlayers();refreshAdminLists()"></select>
 <div style="display:flex;gap:8px"><div style="flex:1"><div class="label">GOL CASA</div><input id="fResGolC" type="number" placeholder="Gol Casa"></div><div style="flex:1"><div class="label">GOL TRASFERTA</div><input id="fResGolT" type="number" placeholder="Gol Trasferta"></div></div>
-<button class="big" type="button" style="background:#22c55e" onclick="saveResultFromCal()">✅ SALVA RISULTATO</button>
+<button class="big" type="button" style="background:#22c55e" onclick="saveResultFromCal()">✅ SALVA TUTTO</button>
 <button class="big" type="button" style="background:#3b82f6;color:#fff" onclick="modificaDataOra()">🕘 MODIFICA DATA / ORA / LUOGO</button>
+<div class="card" id="youtubeBox" style="border-color:#ef4444;background:#1a1a1a">
+  <h3 style="margin:0 0 6px">🎥 RIPRESA YOUTUBE</h3>
+  <label class="checkBox"><input type="checkbox" id="fYoutubeFilmed" onchange="salvaYoutubeDaAdmin()"><div><b>Questa partita è stata ripresa</b><br><span class="small">Puoi spuntarla in qualsiasi momento, anche dopo aver generato il calendario.</span></div></label>
+  <div class="label">LINK VIDEO YOUTUBE</div>
+  <input id="fYoutubeUrl" type="text" placeholder="Incolla quando carichi il video con commenti tecnici" onchange="salvaYoutubeDaAdmin()">
+  <p class="small">Senza link: "🎥 VERRÀ RIPRESA". Con link: "▶ GUARDA SU YOUTUBE".</p>
+</div>
 <label class="checkBox"><input type="checkbox" id="fUseScorers" checked onchange="toggleUseScorers()"><div><b>⚽ Voglio inserire anche i MARCATORI</b></div></label>
 <div class="card" id="scorersBox" style="border-color:#facc15;background:#1a1a1a">
 <h3 style="margin:0 0 6px">⚽ CHI HA FATTO GOL?</h3>
@@ -664,6 +671,12 @@ div:has(> img){
 <button class="big" type="button" style="background:#ef4444;color:#fff" onclick="addCardCoppa()">+ AGGIUNGI CARTELLINO COPPA</button>
 </div>
 <button class="big" type="button" style="background:#3b82f6;color:#fff" onclick="modificaDataOraCoppa()">🕘 MODIFICA DATA / ORA / LUOGO COPPA</button>
+<div class="card" style="border-color:#ef4444;background:#1a1a1a">
+  <h3 style="margin:0 0 6px">🎥 RIPRESA YOUTUBE - COPPA</h3>
+  <label class="checkBox"><input type="checkbox" id="fYoutubeFilmedCoppa" onchange="salvaYoutubeCoppaDaAdmin()"><div><b>Questa partita di coppa è stata ripresa</b><br><span class="small">Stessa spunta del campionato, vale anche per le coppe.</span></div></label>
+  <div class="label">LINK VIDEO YOUTUBE</div>
+  <input id="fYoutubeUrlCoppa" type="text" placeholder="Incolla quando carichi il video" onchange="salvaYoutubeCoppaDaAdmin()">
+</div>
 <button class="big" type="button" style="background:#111827;color:#fff;border:1px solid #444" onclick="svuotaCoppe()">🗑️ ELIMINA TUTTE LE PARTITE DI COPPA</button>
 <div id="legaAdminBox"></div><div id="coppaAdminList"></div>
 </div>
@@ -2300,6 +2313,53 @@ playSel.innerHTML=html;
 if(curP)playSel.value=curP;
 try{ refreshCardPlayers(); }catch(e){}
 }
+// ===== BLOCCO SICUREZZA - Campionato e Coppa SEPARATI =====
+function contaGolCampionato(m){
+  var casa=0, tras=0;
+  (m.scorers||[]).forEach(function(s){
+    var gol=parseInt(s.gol||0);
+    if(s.autogol){
+      if(s.team===m.casa) tras+=gol;
+      else if(s.team===m.tras) casa+=gol;
+      else tras+=gol;
+    } else {
+      if(s.team===m.casa) casa+=gol;
+      else if(s.team===m.tras) tras+=gol;
+    }
+  });
+  return {casa:casa, tras:tras};
+}
+function contaGolCoppa(m){
+  var casa=0, tras=0;
+  (m.scorers||[]).forEach(function(s){
+    var gol=parseInt(s.gol||0);
+    if(s.autogol){
+      if(s.team===m.casa) tras+=gol;
+      else if(s.team===m.tras) casa+=gol;
+      else tras+=gol;
+    } else {
+      if(s.team===m.casa) casa+=gol;
+      else if(s.team===m.tras) tras+=gol;
+    }
+  });
+  return {casa:casa, tras:tras};
+}
+function verificaBloccoCampionato(m, golC, golT){
+  var useSc=document.getElementById('fUseScorers');
+  if(useSc && !useSc.checked) return "";
+  if(!(m.scorers||[]).length) return "";
+  var c=contaGolCampionato(m);
+  if(c.casa!==parseInt(golC||0)) return "❌ Non torna! "+m.casa+": risultato "+golC+", marcatori "+c.casa+".";
+  if(c.tras!==parseInt(golT||0)) return "❌ Non torna! "+m.tras+": risultato "+golT+", marcatori "+c.tras+".";
+  return "";
+}
+function verificaBloccoCoppa(m, golC, golT){
+  if(!(m.scorers||[]).length) return "";
+  var c=contaGolCoppa(m);
+  if(c.casa!==parseInt(golC||0)) return "❌ COPPA Non torna! "+m.casa+": risultato "+golC+", marcatori "+c.casa+".";
+  if(c.tras!==parseInt(golT||0)) return "❌ COPPA Non torna! "+m.tras+": risultato "+golT+", marcatori "+c.tras+".";
+  return "";
+}
 function addScorer(){
 var idx=findMatchBySelect();
 if(idx<0){alert("Scegli prima la partita!");return;}
@@ -2310,6 +2370,15 @@ var nome=el('fScorerPlayer').value;
 var gol=parseInt(el('fScorerGol').value||1);
 if(!squadra||!nome){alert("Scegli squadra e giocatore!");return;}
 if(isNaN(gol)||gol<1)gol=1;
+// BLOCCO - PRIMA di players[j].g a riga 2327
+var mProva = {casa: m.casa, tras: m.tras, scorers: m.scorers.slice()};
+mProva.scorers.push({n: nome, team: squadra, gol: gol, autogol: (nome==="AUTOGOL")});
+var gcB = el('fResGolC').value;
+var gtB = el('fResGolT').value;
+if(gcB!=="" && gtB!==""){
+  var errB = verificaBloccoCampionato(mProva, gcB, gtB);
+  if(errB){ alert(errB); return; }
+}
 if(nome==="AUTOGOL"){
 m.scorers.push({n:"AUTOGOL",team:squadra,gol:gol,autogol:true});
 }else{
@@ -2573,6 +2642,14 @@ function addScorerCoppa(){
   var nome=el('fScorerCoppaPlayer').value;
   var gol=parseInt(el('fScorerCoppaGol').value||1);
   if(!squadra||!nome){ alert("Scegli squadra e giocatore!"); return; }
+// BLOCCO COPPA - PRIMA di salvare
+var golCoppa = parseInt(el('fScorerCoppaGol').value||1);
+var mProvaC = {casa: m.casa, tras: m.tras, scorers: (m.scorers||[]).slice()};
+mProvaC.scorers.push({n: nome, team: squadra, gol: golCoppa, autogol: (nome==="AUTOGOL")});
+if(m.golC!=="" && m.golC!=null && m.golT!=="" && m.golT!=null){
+  var errC = verificaBloccoCoppa(mProvaC, m.golC, m.golT);
+  if(errC){ alert(errC); return; }
+}
   if(nome==="AUTOGOL"){ m.scorers.push({n:"AUTOGOL",team:squadra,gol:gol,autogol:true}); }
   else {
     var trovato=false;
@@ -3166,6 +3243,8 @@ m.fase=lega;
 m.golC="";
 m.golT="";
 m.stato="Programmata";
+m.youtubeFilmed = false;
+m.youtubeUrl = "";
 m.tipo="Andata";
 m.scorers=[];
 matches.push(m);
@@ -3187,6 +3266,8 @@ mr.fase=lega;
 mr.golC="";
 mr.golT="";
 mr.stato="Programmata";
+mr.youtubeFilmed = false;
+mr.youtubeUrl = "";
 mr.tipo="Ritorno";
 mr.scorers=[];
 matches.push(mr);
@@ -3205,6 +3286,19 @@ var giorn=parts[2];
 var gc=el('fResGolC').value;
 var gt=el('fResGolT').value;
 if(gc===""||gt===""){alert("Metti i gol!");return;}
+// BLOCCO SICUREZZA al SALVA TUTTO - Campionato
+var mCheck = null;
+for(var i2=0;i2<matches.length;i2++){
+  if(matches[i2].casa===casa && matches[i2].tras===tras && String(matches[i2].giornata||1)===String(giorn)){ mCheck = matches[i2]; break; }
+}
+if(mCheck){
+  var err2 = verificaBloccoCampionato(mCheck, gc, gt);
+  if(err2){ alert(err2); return; }
+  var yF2 = document.getElementById('fYoutubeFilmed');
+  var yU2 = document.getElementById('fYoutubeUrl');
+  if(yF2) mCheck.youtubeFilmed = !!yF2.checked;
+  if(yU2) mCheck.youtubeUrl = (yU2.value||"").trim();
+  }
 var trovato=false;
 for(var i=0;i<matches.length;i++){
 if(matches[i].casa===casa&&matches[i].tras===tras&&String(matches[i].giornata||1)===String(giorn)){
@@ -3220,6 +3314,51 @@ save();
 alert("Risultato salvato!");
 el('fResGolC').value="";
 el('fResGolT').value="";
+}
+// YOUTUBE ADMIN - Campionato
+function salvaYoutubeDaAdmin(){
+  var sel=el('fMatchSelect');
+  if(!sel||!sel.value) return;
+  var parts=sel.value.split("||");
+  for(var i=0;i<matches.length;i++){
+    if(matches[i].casa===parts[0] && matches[i].tras===parts[1] && String(matches[i].giornata||1)===String(parts[2])){
+      var yF = document.getElementById('fYoutubeFilmed');
+      var yU = document.getElementById('fYoutubeUrl');
+      if(yF) matches[i].youtubeFilmed = !!yF.checked;
+      if(yU) matches[i].youtubeUrl = (yU.value||"").trim();
+      save();
+      break;
+    }
+  }
+}
+function refreshYoutubeCamp(){
+  var sel=el('fMatchSelect');
+  var yF=document.getElementById('fYoutubeFilmed');
+  var yU=document.getElementById('fYoutubeUrl');
+  if(!sel||!yF||!yU) return;
+  if(!sel.value){ yF.checked=false; yU.value=""; return; }
+  var parts=sel.value.split("||");
+  for(var i=0;i<matches.length;i++){
+    if(matches[i].casa===parts[0] && matches[i].tras===parts[1] && String(matches[i].giornata||1)===String(parts[2])){
+      yF.checked = !!matches[i].youtubeFilmed;
+      yU.value = matches[i].youtubeUrl || "";
+      break;
+    }
+  }
+}
+// YOUTUBE ADMIN - Coppa
+function salvaYoutubeCoppaDaAdmin(){
+  var abb=el('fCoppaAbbinamento')?el('fCoppaAbbinamento').value:"";
+  var casa="", tras="", coppa=el('fCoppa').value;
+  if(abb && abb.indexOf("||")>0){ var pp=abb.split("||"); casa=pp[0]; tras=pp[1]; }
+  else { casa=el('fCoppaCasa').value; tras=el('fCoppaTras').value; }
+  var m=trovaPartitaCoppa(casa,tras,coppa);
+  if(!m) return;
+  var yF=document.getElementById('fYoutubeFilmedCoppa');
+  var yU=document.getElementById('fYoutubeUrlCoppa');
+  if(yF) m.youtubeFilmed = !!yF.checked;
+  if(yU) m.youtubeUrl = (yU.value||"").trim();
+  save();
 }
 function modificaDataOra(){
 var sel=el('fMatchSelect');
@@ -3299,12 +3438,23 @@ m.ora=el('fCoppaOra').value;
 m.luogo=getCoppaLuogo();
 m.golC=el('fCoppaGolC').value;
 m.golT=el('fCoppaGolT').value;
+m.youtubeFilmed = false;
+m.youtubeUrl = "";
 m.stato=el('fCoppaStato').value;
 if(!m.scorers) m.scorers=[];
 if(!m.cards) m.cards=[];
 if(window._coppaDaRipristinare){ m.scorers=window._coppaDaRipristinare.scorers; m.cards=window._coppaDaRipristinare.cards; window._coppaDaRipristinare=null; }
 if(m.stato==="Giocata"&&(m.golC===""||m.golT==="")){alert("Se è Giocata metti il risultato!");return;}
 if(m.stato==="Programmata"){m.golC="";m.golT="";}
+// BLOCCO COPPA + YOUTUBE
+if(m.stato==="Giocata"){
+var errC2 = verificaBloccoCoppa(m, m.golC, m.golT);
+if(errC2){ alert(errC2); return; }
+}
+var yFC = document.getElementById('fYoutubeFilmedCoppa');
+var yUC = document.getElementById('fYoutubeUrlCoppa');
+if(yFC) m.youtubeFilmed = !!yFC.checked;
+if(yUC) m.youtubeUrl = (yUC.value||"").trim();
 coppaMatches.push(m);
 coppaPropaga(coppa);
 save();
@@ -5657,6 +5807,22 @@ function legaCal(m){
   try{ return teamLeague(m.casa) || "Serie A"; }catch(e){ return "Serie A"; }
 }
 function renderCal45(){
+  // YOUTUBE - Card Partite Riprese - da mettere prima della lista
+  var cfYT = (document.getElementById("calFilter") ? document.getElementById("calFilter").value : "Serie A") || "Serie A";
+  var filmedC = (window.matches||[]).filter(function(x){ return x.youtubeFilmed && (x.fase===cfYT || x.lega===cfYT); });
+  var filmedK = (window.coppaMatches||[]).filter(function(x){ return x.youtubeFilmed && x.coppa===cfYT; });
+  var tuttiFilmed = filmedC.concat(filmedK);
+  var hYT = "";
+  if(tuttiFilmed.length){
+    hYT += "<div class='card' style='border-color:#ef4444'><h3>▶ PARTITE RIPRESE SU YOUTUBE</h3>";
+    tuttiFilmed.forEach(function(fm){
+      var testo = fm.youtubeUrl ? "▶ GUARDA SU YOUTUBE" : "🎥 VERRÀ RIPRESA";
+      var azione = fm.youtubeUrl ? "onclick=\"window.open('"+fm.youtubeUrl+"','_blank')\"" : "";
+      hYT += "<div "+azione+" style='cursor:pointer'><b>"+(fm.casa||"")+" vs "+(fm.tras||"")+"</b><br><small>"+(fm.data||"")+" "+(fm.ora||"")+" • "+(fm.luogo||"")+"</small><br><b>"+testo+"</b></div>";
+    });
+    hYT += "</div>";
+  }
+  // Poi, dove fai box.innerHTML = h; devi fare box.innerHTML = hYT + h;
   var box = document.getElementById("calList");
   var sel = document.getElementById("calFilter");
   if(!box || !sel) return;
@@ -5694,7 +5860,7 @@ function renderCal45(){
     }
   }
   if(!h) h = "<p class='small'>Calendario vuoto.</p>";
-  box.innerHTML = h;
+  box.innerHTML = hYT + h;
 }
 // Questa è la funzione che il menù chiama con onchange - prima non esisteva
 window.setCalFilter = function(v){
@@ -9988,5 +10154,20 @@ function svinMod(i){
 var _oldRenderSvin=window.render;
 window.render=function(){ _oldRenderSvin(); try{ renderSvincolati(); }catch(e){} try{ renderSvinAdmin(); }catch(e){} };
 setTimeout(function(){ try{ renderSvincolati(); }catch(e){} try{ renderSvinAdmin(); }catch(e){} },500);
+</script>
+<script>
+// MIGRAZIONE YOUTUBE - partite vecchie
+(function(){
+  if(window.__migraYoutube) return;
+  window.__migraYoutube = true;
+  (window.matches||[]).forEach(function(m){
+    if(m.youtubeFilmed === undefined) m.youtubeFilmed = false;
+    if(m.youtubeUrl === undefined) m.youtubeUrl = "";
+  });
+  (window.coppaMatches||[]).forEach(function(m){
+    if(m.youtubeFilmed === undefined) m.youtubeFilmed = false;
+    if(m.youtubeUrl === undefined) m.youtubeUrl = "";
+  });
+})();
 </script>
 </html>

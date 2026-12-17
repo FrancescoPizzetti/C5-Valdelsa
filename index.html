@@ -6102,7 +6102,7 @@ var tuttiC=(window.coppaMatches||[]).filter(function(x){ return x.youtubeFilmed 
   if(!tutti.length) return "";
   var h="<div class='calFoto-yt'><div style='display:flex;justify-content:space-between;align-items:center'><span style='background:#FF0000;color:#fff;border-radius:6px;padding:2px 6px;font-size:12px'>▶</span><b style='color:#8FB3D6;font-size:12px;letter-spacing:1px'>PARTITE RIPRESE SU YOUTUBE</b><span style='background:#122B52;color:#fff;padding:4px 10px;border-radius:99px;font-size:11px'>• Giornata "+(window.calGiornataFoto||4)+"</span></div>";
   tutti.forEach(function(fm){
-    var btn=fm.youtubeUrl ? "<span style='background:#C81E1E;color:#fff;padding:6px 10px;border-radius:8px;font-weight:900;font-size:12px'>▶ YouTube</span>" : "<span style='background:#333;color:#fff;padding:6px 10px;border-radius:8px;font-size:12px'>🎥 VERRÀ RIPRESA</span>";
+    var btn="<span style='background:#C81E1E;color:#fff;padding:5px 8px;border-radius:8px;font-weight:900;font-size:11px;white-space:nowrap'>▶ YouTube</span>";
     var az=fm.youtubeUrl ? "onclick=\"window.open('"+fm.youtubeUrl+"','_blank')\"" : "";
     h+="<div class='calFoto-yt-row' "+az+"><div style='display:flex;gap:8px;align-items:center'><div class='calFoto-loghi'>"+logoHtml(fm.casa)+logoHtml(fm.tras)+"</div><div><b style='color:#fff'>"+(fm.casa||"")+" vs "+(fm.tras||"")+"</b><br><small style='color:#CBD5E1'>"+calFotoData(fm).g+" "+calFotoData(fm).n+" "+calFotoData(fm).m+", "+(fm.ora||"")+" • "+(fm.luogo||"")+"</small></div></div>"+btn+"</div>";
   });
@@ -6116,11 +6116,11 @@ function rigaCal(m){
   var _dcr = _isDcr ? "<div class='calFoto-dcr'>"+(_rig.indexOf('-')>=0 ? "DCR "+_rig : "DCR")+"</div>" : "";
   var dt = calFotoData(m);
   // Click sul risultato = riassunto, identico a prima. NON toccare data-*.
-  var sc = _rip ? "<b>RIPOSA</b>"
+  var sc = _rip ? "<span style='background:#334155;color:#CBD5E1;padding:8px 10px;border-radius:99px;font-size:11px;font-weight:700;white-space:nowrap'>⏸ RIPOSA</span>"
     : (m.stato==="Giocata")
     ? "<div><button type='button' class='calFoto-ris' onclick='mostraMarcatoriCal(this)' data-casa='"+(m.casa||"")+"' data-tras='"+(m.tras||"")+"' data-giornata='"+(m.giornata||"")+"' data-fase='"+(m.fase||"")+"'>"+(m.golC==null?"":m.golC)+" - "+(m.golT==null?"":m.golT)+"</button>"+_dcr+"</div>"
     : "<span class='badge'>Da giocare</span>";
-  var cls = (window.calFotoPrima===m) ? "calFoto-row prima" : "calFoto-row";
+  var cls = _rip ? "calFoto-row calFoto-rip" : ((window.calFotoPrima===m) ? "calFoto-row prima" : "calFoto-row");
   return "<div class='"+cls+"'><div class='calFoto-data'><b>"+dt.g+"</b><br><span class='gg'>"+dt.n+"</span><br><b>"+dt.m+"</b></div><div class='calFoto-loghi'>"+logoHtml(m.casa)+logoHtml(m.tras)+"</div><div class='calFoto-nomi'><b>"+(m.casa||"")+"</b> <span class='calFoto-casa'>● Casa</span><br><b>"+(m.tras||"")+"</b><div class='calFoto-meta'>🕘 "+(m.ora||"")+" • "+(m.luogo||"")+"</div></div>"+sc+"</div>";
 }
   function renderCalFix(){
@@ -10305,6 +10305,30 @@ body:has(#cal:not(.hidden)) header, body:has(#cal:not(.hidden)) #c5Bg{display:no
 .calFoto-nomi b{font-size:13px!important}
 .calFoto-meta{font-size:11px!important}
 .calFoto-ris{font-size:15px!important;padding:9px 11px!important}
+/* FONT FOTO 2 V2 - capsula che non esce + Tutte blu + RIPOSA spenta */
+/* YouTube: titolo 1 riga, pill Giornata più piccola */
+.calFoto-yt > div:first-child span{font-size:10px!important;padding:3px 8px!important}
+/* Nav: capsula che non esce dallo schermo */
+.calFoto-nav{max-width:100%!important;box-sizing:border-box!important;overflow:hidden!important;padding:5px!important;gap:4px!important}
+.calFoto-nav button{width:30px!important;height:30px!important;font-size:16px!important}
+.calFoto-nav div{font-size:14px!important;min-width:0!important}
+.calFoto-nav div b{font-size:15px!important}
+.calFoto-nav div span{font-size:12px!important}
+.calFoto-nav .calFoto-questa{font-size:11px!important;padding:6px 8px!important}
+/* Tutte attiva blu come Foto 2, non gialla */
+.calFoto-tutte{font-size:12px!important;padding:7px 12px!important}
+.calFoto-tutte.on{background:#1E4A8A!important;color:#fff!important}
+/* Partite Foto 2: tutto più piccolo */
+.calFoto-data b{font-size:10px!important}
+.calFoto-data .gg{font-size:18px!important}
+.calFoto-nomi b{font-size:13px!important}
+.calFoto-casa{font-size:10px!important}
+.calFoto-meta{font-size:11px!important}
+.calFoto-ris{font-size:15px!important;padding:9px 11px!important}
+/* RIPOSA spenta, in pausa */
+.calFoto-rip{opacity:.55!important;background:#0A1E3C!important;border-style:dashed!important}
+.calFoto-rip .calFoto-nomi b{color:#94A3B8!important}
+.calFoto-rip .calFoto-data b, .calFoto-rip .calFoto-data .gg{color:#94A3B8!important}
 /* FIX FINALE FOTO 1-2 - deve stare ULTIMO, vince su tutto */
 .foto-titolo{color:#FACC15!important;font-size:24px!important;font-weight:900!important;margin:0!important}
 .foto-sub{color:#8FB3D6!important;font-size:12px!important;margin:4px 0 12px!important}

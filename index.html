@@ -1067,6 +1067,13 @@ function teamObj(nm){
   return {n:nm,l:"Serie A",c:"#facc15",logo:""};
 }
 function teamLeague(nm){return teamObj(nm).l}
+function legaDiFoto(m){
+  if(!m) return "Serie A";
+  if(m.fase) return String(m.fase).trim();
+  if(m.lega) return String(m.lega).trim();
+  if(m.campionato) return String(m.campionato).trim();
+  try{ return teamLeague(m.casa) || "Serie A"; }catch(e){ return "Serie A"; }
+}
 function giornateCampionato(){
 var mx=0;
 for(var i=0;i<matches.length;i++){
@@ -2257,7 +2264,7 @@ var dl2=document.getElementById('fotoDataOra'); if(dl2) dl2.textContent=dataIT+"
   var sw=document.getElementById('fotoSwitch'); if(sw) sw.className="foto-switch"+(m.youtubeFilmed?"":" off");
   var on=document.getElementById('fotoOnOff'); if(on) on.textContent=m.youtubeFilmed?"ON":"OFF";
   // Card partita foto 2: scudetti + vs giallo + pill
-  var mc=document.getElementById('fotoMatchCard'); if(mc) mc.innerHTML="<div class='foto-match'>"+logoHtml(m.casa)+"<div style='flex:1'><b style='color:#fff'>"+m.casa+"</b><br><small style='color:#8FB3D6'>In casa</small></div><span class='foto-vs'>vs</span><div style='flex:1;text-align:right'><b style='color:#fff'>"+m.tras+"</b><br><small style='color:#8FB3D6'>In trasferta</small></div>"+logoHtml(m.tras)+"</div><div style='margin-top:8px;display:flex;gap:6px'><span style='background:#FACC15;color:#000;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:900'>Campionato • Futsal</span><span style='background:#0A1E3C;color:#8FB3D6;padding:4px 10px;border-radius:99px;font-size:11px'>"+(m.fase||m.lega||"")+"</span></div>";
+  var mc=document.getElementById('fotoMatchCard'); if(mc) mc.innerHTML="<div class='foto-match'>"+logoHtml(m.casa)+"<div style='flex:1'><b style='color:#fff'>"+m.casa+"</b><br><small style='color:#8FB3D6'>In casa</small></div><span class='foto-vs'>vs</span><div style='flex:1;text-align:right'><b style='color:#fff'>"+m.tras+"</b><br><small style='color:#8FB3D6'>In trasferta</small></div>"+logoHtml(m.tras)+"</div><div style='margin-top:8px;display:flex;gap:6px'><span style='background:#FACC15;color:#000;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:900'>Campionato • Futsal</span><span style='background:#0A1E3C;color:#8FB3D6;padding:4px 10px;border-radius:99px;font-size:11px'>"</span>"+legaDiFoto(m)+"</div>";
   var gc=document.getElementById('fResGolC'); if(gc && m.golC!==undefined && m.golC!=="") gc.value=m.golC;
   var gt=document.getElementById('fResGolT'); if(gt && m.golT!==undefined && m.golT!=="") gt.value=m.golT;
 }
@@ -4105,7 +4112,7 @@ var curM=el('fMatchSelect').value;
 var prog2=matches.slice();
 var _filtroLega=el('fLegaMatch')?el('fLegaMatch').value:"";
 prog2.sort(function(a,b){return (a.giornata||1)-(b.giornata||1);});
-if(window.fotoFiltroLega) prog2 = prog2.filter(function(x){ return (x.fase||x.lega||"")===window.fotoFiltroLega; });
+if(window.fotoFiltroLega) prog2 = prog2.filter(function(x){ return legaDiFoto(x)===window.fotoFiltroLega; });
 if(window.fotoFiltroGiornata) prog2 = prog2.filter(function(x){ return String(x.giornata||1)===String(window.fotoFiltroGiornata); });
 var hsel="";
 for(var smi=0;smi<prog2.length;smi++){
@@ -4133,7 +4140,8 @@ hsel+="</option>";
 }
 if(!hsel)hsel="<option value=''>Nessuna partita</option>";
 el('fMatchSelect').innerHTML=hsel;
-if(curM)el('fMatchSelect').value=curM;
+if(curM && hsel.indexOf("value='"+curM+"'")>=0) el('fMatchSelect').value=curM;
+else if(el('fMatchSelect').options.length) el('fMatchSelect').selectedIndex=0;
 }
 if(el('fData') && !el('fData').value){
   try{el('fData').value=new Date().toISOString().slice(0,10);}catch(e){}
@@ -5948,7 +5956,7 @@ var lega = window.fotoFiltroLega || (document.getElementById("filtroP2Lega") ? d
     for(var i=0;i<list.length;i++){
       var m = list[i];
       if(g && String(m.giornata||1) !== String(g)) continue;
-      if(lega && (m.fase||m.lega||"") !== lega) continue;
+      if(lega && legaDiFoto(m) !== lega) continue;
       var val = (m.casa||"") + "||" + (m.tras||"") + "||" + (m.giornata||1);
       var txt = "Giornata " + (m.giornata||1) + " " + (m.casa||"") + " vs " + (m.tras||"");
       if(m.data) txt += " - " + formatDataIT(m.data);
@@ -5959,11 +5967,11 @@ var lega = window.fotoFiltroLega || (document.getElementById("filtroP2Lega") ? d
     // Riscrive SOLO se è cambiato davvero, così non lampeggia
     if(sel.innerHTML !== h){
       sel.innerHTML = h;
-      if(cur) sel.value = cur;
+      if(cur && h.indexOf("value='"+cur+"'")>=0) sel.value = cur;
+else if(sel.options.length) sel.selectedIndex = 0;
       if(typeof refreshScorerPlayers === "function"){ try{ refreshScorerPlayers(); }catch(e){} }
     }
   }
-
   function iniettaFiltro(){
     var sel = document.getElementById("fMatchSelect");
     if(!sel || document.getElementById("filtroP2Box")) return;

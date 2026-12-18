@@ -278,7 +278,7 @@ div:has(> img){
 <div id="notizie" class="hidden"><div class="card"><h2>📰 Tutte le Notizie</h2><div id="listaNotizie"></div></div></div>
 <div id="chiSiamo" class="hidden"><div class="card"><h2>ℹ️ Chi Siamo</h2><img id="chiSiamoImg" style="width:100%;max-height:320px;object-fit:cover;border-radius:14px;display:none"><div id="chiSiamoText" style="white-space:pre-wrap;margin-top:12px;line-height:1.6"></div></div></div>
 <div id="cal" class="hidden">
-<div class="card"><div class="calFoto-titolo"><h2>Calendario - <select id="calFilter" onchange="setCalFilter(this.value)"><option>Serie A</option><option>Serie B</option><option>Serie B1</option><option>Serie B2</option><option>Coppa Campioni</option><option>Coppa di Lega</option><option>Coppa Mitropa</option><option>Conference</option></select></h2></div>
+<div class="card"><div class="calFoto-titolo"><h2>Calendario - <select id="calFilter" onchange="setCalFilter(this.value)"><option>Serie A</option><option>Serie B</option><option>Serie B1</option><option>Serie B2</option><option>Coppa Campioni</option><option>Coppa di Lega</option><option>Coppa Mitropa</option><option>Conference</option><option>Playoff</option><option>Playout</option></select></h2></div>
 <p class="calFoto-sub">⚽ Futsal</p>
 <div id="calList"></div>
 </div>
@@ -6077,11 +6077,21 @@ window.calFotoGiornata = calFotoGiornata;
 window.calFotoQuestaSettimana = calFotoQuestaSettimana;
 function calFotoSetStato(s){ window.calFotoFiltroStato=s||""; renderCalFix(); }
 window.calFotoSetStato = calFotoSetStato;
+function calFotoNormFase(f){ var s=String(f||"").toLowerCase(); if(s.indexOf("sedicesimi")!==-1) return "Sedicesimi"; if(s.indexOf("ottavi")!==-1) return "Ottavi"; if(s.indexOf("quarti")!==-1) return "Quarti"; if(s.indexOf("semifinale")!==-1) return "Semifinale"; if(s.indexOf("finale")!==-1 && s.indexOf("semifinale")===-1) return "Finale"; if(s.indexOf("girone")!==-1) return "Girone"; return String(f||"Turno"); }
+function calFotoOrdineFase(f){ var o={"Girone":0,"Sedicesimi":1,"Ottavi":2,"Quarti":3,"Semifinale":4,"Finale":5}; return o[f]!==undefined?o[f]:99; }
+function calFotoMatchCoppa(m,cf){ if(!m || !m.coppa) return false; if(cf==="Playoff") return String(m.coppa).indexOf("Playoff")!==-1; if(cf==="Playout") return String(m.coppa).indexOf("Playout")!==-1; if(cf==="Coppa Mitropa") return m.coppa==="Coppa Mitropa" || m.coppa==="Mitropa Cup" || m.coppa==="Mitropa"; return m.coppa===cf; }
+function calFotoFasiCoppa(list){ var out=[]; (list||[]).forEach(function(m){ var f=calFotoNormFase(m.fase); if(out.indexOf(f)===-1) out.push(f); }); out.sort(function(a,b){ return calFotoOrdineFase(a)-calFotoOrdineFase(b); }); return out; }
+function calFotoFaseCorrente(list, fasi){ var oggi=new Date(); oggi.setHours(0,0,0,0); for(var i=0;i<fasi.length;i++){ var f=fasi[i]; for(var j=0;j<list.length;j++){ if(calFotoNormFase(list[j].fase)!==f) continue; if(list[j].stato!=="Giocata" && list[j].stato!=="Disputata") return f; } } for(var k=fasi.length-1;k>=0;k--){ for(var l=0;l<list.length;l++){ if(calFotoNormFase(list[l].fase)!==fasi[k]) continue; if(list[l].stato==="Giocata" || list[l].stato==="Disputata") return fasi[k]; } } return fasi[0]||"Quarti"; }
+function calFotoSetFase(cf, fase){ if(!window.calFotoFase) window.calFotoFase={}; window.calFotoFase[cf]=fase; renderCalFix(); var b=document.getElementById('calList'); if(b) b.scrollIntoView(); }
+function calFotoPillsCoppa(cf, fasi, attiva){ var h="<div style='display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px'>"; fasi.forEach(function(f){ h += "<span class='calFoto-tutte" + (f===attiva?" on":"") + "' onclick='calFotoSetFase(\"" + cf + "\",\"" + f + "\")'>" + f + "</span>"; }); h += "</div>"; return h; }
+window.calFotoSetFase = calFotoSetFase;
 function calFotoYoutube(cf){
-var tutti=(window.matches||[]).filter(function(x){ return x.youtubeFilmed && legaDi(x)===cf && String(x.giornata||1)===String(window.calGiornataFoto||4); });
-var tuttiC=(window.coppaMatches||[]).filter(function(x){ return x.youtubeFilmed && x.coppa===cf; });
+var isCoppaY = cf.indexOf("Coppa")!==-1 || cf === "Conference" || cf === "Playoff" || cf === "Playout";
+var tutti=[];
+if(!isCoppaY) tutti=(window.matches||[]).filter(function(x){ return x.youtubeFilmed && legaDi(x)===cf && String(x.giornata||1)===String(window.calGiornataFoto||4); });
+var tuttiC=(window.coppaMatches||[]).filter(function(x){ if(!x.youtubeFilmed || !calFotoMatchCoppa(x,cf)) return false; if(isCoppaY && window.calFotoFase && window.calFotoFase[cf]) return calFotoNormFase(x.fase)===window.calFotoFase[cf]; return true; });
   tutti=tutti.concat(tuttiC).slice(0,2);
-  if(!tutti.length) return "";
+  if(!tutti.length) return "<div class='calFoto-yt'><div style='display:flex;justify-content:flex-start;align-items:center;gap:8px'><span style='background:#FF0000;color:#fff;border-radius:6px;padding:2px 6px;font-size:12px;flex:none'>▶</span><b style='color:#8FB3D6;font-size:11px;letter-spacing:1px'>PARTITE RIPRESE SU YOUTUBE</b></div><div style='text-align:center;padding:14px 6px 4px;color:#fff;font-size:12px;font-weight:700'>NESSUNA RIPRESA PREVISTA" + (isCoppaY ? " PER QUESTO TURNO" : " PER QUESTA GIORNATA") + "</div></div>";
   var h="<div class='calFoto-yt'><div style='display:flex;justify-content:flex-start;align-items:center;gap:8px'><span style='background:#FF0000;color:#fff;border-radius:6px;padding:2px 6px;font-size:12px;flex:none'>▶</span><b style='color:#8FB3D6;font-size:11px;letter-spacing:1px'>PARTITE RIPRESE SU YOUTUBE</b></div>";
   tutti.forEach(function(fm){
     var btn="<span style='background:#7F1D1D;color:#fff;padding:5px 8px;border-radius:99px;font-weight:900;font-size:10px;white-space:nowrap;display:inline-flex;align-items:center;gap:5px'><span style='background:#FF0000;color:#fff;border-radius:4px;padding:1px 5px;font-size:10px;line-height:1'>▶</span>YouTube</span>";
@@ -6118,15 +6128,22 @@ function rigaCal(m){
 
     // --- COPPA DI LEGA: da legaBracket.rounds, NON da coppaMatches ---
     if(cf === "Coppa di Lega"){
-      var br = window.legaBracket;
+            var br = window.legaBracket;
       if(br && br.size && br.rounds && br.rounds.length){
+        var fasiL = [];
+        for(var rl=0;rl<br.rounds.length;rl++){ var fl = calFotoNormFase(legaRoundName((br.rounds[rl]||[]).length*2)); if(fasiL.indexOf(fl)===-1) fasiL.push(fl); }
+        fasiL.sort(function(a,b){ return calFotoOrdineFase(a)-calFotoOrdineFase(b); });
+        if(!window.calFotoFase) window.calFotoFase = {};
+        if(!window.calFotoFase[cf] || fasiL.indexOf(window.calFotoFase[cf])===-1) window.calFotoFase[cf] = fasiL[0];
+        h += calFotoYoutube(cf);
+        h += calFotoPillsCoppa(cf, fasiL, window.calFotoFase[cf]);
         for(var r=0;r<br.rounds.length;r++){
           var round = (br.rounds[r] || []).slice();
 round.sort(function(a,b){function k(x){var d=String(x.data||"");if(d.indexOf("/")>=0){var p=d.split("/");d=p[2]+"-"+p[1]+"-"+p[0];}return d+" "+String(x.ora||"");}var ka=k(a),kb=k(b);return ka<kb?-1:ka>kb?1:0;});
           if(!round.length) continue;
           var titolo = "TURNO " + (r+1);
           try{ if(typeof legaRoundName === "function") titolo = legaRoundName(round.length*2); }catch(e){}
-          h += "<div class='calGiornataTitle'>" + String(titolo).toUpperCase() + "</div>";
+          if(calFotoNormFase(titolo)!==window.calFotoFase[cf]) continue;
           for(var i=0;i<round.length;i++){
             var mm = round[i] || {};
             if(!mm.casa && !mm.tras) continue;
@@ -6152,28 +6169,21 @@ var sc2 = _isByeLega
       box.innerHTML = h;
       return;
     }
-
     // --- ALTRE COPPE: da coppaMatches, ordinate per turno ---
-    var isCoppa = cf.indexOf("Coppa")!==-1 || cf === "Conference";
+        // --- ALTRE COPPE: pill per turno, 1 turno alla volta, come Serie A/B ---
+    var isCoppa = cf.indexOf("Coppa")!==-1 || cf === "Conference" || cf === "Playoff" || cf === "Playout";
     if(isCoppa){
-      var listC = (window.coppaMatches||[]).filter(function(m){ return m && m.coppa === cf && (m.casa||m.tras); });
-      var ordine = {"girone":0,"sedicesimi":1,"ottavi":2,"quarti":3,"semifinale":4,"finale":5};
-      listC.sort(function(a,b){
-        var fa = String(a.fase||"").toLowerCase(), fb = String(b.fase||"").toLowerCase();
-        var oa = 99, ob = 99;
-        for(var k in ordine){ if(fa.indexOf(k)!==-1) oa = ordine[k]; if(fb.indexOf(k)!==-1) ob = ordine[k]; }
-        if(oa!==ob) return oa - ob;
-function k(x){var d=String(x.data||"");if(d.indexOf("/")>=0){var p=d.split("/");d=p[2]+"-"+p[1]+"-"+p[0];}return d+" "+String(x.ora||"");}
-var ka=k(a),kb=k(b);return ka<kb?-1:ka>kb?1:0;
-      });
-      var lastF = "";
-      for(var j=0;j<listC.length;j++){
-        var m2 = listC[j];
-        var f = String(m2.fase||"").trim();
-        if(f !== lastF){ h += "<div class='calGiornataTitle'>" + (f?f.toUpperCase():"TURNO") + "</div>"; lastF = f; }
-        h += rigaCal(m2);
-      }
-      if(!h) h = "<p class='small'>Calendario vuoto.</p>";
+      var listC = (window.coppaMatches||[]).filter(function(m){ return m && calFotoMatchCoppa(m,cf) && (m.casa||m.tras); });
+      var fasiC = calFotoFasiCoppa(listC);
+      if(!window.calFotoFase) window.calFotoFase = {};
+      if(!window.calFotoFase[cf] || fasiC.indexOf(window.calFotoFase[cf])===-1) window.calFotoFase[cf] = calFotoFaseCorrente(listC, fasiC);
+      var faseC = window.calFotoFase[cf];
+      h += calFotoYoutube(cf);
+      h += calFotoPillsCoppa(cf, fasiC, faseC);
+      var listCF = listC.filter(function(m){ return calFotoNormFase(m.fase)===faseC; });
+      listCF.sort(function(a,b){ function k(x){var d=String(x.data||"");if(d.indexOf("/")>=0){var p=d.split("/");d=p[2]+"-"+p[1]+"-"+p[0];}return d+" "+String(x.ora||"");} var ka=k(a),kb=k(b);return ka<kb?-1:ka>kb?1:0; });
+      for(var j=0;j<listCF.length;j++){ h += rigaCal(listCF[j]); }
+      if(!listCF.length) h += "<p class='small'>Nessuna partita in questo turno.</p>";
       box.innerHTML = h;
       return;
     }

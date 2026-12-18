@@ -5319,22 +5319,9 @@ return false;
         btns.appendChild(b);
       }
     }
-    var ritNomi = teams.filter(function(t){ return t.ritirata; }).map(function(t){ return t.n; });
-    if(ritNomi.length){
-      ["calList","risList","matchesList","pastMatches","upcomingMatches","nextMatch"].forEach(function(id){
-        var box = document.getElementById(id); if(!box) return;
-        var walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT, null, false);
-        var nodi = []; var nn; while(nn = walker.nextNode()){ nodi.push(nn); }
-        nodi.forEach(function(tn){
-          ritNomi.forEach(function(rn){ if(tn.nodeValue && tn.nodeValue.indexOf(rn) !== -1) tn.nodeValue = tn.nodeValue.split(rn).join("RIPOSA"); });
-        });
-        box.querySelectorAll(".row").forEach(function(row){
-          if(row.textContent.indexOf("RIPOSA") !== -1){
-            row.querySelectorAll("b").forEach(function(bEl){ if(/^\s*\d+\s*-\s*\d+\s*$/.test(bEl.textContent)) bEl.textContent = "RIPOSA"; });
-          }
-        });
-      });
-    }
+      // SPENTO: non riscrivere mai la ritirata come RIPOSA nel DOM.
+    // La ritirata in Home si filtra alla fonte (ridisegnaHome), in Calendario resta la card RIPOSA vera da rigaCal.
+    // Se questo blocco resta acceso, crea dal nulla "vs RIPOSA" con lo scudetto blu, come nella foto.
   }
   var _renderOrig = render;
   render = function(){ _renderOrig(); try{ _fixDom(); }catch(e){} };
@@ -5540,6 +5527,7 @@ function _isRiposa(nome){
   return false;
   }
 window._isRiposa = _isRiposa;
+function _isRitHome(nome){ if(!nome) return false; try{ for(var i=0;i<(window.teams||[]).length;i++){ if(window.teams[i].n===nome && window.teams[i].ritirata) return true; } }catch(e){} return false; }
 function normData(d){
   if(!d) return '';
   var s=String(d).trim();
@@ -5554,11 +5542,11 @@ function normData(d){
     if(box){
       var list=[];
 (window.matches||[]).forEach(function(m){
-        if(m && m.stato==='Programmata' && m.data && !_isRiposa(m.casa) && !_isRiposa(m.tras))
+          if(m && m.stato==='Programmata' && m.data && !_isRiposa(m.casa) && !_isRiposa(m.tras) && !_isRitHome(m.casa) && !_isRitHome(m.tras))
           list.push({data:m.data, ora:m.ora||'', casa:m.casa, tras:m.tras, luogo:m.luogo||'', giornata:m.giornata||1, comp:compDi(m,false), coppa:false});
       });
       (window.coppaMatches||[]).forEach(function(m){
-        if(m && m.stato==='Programmata' && m.data && !_isRiposa(m.casa) && !_isRiposa(m.tras))
+                if(m && m.stato==='Programmata' && m.data && !_isRiposa(m.casa) && !_isRiposa(m.tras) && !_isRitHome(m.casa) && !_isRitHome(m.tras))
           list.push({data:m.data, ora:m.ora||'', casa:m.casa, tras:m.tras, luogo:m.luogo||'', giornata:'', comp:compDi(m,true), coppa:true, fase:m.fase||''});
       });
           try{
@@ -5566,7 +5554,7 @@ function normData(d){
           (round || []).forEach(function(mm){
             if(!mm || !mm.casa || !mm.tras || !mm.data) return;
             if(mm.stato && mm.stato!=='Programmata') return;
-            if(_isRiposa(mm.casa) || _isRiposa(mm.tras)) return;
+             if(_isRiposa(mm.casa) || _isRiposa(mm.tras) || _isRitHome(mm.casa) || _isRitHome(mm.tras)) return;
             var gia = list.some(function(x){ return x.casa === mm.casa && x.tras === mm.tras && String(x.data) === String(mm.data) && String(x.ora) === String(mm.ora); });
             if(gia) return;
             list.push({data:mm.data, ora:mm.ora||'', casa:mm.casa, tras:mm.tras, luogo:mm.luogo||'', giornata:'', comp:'Coppa di Lega', coppa:true, fase:mm.fase || 'Ottavi di Finale'});
@@ -8393,7 +8381,7 @@ function caricaMeteoDett(m){
   window.__fixHomeV7 = true;
 
   function nomiRitirate(){
-    var out = ["RIPOSA"];
+  var out = [];
     try{
       (window.teams || []).forEach(function(t){
         if(!t) return;
@@ -8403,7 +8391,7 @@ function caricaMeteoDett(m){
         if(nome && (rit === true || stato.indexOf("ritir") >= 0)) out.push(nome);
       });
     }catch(e){}
-    if(out.indexOf("Boca Voglia") < 0) out.push("Boca Voglia");
+        // Niente nomi a mano: la ritirata si legge da teams[].ritirata, altrimenti resta incastrata per sempre
     var unici = [];
     out.forEach(function(n){ if(n && unici.indexOf(n) < 0) unici.push(n); });
     return unici;

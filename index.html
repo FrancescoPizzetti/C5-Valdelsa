@@ -6082,7 +6082,7 @@ var tutti=(window.matches||[]).filter(function(x){ return x.youtubeFilmed && leg
 var tuttiC=(window.coppaMatches||[]).filter(function(x){ return x.youtubeFilmed && x.coppa===cf; });
   tutti=tutti.concat(tuttiC).slice(0,2);
   if(!tutti.length) return "";
-      var h="<div class='calFoto-yt'><span class='calFoto-yt-ball'><svg viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='#fff'/><circle cx='50' cy='50' r='48' fill='none' stroke='#2563EB' stroke-width='3'/><path d='M50 2 C65 20 65 80 50 98' fill='none' stroke='#2563EB' stroke-width='3'/><path d='M2 50 C20 35 80 35 98 50' fill='none' stroke='#2563EB' stroke-width='3'/><path d='M10 28 C35 42 65 42 90 28' fill='none' stroke='#A3E635' stroke-width='4'/><path d='M10 72 C35 58 65 58 90 72' fill='none' stroke='#A3E635' stroke-width='4'/><circle cx='50' cy='50' r='17' fill='#2563EB'/></svg></span><div style='display:flex;justify-content:flex-start;align-items:center;gap:8px'><span style='background:#FF0000;color:#fff;border-radius:6px;padding:2px 6px;font-size:12px;flex:none'>▶</span><b style='color:#8FB3D6;font-size:11px;letter-spacing:1px'>PARTITE RIPRESE SU YOUTUBE</b></div>";
+  var h="<div class='calFoto-yt'><div style='display:flex;justify-content:flex-start;align-items:center;gap:8px'><span style='background:#FF0000;color:#fff;border-radius:6px;padding:2px 6px;font-size:12px;flex:none'>▶</span><b style='color:#8FB3D6;font-size:11px;letter-spacing:1px'>PARTITE RIPRESE SU YOUTUBE</b></div>";
   tutti.forEach(function(fm){
     var btn="<span style='background:#7F1D1D;color:#fff;padding:5px 8px;border-radius:99px;font-weight:900;font-size:10px;white-space:nowrap;display:inline-flex;align-items:center;gap:5px'><span style='background:#FF0000;color:#fff;border-radius:4px;padding:1px 5px;font-size:10px;line-height:1'>▶</span>YouTube</span>";
     var az=fm.youtubeUrl ? "onclick=\"window.open('"+fm.youtubeUrl+"','_blank')\"" : "";
@@ -10237,7 +10237,7 @@ setTimeout(function(){ try{ renderSvincolati(); }catch(e){} try{ renderSvinAdmin
 .calFoto-nomi b{color:#fff!important;font-size:11px!important}
 .calFoto-casa{color:#38BDF8!important;font-size:11px!important}
 .calFoto-meta{color:#8FB3D6!important;font-size:12px!important;margin-top:4px!important}
-.calFoto-ris{background:#FACC15!important;color:#000!important;font-weight:900!important;border:0!important;border-radius:10px!important;padding:0 8px!important;font-size:13px!important;cursor:pointer!important;white-space:nowrap!important;flex:none!important;min-width:52px!important;height:44px!important;display:flex!important;align-items:center!important;justify-content:center!important}
+.calFoto-ris{background:#FACC15!important;color:#000!important;font-weight:900!important;border:0!important;border-radius:8px!important;padding:0 8px!important;font-size:14px!important;cursor:pointer!important;white-space:nowrap!important;flex:none!important;min-width:44px!important;height:32px!important;display:flex!important;align-items:center!important;justify-content:center!important}
 .calFoto-dcr{font-size:11px!important;font-weight:800!important;color:#FACC15!important;text-align:center!important;margin-top:2px!important}
 /* FIX FOTO 1 - banner, titolo, nav, YouTube */
 #cal{padding-top:100px!important}
@@ -10265,14 +10265,14 @@ body:has(#cal:not(.hidden)) header, body:has(#cal:not(.hidden)) #c5Bg{display:no
 .calFoto-casa{white-space:nowrap!important}
 .calFoto-row{padding:10px!important}
 .calFoto-data .gg{font-size:20px!important}
-.calFoto-ris{padding:10px 12px!important;font-size:16px!important}
+.calFoto-ris{padding:6px 8px!important;font-size:14px!important;min-width:44px!important;height:32px!important}
 /* ULTIMI RITOCCHI FOTO 2 */
 /* Pallone Kipsta SOLO in card YouTube */
 #cal::before{display:none!important}
 .calFoto-yt{position:relative!important;overflow:visible!important}
 .calFoto-yt::after{display:none!important}
 .calFoto-yt::after{display:none!important}
-.calFoto-yt-ball{position:absolute!important;top:-30px!important;right:-22px!important;width:110px!important;height:110px!important;pointer-events:none!important;z-index:0!important}
+.calFoto-yt-ball{display:none!important}
 .calFoto-yt-ball svg{width:100%!important;height:100%!important;display:block!important}
 .calFoto-yt > *{position:relative!important;z-index:1!important}
 /* YouTube 1 riga sola, piccolo come Foto 2 */
@@ -10314,7 +10314,7 @@ body:has(#cal:not(.hidden)) header, body:has(#cal:not(.hidden)) #c5Bg{display:no
 .calFoto-data .gg{font-size:20px!important;display:block!important;line-height:1.02!important;margin:0!important;padding:0!important}
 .calFoto-nomi b{font-size:11px!important}
 .calFoto-meta{font-size:11px!important}
-.calFoto-ris{font-size:20px!important;padding:9px 11px!important}
+.calFoto-ris{font-size:14px!important;padding:6px 8px!important;min-width:44px!important;height:32px!important;border-radius:8px!important}
 /* RIPOSA spenta, in pausa */
 .calFoto-rip{opacity:1!important;background:rgba(14,42,74,.6)!important;border:1px solid rgba(255,255,255,.08)!important}
 .calFoto-rip .calFoto-nomi b{color:#fff!important;font-size:11px!important}

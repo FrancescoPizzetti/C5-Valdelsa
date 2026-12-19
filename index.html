@@ -9,7 +9,7 @@
 <style>
 .logoTitolo{height:38px; width:auto; object-fit:contain; vertical-align:middle; margin-right:8px;}
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;color:#fff;background:linear-gradient(#161616,#0a0a0a)}
+body{margin:0;font-family:Arial,sans-serif;color:#fff;background:#0A1E3C}
 header{text-align:center;padding:28px 12px 4px;min-height:210px;display:flex;flex-direction:column;justify-content:flex-end}
 header h1{font-size:26px;margin:6px 0 2px}
 header h1 span{color:#facc15}
@@ -271,8 +271,8 @@ div:has(> img){
 <p class="small" style="color:#333" id="installHint">Premi il bottone e segui le istruzioni.</p>
 </div>
 <div id="bannerNotizie"></div>
-<div class="card"><div class="p3-title"><h2>PROSSIME PARTITE</h2><button class="p3-btn" type="button" onclick="show('cal')">MOSTRA ALTRO</button></div><p class="small">Primo giorno utile - in ordine di orario</p><div id="nextMatch" style="display:none">Caricamento...</div><div id="upcomingMatches"></div><div style="text-align:center;margin-top:10px"><button class="p3-btn" type="button" onclick="show('cal')">MOSTRA ALTRO</button></div></div>
-<div class="card"><h2>ULTIMI RISULTATI</h2><div id="pastMatches"></div></div>
+<div class="card"><div class="p3-title"><h2>PROSSIME PARTITE</h2><button class="p3-btn" type="button" onclick="show('cal')">VEDI TUTTE ›</button></div>
+<div class="card"><div class="p3-title"><h2>ULTIME PARTITE</h2><button class="p3-btn" type="button" onclick="show('ris')">VEDI TUTTE ›</button></div>
 <div class="versionFooter">Versione 1.71 • by FCAM</div>
 </div>
 <div id="notizie" class="hidden"><div class="card"><h2>📰 Tutte le Notizie</h2><div id="listaNotizie"></div></div></div>
@@ -308,7 +308,7 @@ div:has(> img){
 <div id="classABox">
 <h2 style="text-align:center;margin:0 0 18px"><img src="logo-serie-a.png" class="logoTitolo"> Classifica - Serie A</h2>
 <div class="card smallPad">
-<div class="tableWrap"><table><tr><th>#</th><th>Squadra</th><th>Pti</th><th>G</th><th>V</th><th>N</th><th>P</th><th>GF</th><th>GS</th><th>Disc.</th></tr><tbody id="classTableA"></tbody></table></div>
+<table><tr><th>#</th><th>Squadra</th><th>Pti</th><th>G</th><th>V</th><th>N</th><th>P</th><th>GF</th><th>GS</th><th>DR</th><th>Disc.</th></tr>
 <div class="legendRow">
 <div class="legendItem"><div class="dot" style="background:#38bdf8"></div> Coppa Campioni</div>
 <div class="legendItem"><div class="dot" style="background:#facc15"></div> Mitropa Cup</div>
@@ -318,16 +318,16 @@ div:has(> img){
 </div>
 <div id="classBBox" class="hidden">
 <h2 style="text-align:center"><img src="logo-serie-b.png" class="logoTitolo"> Classifica - Serie B</h2>
-<div class="card smallPad"><div class="tableWrap"><table><tr><th>#</th><th>Squadra</th><th>Pti</th><th>G</th><th>V</th><th>N</th><th>P</th><th>GF</th><th>GS</th><th>Disc.</th></tr><tbody id="classTableB"></tbody></table></div></div>
+<table><tr><th>#</th><th>Squadra</th><th>Pti</th><th>G</th><th>V</th><th>N</th><th>P</th><th>GF</th><th>GS</th><th>DR</th><th>Disc.</th></tr>
 <div class="legendRow"><div class="legendItem"><div class="dot" style="background:#6ee7a8"></div> Serie B1</div><div class="legendItem"><div class="dot" style="background:#d8b4fe"></div> Serie B2</div></div>
 </div>
 <div id="classB1Box" class="hidden">
 <h2 style="text-align:center"><img src="logo-serie-b1.png" class="logoTitolo"> Classifica - Serie B1</h2>
-<div class="card smallPad"><div class="tableWrap"><table><tr><th>#</th><th>Squadra</th><th>Pti</th><th>G</th><th>V</th><th>N</th><th>P</th><th>GF</th><th>GS</th><th>Disc.</th><th>1a Fase</th></tr><tbody id="classTableB1"></tbody></table></div></div>
+<table><tr><th>#</th><th>Squadra</th><th>Pti</th><th>G</th><th>V</th><th>N</th><th>P</th><th>GF</th><th>GS</th><th>DR</th><th>Disc.</th></tr>
 </div>
 <div id="classB2Box" class="hidden">
 <h2 style="text-align:center"><img src="logo-serie-b2.png" class="logoTitolo">Classifica - Serie B2</h2>
-<div class="card smallPad"><div class="tableWrap"><table><tr><th>#</th><th>Squadra</th><th>Pti</th><th>G</th><th>V</th><th>N</th><th>P</th><th>GF</th><th>GS</th><th>Disc.</th><th>1a Fase</th></tr><tbody id="classTableB2"></tbody></table></div></div>
+<table><tr><th>#</th><th>Squadra</th><th>Pti</th><th>G</th><th>V</th><th>N</th><th>P</th><th>GF</th><th>GS</th><th>DR</th><th>Disc.</th></tr>
 </div>
 </div><div id="coppe" class="hidden">
 <div style="text-align:center; margin-bottom:12px;">
@@ -3929,21 +3929,24 @@ if(!html2)html2="<p class='small'>Nessuna partita.</p>";
 el('risList').innerHTML=html2;
 }
 function rowClassA(x,i){
-var pos=i+1;
-var cls="posRosso";
-if(pos<=6)cls="posCeleste";
-else if(pos<=10)cls="posGiallo";
-var r="<tr><td><div class='"+cls+"'>"+pos+"</div></td>";
-r+="<td><div class='teamline'>"+logoHtml(x[0])+"<div class='teamName'>"+x[0]+"</div></div></td>";
-r+="<td><b>"+x[1].pti+"</b></td>";
-r+="<td>"+x[1].g+"</td>";
-r+="<td>"+x[1].v+"</td>";
-r+="<td>"+x[1].n+"</td>";
-r+="<td>"+x[1].p+"</td>";
-r+="<td>"+x[1].gf+"</td>";
-r+="<td>"+x[1].gs+"</td>";
-r+="<td><b>"+discVal(x[0])+"</b></td></tr>";
-return r;
+  var pos=i+1;
+  var colBar=pos<=6?'#38BDF8':pos<=10?'#FFC800':'#EF4444';
+  var arrow=pos<=6?'▲':pos<=10?'—':'▼';
+  var arrowCol=pos<=6?'#22C55E':pos<=10?'#888':'#EF4444';
+  var dr=x[1].gf-x[1].gs;
+  var nomeEsc=String(x[0]).replace(/'/g,"\\'");
+  var r="<tr onclick=\"apriSchedaSquadra('"+nomeEsc+"')\" style='cursor:pointer'><td><span class='clsBar' style='background:"+colBar+"'></span><span class='clsPos'>"+pos+"</span><span class='clsArrow' style='color:"+arrowCol+"'>"+arrow+"</span></td>";
+  r+="<td><div class='teamline'>"+logoHtml(x[0])+"<div class='teamName'>"+x[0]+"</div></div></td>";
+  r+="<td><b>"+x[1].pti+"</b></td>";
+  r+="<td>"+x[1].g+"</td>";
+  r+="<td>"+x[1].v+"</td>";
+  r+="<td>"+x[1].n+"</td>";
+  r+="<td>"+x[1].p+"</td>";
+  r+="<td>"+x[1].gf+"</td>";
+  r+="<td>"+x[1].gs+"</td>";
+  r+="<td class='"+(dr>=0?'drPos':'drNeg')+"'>"+(dr>=0?'+':'')+dr+"</td>";
+  r+="<td><b>"+discVal(x[0])+"</b></td></tr>";
+  return r;
 }
 function rowClassB(x,i){
 var pos=i+1;var clsB=pos<=8?'posVerde':'posViola';var r="<tr><td><div class='"+clsB+"'>"+pos+"</div></td>";
@@ -5467,12 +5470,12 @@ return false;
 function p3home(c){try{document.getElementById('p3tabA').className=c==='A'?'on':'';document.getElementById('p3tabB').className=c==='B'?'on':'';document.getElementById('p3boxA').style.display=c==='A'?'block':'none';document.getElementById('p3boxB').style.display=c==='B'?'block':'none';}catch(e){}}
 function p3nav(btn){try{var b=document.querySelectorAll('.p3-bottom button');for(var i=0;i<b.length;i++)b[i].classList.remove('on');btn.classList.add('on');}catch(e){}}
 </script>
-<div class="p3-bottom">
-  <button type="button" class="on" onclick="show('home');p3nav(this)"> <b>⌂</b>Home</button>
-  <button type="button" onclick="show('class');p3nav(this)"> <b>▂▃▅</b>Classifica</button>
-  <button type="button" onclick="show('cal');p3nav(this)"> <b>📅</b>Calendario</button>
-  <button type="button" onclick="show('coppe');p3nav(this)"> <b>🏆</b>Coppe</button>
-  <button type="button" onclick="toggleDrawer();p3nav(this)"> <b>•••</b>Altro</button>
+<div class="p3-bottom" style="left:12px!important;right:12px!important;bottom:12px!important;width:auto!important;border-radius:99px!important;background:rgba(15,37,71,.96)!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:0 10px 30px rgba(0,0,0,.45)!important;padding:6px!important;grid-template-columns:1fr 1fr 1.3fr 1fr 1fr!important">
+  <button type="button" onclick="show('class');p3nav(this)"><b>▂▃▅</b>Classifica</button>
+  <button type="button" onclick="show('cal');p3nav(this)"><b>📅</b>Calendario</button>
+  <button type="button" class="on" onclick="show('home');p3nav(this)" style="background:#FFC800!important;color:#0A1E3C!important;border-radius:50%!important;width:56px!important;height:56px!important;margin:-18px auto 0!important;flex:none!important"><b style="font-size:24px!important">⌂</b>Home</button>
+  <button type="button" onclick="show('coppe');p3nav(this)"><b>🏆</b>Coppe</button>
+  <button type="button" onclick="toggleDrawer();p3nav(this)"><b>•••</b>Altro</button>
 </div>
 <script>
 // Data italiana ovunque: 2026-09-28 -> 28/09/2026
@@ -9640,11 +9643,11 @@ function disegnaBanner(x){
   for(var k=0;k<notizieBanner().length;k++){
     pallini += "<span style='display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 3px;background:"+(k===idxBanner?"#facc15":"#555")+"'></span>";
   }
-  var h = "<div class='card' style='border-color:#facc15;cursor:pointer;height:auto;min-height:130px;padding:12px;box-sizing:border-box' onclick=\"apriNotiziaDaBanner("+x.id+")\">";
+  var fotoBanner = (x.foto || x.img || (settings.carousel && settings.carousel[0]) || '');
+var h = "<div class='card' style='padding:0;cursor:pointer' onclick=\"apriNotiziaDaBanner("+x.id+")\"><div class='bannerFoto'>"+(fotoBanner?"<img src='"+fotoBanner+"'>":"<div style='height:100%;background:linear-gradient(135deg,#132E57,#0A1E3C)'></div>")+"<span class='bannerPill'>ULTIME NOTIZIE</span><div class='bannerTxt'><div class='small' style='color:#fff;opacity:.8'>"+escNotizia(x.categoria)+" • "+escNotizia(dataIT(x.data))+"</div><h2>"+escNotizia(x.titolo)+"</h2></div></div>";
   h += "<div class='small'> ULTIME NOTIZIE • "+escNotizia(x.categoria)+" • "+escNotizia(dataIT(x.data))+"</div>";
   h += "<h2 style='margin:6px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>"+escNotizia(x.titolo)+"</h2>";
   h += "<p style='margin:0;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>"+escNotizia(String(x.testo||"").replace(/\n/g,' '))+"</p>";
-  h += "<p class='small' style='margin:8px 0 0;color:#facc15'>Tocca per leggere tutta →</p>";
   h += "<div style='display:flex;align-items:center;justify-content:space-between;margin-top:10px'><div>"+pallini+"</div><div class='small' style='margin:0'>"+(idxBanner+1)+" di "+notizieBanner().length+"</div></div>";
   h += "<div style='height:4px;background:#333;border-radius:99px;overflow:hidden;margin-top:8px'><div style='height:100%;background:#facc15;animation:caricaBanner 3.5s linear forwards'></div></div>";
   h += "</div><style>@keyframes caricaBanner{from{width:0}to{width:100%}}</style>";
@@ -10406,6 +10409,101 @@ div:has(> span:first-child){}
 /* Marcatori / Cartellini in riga */
 #adminSec-risultati .foto-riga{display:flex!important;flex-direction:row!important;justify-content:space-between!important;align-items:center!important}
 </style>
+<style>
+/* === RENDER FINALE V1 - Home + Classifica identici al render === */
+body{background:#0A1E3C!important;color:#fff!important}
+header{min-height:0!important;padding:18px 12px 2px!important}
+header h1{font-size:26px!important;letter-spacing:.5px!important}
+header h1 span{color:#FFC800!important}
+#hdrSub{color:#C9D6EA!important;font-size:10px!important;letter-spacing:1px!important}
+.card{background:#132E57!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:16px!important;padding:12px!important;box-shadow:none!important}
+.card h2{font-size:15px!important;font-weight:900!important;letter-spacing:.3px!important}
+.p3-btn{background:#FFC800!important;color:#0A1E3C!important;border-radius:99px!important;padding:7px 12px!important;font-size:11px!important}
+.badge{background:#FFC800!important;color:#0A1E3C!important}
+/* Home: 1 colonna, non 2x2 */
+#upcomingMatches,#pastMatches{display:flex!important;flex-direction:column!important;gap:10px!important}
+#upcomingMatches .row,#pastMatches .row{background:#0F2547!important;border:1px solid rgba(255,255,255,.10)!important;border-radius:14px!important;padding:12px!important;min-height:0!important;flex-direction:row!important;align-items:center!important}
+/* Banner notizie con foto + gradiente */
+#bannerNotizie .card{padding:0!important;overflow:hidden!important;border-radius:18px!important;border:1px solid rgba(255,255,255,.12)!important}
+.bannerFoto{position:relative;height:210px;overflow:hidden;border-radius:18px}
+.bannerFoto img{width:100%;height:100%;object-fit:cover;display:block}
+.bannerFoto:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(5,15,35,.95) 0%,rgba(5,15,35,.35) 45%,transparent 70%)}
+.bannerTxt{position:absolute;left:12px;right:12px;bottom:12px;z-index:2}
+.bannerTxt h2{color:#FFC800!important;font-size:19px!important;line-height:1.15!important;margin:4px 0!important;white-space:normal!important}
+.bannerPill{position:absolute;top:10px;right:10px;z-index:2;background:#FFC800;color:#0A1E3C;font-size:10px;font-weight:900;padding:5px 9px;border-radius:99px}
+/* Big Match */
+#bigMatchHome{background:linear-gradient(135deg,#132E57,#1B3F74);border:1.5px solid #FFC800!important;border-radius:18px;padding:14px;margin-bottom:10px}
+#bigMatchHome .bmLabel{color:#FFC800;font-size:11px;font-weight:900;letter-spacing:1px}
+#bigMatchHome .bmTeams{font-size:18px;font-weight:900;margin:6px 0}
+#bigMatchHome .bmMeta{font-size:12px;color:#C9D6EA}
+/* Classifica */
+#class .card{padding:8px!important}
+.tableWrap table{font-size:13px!important}
+.tableWrap th{color:#8EA6C6!important;font-size:10px!important;letter-spacing:.5px!important;text-transform:uppercase}
+.tableWrap td{border-bottom:1px solid rgba(255,255,255,.08)!important;padding:9px 4px!important}
+.clsBar{width:4px;border-radius:99px;align-self:stretch;min-height:26px;display:inline-block;margin-right:6px;vertical-align:middle}
+.clsPos{font-weight:900;font-size:13px;min-width:22px;display:inline-block;text-align:center}
+.clsArrow{font-size:10px;margin-left:3px}
+.drPos{color:#22C55E;font-weight:900}.drNeg{color:#EF4444;font-weight:900}
+#capoPill{width:100%;background:#FFC800;color:#0A1E3C;border:0;border-radius:99px;padding:10px 12px;font-weight:900;font-size:13px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;margin-bottom:10px}
+/* Scheda squadra */
+#sheetSquadra{position:fixed;left:0;right:0;bottom:0;z-index:200;background:#0F2547;border-radius:20px 20px 0 0;padding:16px 14px 90px;max-height:82vh;overflow-y:auto;display:none;box-shadow:0 -10px 40px rgba(0,0,0,.5)}
+#sheetSquadra .forma span{display:inline-flex;width:28px;height:28px;border-radius:99px;align-items:center;justify-content:center;font-weight:900;font-size:12px;margin-right:5px}
+</style>
+<script>
+/* Big Match automatico + Pill Capocannonieri + Scheda Squadra */
+function _bigMatchAuto(){
+  try{
+    var box=document.getElementById('upcomingMatches'); if(!box) return;
+    var old=document.getElementById('bigMatchHome'); if(old) old.remove();
+    var list=(window.matches||[]).filter(function(m){return m && m.stato==='Programmata' && m.data;});
+    if(!list.length) return;
+    list.sort(function(a,b){return String(a.data)>String(b.data)?1:-1;});
+    var cl={}; try{ calc().forEach(function(x,i){ cl[x[0]]={pos:i+1,pti:x[1].pti}; }); }catch(e){}
+    var best=list[0], bestScore=-1, bestLabel='PARTITA SPETTACOLO';
+    list.slice(0,8).forEach(function(m){
+      var A=cl[m.casa]||{pos:99,pti:0}, B=cl[m.tras]||{pos:99,pti:0};
+      var score=0, label='PARTITA SPETTACOLO';
+      if((A.pos<=3 && B.pos<=3) && Math.abs(A.pti-B.pti)<=3){ score=100; label='🔥 SCONTRO AL VERTICE'; }
+      else if(A.pos>=11 && B.pos>=11){ score=80; label='⚠️ SFIDA SALVEZZA'; }
+      else if(A.pos<=6 || B.pos<=6){ score=50; label='⭐ BIG MATCH'; }
+      if(score>bestScore){ bestScore=score; best=m; bestLabel=label; }
+    });
+    var d=document.createElement('div'); d.id='bigMatchHome';
+    d.innerHTML="<div class='bmLabel'>"+bestLabel+"</div><div class='bmTeams'>"+best.casa+" vs "+best.tras+"</div><div class='bmMeta'>📅 "+(best.data||'')+" • "+(best.ora||'')+" • 📍 "+(best.luogo||'')+"</div><div style='margin-top:10px'><span class='badge'>Vedi dettagli →</span></div>";
+    box.parentElement.insertBefore(d, box.parentElement.querySelector('h2') ? box : box);
+    /* lo metto sopra PROSSIME: lo sposto prima della card */
+    var card=box.closest('.card'); if(card && card.parentElement) card.parentElement.insertBefore(d, card);
+  }catch(e){}
+}
+function _capoPill(){
+  try{
+    var box=document.getElementById('classABox'); if(!box || document.getElementById('capoPill')) return;
+    var b=document.createElement('button'); b.id='capoPill'; b.type='button';
+    b.innerHTML="<span>👑 Capocannonieri</span><span id='capoPillNome'>Caricamento… ›</span>";
+    b.onclick=function(){ try{ if(typeof showCapocannonieri==='function') showCapocannonieri(); else alert('Capocannonieri'); }catch(e){} };
+    box.parentElement.insertBefore(b, box);
+    /* nome capocannoniere se c'è la funzione */
+    setTimeout(function(){ try{ var el2=document.getElementById('capoPillNome'); if(el2 && window._topScorer) el2.textContent=window._topScorer+' ›'; }catch(e){} },800);
+  }catch(e){}
+}
+function apriSchedaSquadra(nome){
+  try{
+    var s=document.getElementById('sheetSquadra'); if(!s){ s=document.createElement('div'); s.id='sheetSquadra'; document.body.appendChild(s); }
+    var arr=[]; try{ arr=calc(); }catch(e){}
+    var idx=-1, row=null; for(var i=0;i<arr.length;i++){ if(arr[i][0]===nome){ idx=i; row=arr[i][1]; break; } }
+    if(!row){ s.style.display='none'; return; }
+    var dr=row.gf-row.gs;
+    var forma=''; var ult=(window.matches||[]).filter(function(m){return m.stato==='Giocata' && (m.casa===nome||m.tras===nome);}).slice(-5);
+    ult.forEach(function(m){ var v=(m.golC===m.golT)?'N':((m.casa===nome && m.golC>m.golT)||(m.tras===nome && m.golT>m.golC))?'V':'P'; forma+="<span style='background:"+(v==='V'?'#22C55E':v==='N'?'#FFC800':'#EF4444')+";color:"+(v==='N'?'#000':'#fff')+"'>"+v+"</span>"; });
+    var prox=(window.matches||[]).filter(function(m){return m.stato==='Programmata' && (m.casa===nome||m.tras===nome);}).slice(0,2).map(function(m){return "<div class='row'><div><b>"+m.casa+" vs "+m.tras+"</b><br><span class='small'>"+(m.data||'')+" "+(m.ora||'')+"</span></div></div>";}).join('');
+    s.innerHTML="<div style='width:44px;height:5px;background:#fff;opacity:.3;border-radius:99px;margin:0 auto 12px' onclick=\"document.getElementById('sheetSquadra').style.display='none'\"></div><h2 style='margin:0'>"+nome+"</h2><p class='small'>"+(idx+1)+"ª in classifica • <b style='color:#FFC800;font-size:18px'>"+row.pti+" PUNTI</b></p><div style='margin:10px 0'><b>Forma</b><div class='forma' style='margin-top:6px'>"+(forma||'—')+"</div></div><div class='row'><span>GF</span><b>"+row.gf+"</b></div><div class='row'><span>GS</span><b>"+row.gs+"</b></div><div class='row'><span>DR</span><b style='color:"+(dr>=0?'#22C55E':'#EF4444')+"'>"+(dr>=0?'+':'')+dr+"</b></div><div class='row'><span>G / V / N / P</span><b>"+row.g+" / "+row.v+" / "+row.n+" / "+row.p+"</b></div><h3 style='margin:14px 0 6px'>Prossime partite</h3>"+(prox||"<p class='small'>Nessuna</p>")+"<button class='big' type='button' onclick=\"document.getElementById('sheetSquadra').style.display='none';show('cal')\">📅 CALENDARIO SQUADRA</button><button class='big' type='button' style='background:#1E3A5F;color:#fff' onclick=\"document.getElementById('sheetSquadra').style.display='none'\">Chiudi</button>";
+    s.style.display='block';
+  }catch(e){}
+}
+var _oldRenderFinal=window.render; window.render=function(){ if(_oldRenderFinal) _oldRenderFinal(); try{ _bigMatchAuto(); _capoPill(); }catch(e){} };
+setTimeout(function(){ try{ _bigMatchAuto(); _capoPill(); }catch(e){} },600);
+</script>
 <script>
 /* Forza aggiornamento conti + nascondi FILTRA vecchia */
 (function(){

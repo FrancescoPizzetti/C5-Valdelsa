@@ -271,8 +271,8 @@ div:has(> img){
 <p class="small" style="color:#333" id="installHint">Premi il bottone e segui le istruzioni.</p>
 </div>
 <div id="bannerNotizie"></div>
-<div class="card"><div class="p3-title"><h2>PROSSIME PARTITE</h2><button class="p3-btn" type="button" onclick="show('cal')">VEDI TUTTE ›</button></div>
-<div class="card"><div class="p3-title"><h2>ULTIME PARTITE</h2><button class="p3-btn" type="button" onclick="show('ris')">VEDI TUTTE ›</button></div>
+<div class="card"><div class="p3-title"><h2>PROSSIME PARTITE</h2><button class="p3-btn" type="button" onclick="show('cal')">VEDI TUTTE ›</button></div><div id="nextMatch" style="display:none">Caricamento...</div><div id="upcomingMatches"></div></div>
+<div class="card"><div class="p3-title"><h2>ULTIME PARTITE</h2><button class="p3-btn" type="button" onclick="show('ris')">VEDI TUTTE ›</button></div><div id="pastMatches"></div></div>
 <div class="versionFooter">Versione 1.71 • by FCAM</div>
 </div>
 <div id="notizie" class="hidden"><div class="card"><h2>📰 Tutte le Notizie</h2><div id="listaNotizie"></div></div></div>
@@ -5470,10 +5470,10 @@ return false;
 function p3home(c){try{document.getElementById('p3tabA').className=c==='A'?'on':'';document.getElementById('p3tabB').className=c==='B'?'on':'';document.getElementById('p3boxA').style.display=c==='A'?'block':'none';document.getElementById('p3boxB').style.display=c==='B'?'block':'none';}catch(e){}}
 function p3nav(btn){try{var b=document.querySelectorAll('.p3-bottom button');for(var i=0;i<b.length;i++)b[i].classList.remove('on');btn.classList.add('on');}catch(e){}}
 </script>
-<div class="p3-bottom" style="left:12px!important;right:12px!important;bottom:12px!important;width:auto!important;border-radius:99px!important;background:rgba(15,37,71,.96)!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:0 10px 30px rgba(0,0,0,.45)!important;padding:6px!important;grid-template-columns:1fr 1fr 1.3fr 1fr 1fr!important">
+<div class="p3-bottom">
   <button type="button" onclick="show('class');p3nav(this)"><b>▂▃▅</b>Classifica</button>
   <button type="button" onclick="show('cal');p3nav(this)"><b>📅</b>Calendario</button>
-  <button type="button" class="on" onclick="show('home');p3nav(this)" style="background:#FFC800!important;color:#0A1E3C!important;border-radius:50%!important;width:56px!important;height:56px!important;margin:-18px auto 0!important;flex:none!important"><b style="font-size:24px!important">⌂</b>Home</button>
+  <button type="button" class="on p3-home-centrale" onclick="show('home');p3nav(this)"><b>⌂</b>Home</button>
   <button type="button" onclick="show('coppe');p3nav(this)"><b>🏆</b>Coppe</button>
   <button type="button" onclick="toggleDrawer();p3nav(this)"><b>•••</b>Altro</button>
 </div>
@@ -9643,14 +9643,9 @@ function disegnaBanner(x){
   for(var k=0;k<notizieBanner().length;k++){
     pallini += "<span style='display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 3px;background:"+(k===idxBanner?"#facc15":"#555")+"'></span>";
   }
-  var fotoBanner = (x.foto || x.img || (settings.carousel && settings.carousel[0]) || '');
+  var fotoBanner = '';
 var h = "<div class='card' style='padding:0;cursor:pointer' onclick=\"apriNotiziaDaBanner("+x.id+")\"><div class='bannerFoto'>"+(fotoBanner?"<img src='"+fotoBanner+"'>":"<div style='height:100%;background:linear-gradient(135deg,#132E57,#0A1E3C)'></div>")+"<span class='bannerPill'>ULTIME NOTIZIE</span><div class='bannerTxt'><div class='small' style='color:#fff;opacity:.8'>"+escNotizia(x.categoria)+" • "+escNotizia(dataIT(x.data))+"</div><h2>"+escNotizia(x.titolo)+"</h2></div></div>";
-  h += "<div class='small'> ULTIME NOTIZIE • "+escNotizia(x.categoria)+" • "+escNotizia(dataIT(x.data))+"</div>";
-  h += "<h2 style='margin:6px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>"+escNotizia(x.titolo)+"</h2>";
-  h += "<p style='margin:0;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>"+escNotizia(String(x.testo||"").replace(/\n/g,' '))+"</p>";
-  h += "<div style='display:flex;align-items:center;justify-content:space-between;margin-top:10px'><div>"+pallini+"</div><div class='small' style='margin:0'>"+(idxBanner+1)+" di "+notizieBanner().length+"</div></div>";
-  h += "<div style='height:4px;background:#333;border-radius:99px;overflow:hidden;margin-top:8px'><div style='height:100%;background:#facc15;animation:caricaBanner 3.5s linear forwards'></div></div>";
-  h += "</div><style>@keyframes caricaBanner{from{width:0}to{width:100%}}</style>";
+  h += "<div style='display:flex;align-items:center;justify-content:space-between;padding:8px 4px 0'><div>"+pallini+"</div><div class='small' style='margin:0'>"+(idxBanner+1)+" di "+notizieBanner().length+"</div></div>";
   return h;
 }
 function renderNotizie(){
@@ -10425,6 +10420,14 @@ header h1 span{color:#FFC800!important}
 #upcomingMatches .row,#pastMatches .row{background:#0F2547!important;border:1px solid rgba(255,255,255,.10)!important;border-radius:14px!important;padding:12px!important;min-height:0!important;flex-direction:row!important;align-items:center!important}
 /* Banner notizie con foto + gradiente */
 #bannerNotizie .card{padding:0!important;overflow:hidden!important;border-radius:18px!important;border:1px solid rgba(255,255,255,.12)!important}
+.p3-bottom{position:fixed!important;left:12px!important;right:12px!important;bottom:12px!important;width:auto!important;max-width:520px!important;margin:0 auto!important;height:auto!important;min-height:62px!important;border-radius:99px!important;background:rgba(15,37,71,.97)!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:0 12px 30px rgba(0,0,0,.5)!important;padding:6px!important;display:grid!important;grid-template-columns:1fr 1fr 1.25fr 1fr 1fr!important;align-items:center!important;z-index:999!important}
+.p3-bottom button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1px!important;height:auto!important;min-height:48px!important;padding:4px 0!important;margin:0!important;background:transparent!important;border:0!important;color:#C9D6EA!important;font-size:10px!important;transform:none!important}
+.p3-bottom button b{display:flex!important;align-items:center!important;justify-content:center!important;width:auto!important;height:20px!important;font-size:18px!important;line-height:1!important}
+.p3-bottom button.on{color:#FFC800!important}
+.p3-bottom button.p3-home-centrale{background:#FFC800!important;color:#0A1E3C!important;border-radius:50%!important;width:56px!important;height:56px!important;min-height:56px!important;margin:-20px auto 0!important;flex:none!important;justify-self:center!important}
+.p3-bottom button.p3-home-centrale b{font-size:24px!important;height:auto!important}
+body{padding-bottom:100px!important}
+.bannerFoto{position:relative;height:210px;overflow:hidden;border-radius:18px}
 .bannerFoto{position:relative;height:210px;overflow:hidden;border-radius:18px}
 .bannerFoto img{width:100%;height:100%;object-fit:cover;display:block}
 .bannerFoto:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(5,15,35,.95) 0%,rgba(5,15,35,.35) 45%,transparent 70%)}

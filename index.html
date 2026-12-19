@@ -1032,11 +1032,12 @@ if(heroTitleEl) box.appendChild(heroTitleEl); if(bannerEl) box.appendChild(banne
   box.onpointerleave=function(){c5Paused=false};
   clearTimeout(c5Timer);
   if(!c5Paused){
-    c5Timer=setTimeout(function(){
+      c5Timer=setTimeout(function(){
       c5Idx=(c5Idx+1)%settings.carousel.length;
       sessionStorage.setItem('c5-carousel-idx',String(c5Idx));
+      try{ idxBanner=(idxBanner+1)%notizieBanner().length; if(typeof renderNotizie==='function') renderNotizie(); }catch(e){}
       renderCarousel();
-    },5000);
+    },4000);
   }
 }
 settings.color="#facc15";
@@ -9682,18 +9683,6 @@ function eliminaNotizia(id){
   save();
   renderNotizie();
 }
-if(!timerBanner){
-  timerBanner = setInterval(function(){
-    idxBanner++;
-    var banner = el('bannerNotizie');
-    if(banner && notizie && notizie.length > 0){
-      if(idxBanner >= notizieBanner().length) idxBanner = 0;
-var nb = notizieBanner()[idxBanner];
-      banner.innerHTML = disegnaBanner(nb);
-    }
-  }, 3500);
-  setTimeout(renderNotizie, 800);
-}
 </script>
 <script>
 // FIX v3 - Filtro Albo d'Oro Admin - SUPER SICURO
@@ -10548,7 +10537,7 @@ header{display:flex!important;align-items:center!important;justify-content:space
 header .homeLogo{width:56px!important;height:56px!important;min-width:56px!important;border-radius:50%!important;overflow:hidden!important;border:2px solid #FFC800!important;background:#000!important;display:flex!important;align-items:center!important;justify-content:center!important;cursor:pointer!important;flex:none!important}
 #hdrTitle .tVald{font-size:22px!important;font-style:italic!important;font-weight:600!important;color:#fff!important;line-height:1.1!important}
 #hdrTitle .tSub{display:none!important}
-#c5Bg{height:230px!important;margin:0 12px 10px!important;border-radius:18px!important;overflow:hidden!important}
+#c5Bg{height:210px!important;margin:0 12px 10px!important;border-radius:18px!important;overflow:hidden!important}
 #c5Bg img.active{animation:c5ken2 5s ease-out forwards!important}
 @keyframes c5ken2{from{transform:scale(1)}to{transform:scale(1.06)}}
 #bigMatchHome{padding:12px!important}
@@ -10664,17 +10653,19 @@ header .homeLogo{width:56px!important;height:56px!important;min-width:56px!impor
 #hdrTitle .tXIII .line.l{transform:rotate(-4deg)!important;background:linear-gradient(90deg,transparent,#FFC800)!important;border-top-color:transparent!important;border-top:2px solid #FFC800!important}
 #hdrTitle .tXIII .line.r{transform:rotate(4deg)!important;background:linear-gradient(90deg,#FFC800,transparent)!important;border-top-color:transparent!important;border-top:2px solid #FFC800!important}
 #hdrTitle .tXIII span{font-size:13px!important;letter-spacing:6px!important;color:#FFC800!important;font-weight:900!important}
-#hdrTitle .tBig{font-size:24px!important;line-height:1!important;margin:0!important;font-weight:900!important;letter-spacing:-.5px!important;color:#FFC800!important;background:none!important;-webkit-text-fill-color:#FFC800!important;text-shadow:0 1px 0 #7A5C00,0 2px 4px rgba(0,0,0,.6)!important;white-space:normal!important;display:block!important}
+#hdrTitle .tBig{font-size:20px!important;line-height:1!important;margin:0!important;font-weight:900!important;letter-spacing:-1px!important;background:linear-gradient(180deg,#FFE066 0%,#FFC800 55%,#D4A000 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;white-space:nowrap!important;display:inline-block!important}
 #hdrTitle .tVald{font-size:22px!important}
 /* Carosello Foto 1: 366 x 230, 12px ai lati, 18px angoli */
-#c5Bg{height:230px!important;margin:0 12px 10px!important;border-radius:18px!important;overflow:hidden!important;width:auto!important}
+#c5Bg{height:210px!important;margin:0 12px 10px!important;border-radius:18px!important;overflow:hidden!important;width:auto!important}
 #c5Bg img{object-fit:cover!important}
 #c5Bg:after{background:linear-gradient(to top,rgba(5,15,35,.96) 0%,rgba(5,15,35,.25) 45%,transparent 70%)!important}
 /* Banner notizie DENTRO carosello */
 #bannerNotizie{position:absolute!important;inset:0!important;margin:0!important;height:auto!important;z-index:3!important;pointer-events:none!important}
 #bannerNotizie .bannerCardTrasparente{position:absolute!important;left:12px!important;right:12px!important;bottom:30px!important;pointer-events:auto!important}
 #bannerNotizie .bannerCardTrasparente .bCat{font-size:11px!important;color:#fff!important;opacity:.85!important}
-#bannerNotizie .bannerCardTrasparente h2{font-size:20px!important;color:#FFC800!important;text-shadow:0 2px 8px rgba(0,0,0,.7)!important}
+#bannerNotizie .bannerCardTrasparente{bottom:28px!important}
+#bannerNotizie .bannerCardTrasparente h2{font-size:17px!important;line-height:1.2!important;color:#FFC800!important;text-shadow:0 2px 8px rgba(0,0,0,.7)!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important}
+#bannerNotizie .bannerCardTrasparente p{display:none!important}
 #bannerNotizie .bannerCardTrasparente p{font-size:12px!important;color:#fff!important;opacity:.85!important}
 /* Pallini notizie DENTRO carosello, in basso al centro */
 #c5Bg .hero-dots{position:absolute!important;left:0!important;right:0!important;bottom:10px!important;text-align:center!important;z-index:4!important}

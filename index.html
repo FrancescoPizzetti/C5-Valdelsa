@@ -9,7 +9,7 @@
 <style>
 .logoTitolo{height:38px; width:auto; object-fit:contain; vertical-align:middle; margin-right:8px;}
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;color:#fff;background:linear-gradient(#161616,#0a0a0a)}
+body{margin:0;font-family:Arial,sans-serif;color:#fff;background:linear-gradient(#0A1E3C,#071426)}
 header{text-align:center;padding:28px 12px 4px;min-height:210px;display:flex;flex-direction:column;justify-content:flex-end}
 header h1{font-size:26px;margin:6px 0 2px}
 header h1 span{color:#facc15}
@@ -99,14 +99,6 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#facc15;margin:0}
 .p3-tabs button{flex:1;padding:10px;border-radius:20px;border:1px solid #555;background:#1a1a1a;color:#fff;font-weight:900;cursor:pointer}
 .p3-tabs button.on{background:#facc15;color:#000;border-color:#facc15}
 /* Le righe che il tuo render() crea dentro #upcomingMatches e #pastMatches diventano quadrati 2x2 */
-#upcomingMatches,#pastMatches{display:grid!important;grid-template-columns:1fr 1fr;gap:10px}
-#upcomingMatches .giornataTitle{grid-column:1/-1}
-#upcomingMatches .row,#pastMatches .row{background:rgba(10,10,10,.92);border:1px solid #c9a227;border-radius:12px;padding:12px;min-height:92px;flex-direction:column;align-items:flex-start;justify-content:center}
-#pastMatches .row{flex-direction:column;align-items:flex-start}
-#upcomingMatches .row .badge,#pastMatches .row .badge{margin-top:8px}
-/* Se c'è 1 sola partita, non resta un quadratino vuoto a destra */
-#upcomingMatches .row:only-child,#pastMatches .row:only-child{grid-column:1/-1}
-#upcomingMatches .row:only-child{padding:20px}
 /* Menù basso Parquet 3 - non tocca il menù in alto */
 .p3-bottom{position:fixed;bottom:0;left:0;right:0;background:#111;border-top:1px solid #c9a227;display:flex;justify-content:space-around;padding:8px 0 14px;z-index:99}
 .p3-bottom button{background:none;border:0;color:#999;font-size:11px;cursor:pointer}
@@ -230,7 +222,7 @@ div:has(> img){
 .dettPallini span{width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:#000}
 .dettMeteo{margin-top:16px;padding:12px;border:1px solid #facc15;border-radius:12px;text-align:center;background:#1e1e1e}
 /* CAROSELLO C5 */
-#c5Bg{position:fixed;inset:0 0 auto 0;height:340px;z-index:-1;overflow:hidden;background:#000;-webkit-mask-image:linear-gradient(to bottom,#000 65%,transparent 100%);mask-image:linear-gradient(to bottom,#000 65%,transparent 100%)}
+#c5Bg{position:relative;height:320px;overflow:hidden;background:#000;border-radius:18px}
 #c5Bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
 #c5Bg img.active{opacity:1;animation:c5ken 5s ease-out forwards}
 @keyframes c5ken{from{transform:scale(1) translateX(-1.5%)}to{transform:scale(1.08) translateX(1.5%)}}
@@ -257,12 +249,12 @@ div:has(> img){
 <p class="small" style="text-align:center;margin-top:14px;opacity:0.6">Versione 1.71 • by FCAM</p>
 </div>
 <header>
-<h1 style="margin:0">C5 <span>VALDELSA</span></h1>
-<div class="homeLogosRow">
+<div id="hdrTitle"></div>
+<div class="homeLogosRow" style="display:none">
 <div class="homeLogo" id="headerLogo1"><span style="font-size:18px">🏆</span></div>
 <div class="homeLogo" id="headerLogo2"><span style="font-size:18px">⚽</span></div>
 </div>
-<p id="hdrSub">LEGA CALCIO A 5 VAL D'ELSA 2026/27 - 14 SERIE A + 16 SERIE B</p>
+<p id="hdrSub" style="display:none">LEGA CALCIO A 5 VAL D'ELSA 2026/27 - 14 SERIE A + 16 SERIE B</p>
 </header>
 <div id="home">
 <div id="installBanner" class="card" style="background:#facc15;color:#000">
@@ -271,8 +263,8 @@ div:has(> img){
 <p class="small" style="color:#333" id="installHint">Premi il bottone e segui le istruzioni.</p>
 </div>
 <div id="bannerNotizie"></div>
-<div class="card"><div class="p3-title"><h2>PROSSIME PARTITE</h2><button class="p3-btn" type="button" onclick="show('cal')">MOSTRA ALTRO</button></div><p class="small">Primo giorno utile - in ordine di orario</p><div id="nextMatch" style="display:none">Caricamento...</div><div id="upcomingMatches"></div><div style="text-align:center;margin-top:10px"><button class="p3-btn" type="button" onclick="show('cal')">MOSTRA ALTRO</button></div></div>
-<div class="card"><h2>ULTIMI RISULTATI</h2><div id="pastMatches"></div></div>
+<div class="card"><div class="secTitle"><h2>PROSSIME PARTITE</h2><button type="button" onclick="show('cal')">Vedi tutte ›</button></div><div id="nextMatch" style="display:none">Caricamento...</div><div id="upcomingMatches"></div></div>
+<div class="card"><div class="secTitle"><h2>ULTIME PARTITE</h2><button type="button" onclick="show('ris')">Vedi tutte ›</button></div><div id="pastMatches"></div></div>
 <div class="versionFooter">Versione 1.71 • by FCAM</div>
 </div>
 <div id="notizie" class="hidden"><div class="card"><h2>📰 Tutte le Notizie</h2><div id="listaNotizie"></div></div></div>
@@ -5468,11 +5460,11 @@ function p3home(c){try{document.getElementById('p3tabA').className=c==='A'?'on':
 function p3nav(btn){try{var b=document.querySelectorAll('.p3-bottom button');for(var i=0;i<b.length;i++)b[i].classList.remove('on');btn.classList.add('on');}catch(e){}}
 </script>
 <div class="p3-bottom">
-  <button type="button" class="on" onclick="show('home');p3nav(this)"> <b>⌂</b>Home</button>
-  <button type="button" onclick="show('class');p3nav(this)"> <b>▂▃▅</b>Classifica</button>
-  <button type="button" onclick="show('cal');p3nav(this)"> <b>📅</b>Calendario</button>
-  <button type="button" onclick="show('coppe');p3nav(this)"> <b>🏆</b>Coppe</button>
-  <button type="button" onclick="toggleDrawer();p3nav(this)"> <b>•••</b>Altro</button>
+  <button type="button" onclick="show('class');p3nav(this)"><b>▂▃▅</b>Classifica</button>
+  <button type="button" onclick="show('cal');p3nav(this)"><b>📅</b>Calendario</button>
+  <button type="button" class="on p3-home-centrale" onclick="show('home');p3nav(this)"><b>⌂</b>Home</button>
+  <button type="button" onclick="show('coppe');p3nav(this)"><b>🏆</b>Coppe</button>
+  <button type="button" onclick="toggleDrawer();p3nav(this)"><b>•••</b>Altro</button>
 </div>
 <script>
 // Data italiana ovunque: 2026-09-28 -> 28/09/2026
@@ -9636,18 +9628,7 @@ function cardNotizia(n){
 }
 function notizieBanner(){ return (notizie||[]).slice(0,5); }
 function disegnaBanner(x){
-  var pallini = "";
-  for(var k=0;k<notizieBanner().length;k++){
-    pallini += "<span style='display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 3px;background:"+(k===idxBanner?"#facc15":"#555")+"'></span>";
-  }
-  var h = "<div class='card' style='border-color:#facc15;cursor:pointer;height:auto;min-height:130px;padding:12px;box-sizing:border-box' onclick=\"apriNotiziaDaBanner("+x.id+")\">";
-  h += "<div class='small'> ULTIME NOTIZIE • "+escNotizia(x.categoria)+" • "+escNotizia(dataIT(x.data))+"</div>";
-  h += "<h2 style='margin:6px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>"+escNotizia(x.titolo)+"</h2>";
-  h += "<p style='margin:0;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>"+escNotizia(String(x.testo||"").replace(/\n/g,' '))+"</p>";
-  h += "<p class='small' style='margin:8px 0 0;color:#facc15'>Tocca per leggere tutta →</p>";
-  h += "<div style='display:flex;align-items:center;justify-content:space-between;margin-top:10px'><div>"+pallini+"</div><div class='small' style='margin:0'>"+(idxBanner+1)+" di "+notizieBanner().length+"</div></div>";
-  h += "<div style='height:4px;background:#333;border-radius:99px;overflow:hidden;margin-top:8px'><div style='height:100%;background:#facc15;animation:caricaBanner 3.5s linear forwards'></div></div>";
-  h += "</div><style>@keyframes caricaBanner{from{width:0}to{width:100%}}</style>";
+  var h = "<div class='bannerCardTrasparente' onclick=\"apriNotiziaDaBanner("+x.id+")\"><div class='bCat'>ULTIME NOTIZIE • "+escNotizia(x.categoria)+" • "+escNotizia(dataIT(x.data))+"</div><h2>"+escNotizia(x.titolo)+"</h2><p>"+escNotizia(String(x.testo||"").replace(/\n/g,' '))+"</p></div>";
   return h;
 }
 function renderNotizie(){
@@ -10420,6 +10401,141 @@ div:has(> span:first-child){}
       if(typeof aggiornaContiFoto12==='function') aggiornaContiFoto12();
     }catch(e){}
   }, 800);
+})();
+</script>
+<style>
+/* === HOME V3 - blu, font, carosello, big match, righe, menu pill === */
+body{background:linear-gradient(#0A1E3C,#071426)!important;font-family:Arial,Helvetica,sans-serif!important}
+#home{background:linear-gradient(#0A1E3C,#071426)!important}
+/* Titolo */
+#hdrTitle{font-family:Arial,Helvetica,sans-serif!important;font-weight:900!important;text-align:center!important}
+#hdrTitle .tStagione{display:inline-block;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.18);border-radius:99px;padding:6px 12px;font-size:11px;letter-spacing:2px;color:#E5EDF7}
+#hdrTitle .tBig{font-size:28px;line-height:1.05;margin:10px 0 2px;background:linear-gradient(180deg,#FFD700,#FFC800);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none}
+#hdrTitle .tVald{font-size:18px;font-style:italic;font-weight:600;color:#fff}
+#hdrTitle .tSub{font-size:12px;color:#C9D6EA;margin-top:6px}
+/* Carosello = hero, stessa altezza */
+#c5Bg{position:relative!important;inset:auto!important;height:320px!important;z-index:0!important;overflow:hidden!important;border-radius:18px!important;-webkit-mask-image:none!important;mask-image:none!important;margin:0 0 10px!important;display:block!important}
+#c5Bg img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important}
+#c5Bg:after{background:linear-gradient(to top,rgba(5,15,35,.95) 0%,rgba(5,15,35,.25) 45%,transparent 70%)!important}
+#c5Bg .hero-dots{position:absolute;left:0;right:0;bottom:10px;text-align:center;z-index:3}
+#c5Bg .hero-dots span{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 3px;background:rgba(255,255,255,.5)}
+#c5Bg .hero-dots span.on{background:#FFC800!important;width:22px;border-radius:99px}
+/* Banner trasparente dentro carosello */
+#bannerNotizie{position:relative!important;margin:-330px 0 10px!important;height:320px!important;pointer-events:none!important;background:transparent!important}
+#bannerNotizie .card{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+#bannerNotizie .bannerCardTrasparente{position:absolute;left:12px;right:12px;bottom:32px;z-index:2;pointer-events:auto;cursor:pointer}
+#bannerNotizie .bannerCardTrasparente .bCat{font-size:11px;color:#fff;opacity:.85}
+#bannerNotizie .bannerCardTrasparente h2{color:#FFC800!important;font-size:20px;line-height:1.15;margin:4px 0;text-shadow:0 2px 8px rgba(0,0,0,.7)}
+#bannerNotizie .bannerCardTrasparente p{color:#fff;font-size:12px;opacity:.85;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Big Match */
+#bigMatchHome{background:linear-gradient(135deg,#132E57,#0F2547)!important;border:1.5px solid #FFC800!important;border-radius:18px!important;padding:14px!important;margin:0 0 10px!important}
+#bigMatchHome .bmTop{display:flex;justify-content:space-between;align-items:center}
+#bigMatchHome .bmLabel{color:#FFC800;font-size:11px;font-weight:900;letter-spacing:1px}
+#bigMatchHome .bmPill{background:#0A1E3C;border:1px solid rgba(255,255,255,.2);color:#fff;font-size:10px;font-weight:900;padding:5px 9px;border-radius:99px}
+#bigMatchHome .bmTeams{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 4px;font-size:15px;font-weight:900;text-align:center}
+#bigMatchHome .bmTeams .bmVs{color:#C9D6EA;font-size:14px;min-width:36px;text-align:center}
+#bigMatchHome .bmMeta{text-align:center;font-size:12px;color:#C9D6EA;margin-bottom:10px}
+#bigMatchHome .bmCount{display:flex;gap:8px;justify-content:center}
+#bigMatchHome .bmCount div{background:#0A1E3C;border-radius:10px;padding:8px 0;flex:1;text-align:center}
+#bigMatchHome .bmCount b{display:block;font-size:18px;color:#FFC800}
+#bigMatchHome .bmCount span{font-size:9px;color:#C9D6EA;letter-spacing:1px}
+/* Titoli sezioni */
+#home .secTitle{display:flex;justify-content:space-between;align-items:center;margin:14px 0 8px}
+#home .secTitle h2{margin:0;font-size:15px;font-weight:900;border-left:4px solid #FFC800;padding-left:8px}
+#home .secTitle button{background:none;border:0;color:#8EA6C6;font-size:12px;cursor:pointer}
+/* Righe partite - card blu gradiente */
+#home #upcomingMatches,#home #pastMatches{display:flex!important;flex-direction:column!important;gap:8px!important}
+#home .rowMatch{display:flex!important;align-items:center!important;gap:10px!important;background:linear-gradient(135deg,#132E57,#0F2547)!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:14px!important;padding:12px!important;min-height:64px!important}
+#home .rowMatch .rmL{flex:1;display:flex;align-items:center;gap:10px;min-width:0}
+#home .rowMatch .rmC{font-weight:900;color:#C9D6EA;min-width:36px;text-align:center}
+#home .rowMatch .rmR{flex:1;display:flex;align-items:center;gap:10px;justify-content:flex-end;min-width:0}
+#home .rowMatch b{font-size:14px;line-height:1.25}
+#home .rowMatch .rmData{font-size:11px;color:#C9D6EA}
+#home .rowMatch .rmOra{font-size:12px;color:#FFC800;font-weight:900}
+#home .rowMatch .rmRis{font-size:20px;font-weight:900}
+#home .rowMatch .rmFT{font-size:10px;background:#334155;color:#fff;padding:4px 8px;border-radius:99px;font-weight:900}
+#home .rowMatch .rmLogo{width:34px;height:34px;min-width:34px;border-radius:50%;background:#fff;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#home .rowMatch .rmLogo img{width:100%;height:100%;object-fit:contain}
+/* Menu pill galleggiante */
+.p3-bottom{position:fixed!important;left:12px!important;right:12px!important;bottom:max(12px,env(safe-area-inset-bottom))!important;width:auto!important;max-width:520px!important;margin:0 auto!important;height:64px!important;min-height:64px!important;border-radius:99px!important;background:rgba(15,37,71,.97)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 12px 30px rgba(0,0,0,.55)!important;z-index:99999!important;display:grid!important;grid-template-columns:1fr 1fr 1.25fr 1fr 1fr!important;align-items:center!important;padding:6px!important}
+.p3-bottom button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1px!important;height:48px!important;min-height:48px!important;background:transparent!important;color:#C9D6EA!important;font-size:10px!important;transform:none!important}
+.p3-bottom button b{font-size:18px!important;line-height:1!important}
+.p3-bottom button.on{color:#FFC800!important}
+.p3-bottom button.p3-home-centrale{background:#FFC800!important;color:#0A1E3C!important;border-radius:50%!important;width:56px!important;height:56px!important;min-height:56px!important;margin:-22px auto 0!important}
+body{padding-bottom:110px!important}
+</style>
+<script>
+/* === HOME V3 ENGINE === */
+(function(){
+  if(window.__homeV3) return; window.__homeV3=true;
+  function pad(n){ return (n<10?'0':'')+n; }
+  function rom(n){ var m=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']]; var s=''; for(var i=0;i<m.length;i++){ while(n>=m[i][0]){ s+=m[i][1]; n-=m[i][0]; } } return s; }
+  function stagione(){ try{ var s=String(window.settings && settings.stagione || '2026/27'); var a=parseInt(s.split('/')[0],10); if(isNaN(a)) a=2026; return {a:a,b:a+1,txt:a+'/'+String(a+1).slice(2),edizione:a-2013}; }catch(e){ return {a:2026,b:2027,txt:'2026/27',edizione:13}; } }
+  function isRit(n){ try{ var t=(window.teams||[]).find(function(x){ return x && (x.n===n||x.nome===n||x.name===n); }); return !!(t && (t.ritirata||t.ritirato)); }catch(e){ return false; } }
+  function parseDataOra(data,ora){ try{ var s=String(data||''); var p=s.split(/[\/-]/); var gg,mm,aa; if(p[0].length===4){ aa=+p[0]; mm=+p[1]; gg=+p[2]; } else { gg=+p[0]; mm=+p[1]; aa=+p[2]; } var o=String(ora||'00:00').split(':'); return new Date(aa,mm-1,gg,+(o[0]||0),+(o[1]||0)); }catch(e){ return new Date(); } }
+  function fmtData(d){ var mesi=['GEN','FEB','MAR','APR','MAG','GIU','LUG','AGO','SET','OTT','NOV','DIC']; var gg=['DOMENICA','LUNEDÌ','MARTEDÌ','MERCOLEDÌ','GIOVEDÌ','VENERDÌ','SABATO']; return gg[d.getDay()]+' '+pad(d.getDate())+' '+mesi[d.getMonth()]; }
+  function logoImg(nome){ try{ var t=(window.teams||[]).find(function(x){ return x && (x.n===nome||x.nome===nome||x.name===nome); }); var src=t && (t.logo||t.img||t.scudetto||t.foto); if(src) return "<span class='rmLogo'><img src='"+src+"'></span>"; }catch(e){} return "<span class='rmLogo' style='font-weight:900;color:#000'>"+(nome||'').charAt(0)+"</span>"; }
+  function conta(){ try{ var st=stagione(); var hdr=document.getElementById('hdrTitle'); if(hdr) hdr.innerHTML="<div class='tStagione'>STAGIONE "+st.txt+"</div><div class='tBig'>"+rom(st.edizione)+" CAMPIONATO DI C5</div><div class='tVald'>della Valdelsa</div><div class='tSub'>Il futsal dilettantistico nel cuore della Valdelsa</div>"; }catch(e){} }
+  function countdown(t){ function c(){ var diff=Math.max(0,t-new Date()); return {g:Math.floor(diff/86400000),h:Math.floor(diff%86400000/3600000),m:Math.floor(diff%3600000/60000),s:Math.floor(diff%60000/1000)}; } var x=c(); return "<div class='bmCount'><div><b>"+pad(x.g)+"</b><span>GIORNI</span></div><div><b>"+pad(x.h)+"</b><span>ORE</span></div><div><b>"+pad(x.m)+"</b><span>MIN</span></div><div><b>"+pad(x.s)+"</b><span>SEC</span></div></div>"; }
+  function bigMatch(){
+    try{
+      var home=document.getElementById('home'); if(!home) return;
+      var old=document.getElementById('bigMatchHome'); if(old) old.remove();
+      var oggi=new Date(); oggi.setHours(0,0,0,0);
+      var list=(window.matches||[]).filter(function(m){ return m && m.stato==='Programmata' && m.data && parseDataOra(m.data,m.ora)>=oggi && !isRit(m.casa) && !isRit(m.tras); });
+      list.sort(function(a,b){ return parseDataOra(a.data,a.ora)-parseDataOra(b.data,b.ora); });
+      if(!list.length) return;
+      var cl={}; try{ calc().forEach(function(x,i){ cl[x[0]]={pos:i+1,pti:x[1].pti}; }); }catch(e){}
+      var best=null, bestScore=-1, bestLabel='BIG MATCH', bestPill='';
+      list.slice(0,12).forEach(function(m){
+        var A=cl[m.casa]||{pos:99,pti:0}, B=cl[m.tras]||{pos:99,pti:0}; var s=0, lab='PARTITA SPETTACOLO', pill='';
+        if((A.pos<=2 && B.pos<=2) || (A.pos<=3 && B.pos<=3 && Math.abs(A.pti-B.pti)<=3)){ s=100; lab='🔥 SCONTRO AL VERTICE'; pill=A.pos+'a vs '+B.pos+'a'; }
+        else if((A.pos>=3 && A.pos<=5) && (B.pos>=3 && B.pos<=5)){ s=90; lab='⭐ SFIDA CHAMPIONS'; pill=A.pos+'a vs '+B.pos+'a'; }
+        else if((A.pos>=5 && A.pos<=7) && (B.pos>=5 && B.pos<=7)){ s=85; lab='🏆 SFIDA MITROPA'; pill=A.pos+'a vs '+B.pos+'a'; }
+        else if(A.pos>=11 && B.pos>=11){ s=80; lab='⚠️ SFIDA SALVEZZA'; pill=A.pos+'a vs '+B.pos+'a'; }
+        else if(A.pos<=6 || B.pos<=6){ s=50; lab='⭐ BIG MATCH'; pill=A.pos+'a vs '+B.pos+'a'; }
+        if(s>bestScore){ bestScore=s; best=m; bestLabel=lab; bestPill=pill; }
+      });
+      if(!best){ best=list[0]; bestPill=''; }
+      var target=parseDataOra(best.data,best.ora);
+      var d=document.createElement('div'); d.id='bigMatchHome';
+      d.innerHTML="<div class='bmTop'><span class='bmLabel'>"+bestLabel+"</span><span class='bmPill'>"+(bestPill||'')+"</span></div><div class='bmTeams'><span style='display:flex;align-items:center;gap:8px'>"+logoImg(best.casa)+best.casa+"</span><span class='bmVs'>VS</span><span style='display:flex;align-items:center;gap:8px'>"+best.tras+logoImg(best.tras)+"</span></div><div class='bmMeta'>"+fmtData(target)+" • "+(best.ora||'')+" • 📍 "+(best.luogo||'')+"</div>"+countdown(target);
+      d.onclick=function(){ try{ if(typeof apriDettaglioPartita==='function') apriDettaglioPartita(best); }catch(e){} };
+      var card=document.querySelector('#home .card:has(#upcomingMatches)'); if(card) card.parentElement.insertBefore(d,card);
+      setInterval(function(){ var el=document.getElementById('bigMatchHome'); if(el){ var c=el.querySelector('.bmCount'); if(c) c.outerHTML=countdown(target); } },1000);
+    }catch(e){}
+  }
+  function righe(boxId, tipo){
+    try{
+      var box=document.getElementById(boxId); if(!box) return;
+      var oggi=new Date(); oggi.setHours(0,0,0,0);
+      var arr=(window.matches||[]).filter(function(m){ if(!m||!m.data||isRit(m.casa)||isRit(m.tras)) return false; if(tipo==='prossime') return m.stato==='Programmata' && parseDataOra(m.data,m.ora)>=oggi; return m.stato==='Giocata'; });
+      arr.sort(function(a,b){ return tipo==='prossime' ? parseDataOra(a.data,a.ora)-parseDataOra(b.data,b.ora) : parseDataOra(b.data,b.ora)-parseDataOra(a.data,a.ora); });
+      arr=arr.slice(0,4);
+      var out='';
+      arr.forEach(function(m){
+        var d=parseDataOra(m.data,m.ora);
+        if(tipo==='prossime') out+="<div class='rowMatch'><div class='rmL'>"+logoImg(m.casa)+"<div><b>"+m.casa+"</b><div class='rmData'>"+fmtData(d)+"</div></div></div><div class='rmC'>VS</div><div class='rmR'><div style='text-align:right'><b>"+m.tras+"</b><div class='rmOra'>🕒 "+(m.ora||'')+"</div></div>"+logoImg(m.tras)+"</div></div>";
+        else out+="<div class='rowMatch'><div class='rmL'>"+logoImg(m.casa)+"<div><b>"+m.casa+"</b><div class='rmData'>"+fmtData(d)+"</div></div></div><div class='rmC rmRis'>"+(m.golC!=null?m.golC+' - '+m.golT:'')+"</div><div class='rmR'><div style='text-align:right'><b>"+m.tras+"</b><div><span class='rmFT'>FT</span></div></div>"+logoImg(m.tras)+"</div></div>";
+      });
+      if(out) box.innerHTML=out;
+    }catch(e){}
+  }
+  function applica(){
+    try{
+      conta();
+      /* carosello dentro home, prima del banner */
+      var c5=document.getElementById('c5Bg'); var banner=document.getElementById('bannerNotizie'); var home=document.getElementById('home');
+      if(c5 && home && c5.parentElement!==home) home.insertBefore(c5, home.firstChild);
+      if(banner && c5 && banner.parentElement===home) home.insertBefore(banner, c5.nextSibling);
+      /* menu in fondo al body + ordine Home centrale */
+      var menu=document.querySelector('.p3-bottom'); if(menu){ if(menu.parentElement!==document.body) document.body.appendChild(menu); var btns=menu.querySelectorAll('button'); if(btns.length===5 && !menu.dataset.v3){ menu.dataset.v3='1'; var homeBtn=btns[0]; homeBtn.classList.add('p3-home-centrale'); menu.innerHTML=''; menu.appendChild(btns[1]); menu.appendChild(btns[2]); menu.appendChild(homeBtn); menu.appendChild(btns[3]); menu.appendChild(btns[4]); } }
+      setTimeout(function(){ righe('upcomingMatches','prossime'); righe('pastMatches','ultime'); bigMatch(); },150);
+    }catch(e){}
+  }
+  var _r=window.render; window.render=function(){ if(_r) _r(); applica(); };
+  setTimeout(applica,800);
+  setInterval(function(){ if(!document.getElementById('bigMatchHome') && document.getElementById('home') && !document.getElementById('home').classList.contains('hidden')) bigMatch(); },3000);
 })();
 </script>
 </html>

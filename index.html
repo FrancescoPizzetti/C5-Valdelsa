@@ -250,11 +250,9 @@ div:has(> img){
 <p class="small" style="text-align:center;margin-top:14px;opacity:0.6">Versione 1.71 • by FCAM</p>
 </div>
 <header>
-<div id="hdrTitle"></div>
-<div class="homeLogosRow" style="display:flex;gap:8px;align-items:center">
 <div class="homeLogo" id="headerLogo1"><span style="font-size:18px">🏆</span></div>
+<div id="hdrTitle"></div>
 <div class="homeLogo" id="headerLogo2"><span style="font-size:18px">⚽</span></div>
-</div>
 <p id="hdrSub" style="display:none">LEGA CALCIO A 5 VAL D'ELSA 2026/27 - 14 SERIE A + 16 SERIE B</p>
 </header>
 <div id="home">
@@ -10478,7 +10476,7 @@ body{padding-bottom:110px!important}
   function parseDataOra(data,ora){ try{ var s=String(data||''); var p=s.split(/[\/-]/); var gg,mm,aa; if(p[0].length===4){ aa=+p[0]; mm=+p[1]; gg=+p[2]; } else { gg=+p[0]; mm=+p[1]; aa=+p[2]; } var o=String(ora||'00:00').split(':'); return new Date(aa,mm-1,gg,+(o[0]||0),+(o[1]||0)); }catch(e){ return new Date(); } }
   function fmtData(d){ var mesi=['GEN','FEB','MAR','APR','MAG','GIU','LUG','AGO','SET','OTT','NOV','DIC']; var gg=['DOMENICA','LUNEDÌ','MARTEDÌ','MERCOLEDÌ','GIOVEDÌ','VENERDÌ','SABATO']; return gg[d.getDay()]+' '+pad(d.getDate())+' '+mesi[d.getMonth()]; }
   function logoImg(nome){ try{ var t=(window.teams||[]).find(function(x){ return x && (x.n===nome||x.nome===nome||x.name===nome); }); var src=t && (t.logo||t.img||t.scudetto||t.foto); if(src) return "<span class='rmLogo'><img src='"+src+"'></span>"; }catch(e){} return "<span class='rmLogo' style='font-weight:900;color:#000'>"+(nome||'').charAt(0)+"</span>"; }
-  function conta(){ try{ var st=stagione(); var hdr=document.getElementById('hdrTitle'); if(hdr) hdr.innerHTML="<div class='tBig'>CAMPIONATO DI C5</div><div class='tVald'>della Valdelsa</div>"; }catch(e){} }
+  function conta(){ try{ var st=stagione(); var hdr=document.getElementById('hdrTitle'); if(hdr) hdr.innerHTML="<div class='tBig'>CAMPIONATO DI C5</div><div class='tVald'>della Valdelsa</div>"; var css=document.createElement('style'); css.textContent="#hdrTitle .tBig:before{content:'"+rom(st.edizione)+"'}"; document.head.appendChild(css); }catch(e){} }
   function countdown(t){ function c(){ var diff=Math.max(0,t-new Date()); return {g:Math.floor(diff/86400000),h:Math.floor(diff%86400000/3600000),m:Math.floor(diff%3600000/60000),s:Math.floor(diff%60000/1000)}; } var x=c(); return "<div class='bmCount'><div><b>"+pad(x.g)+"</b><span>GIORNI</span></div><div><b>"+pad(x.h)+"</b><span>ORE</span></div><div><b>"+pad(x.m)+"</b><span>MIN</span></div><div><b>"+pad(x.s)+"</b><span>SEC</span></div></div>"; }
   function bigMatch(){
     try{
@@ -10548,11 +10546,12 @@ header{padding:8px 12px 0!important;min-height:0!important}
 header{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;padding:10px 12px 8px!important}
 #hdrTitle{display:block!important;flex:1!important;text-align:center!important}
 #hdrTitle .tStagione{display:none!important}
-#hdrTitle .tBig{font-size:24px!important;line-height:1!important;margin:0!important;font-weight:900!important;background:linear-gradient(180deg,#FFD700,#FFC800)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
+header .homeLogo{width:56px!important;height:56px!important;min-width:56px!important;border-radius:50%!important;overflow:hidden!important;border:2px solid #FFC800!important;background:#000!important;display:flex!important;align-items:center!important;justify-content:center!important;cursor:pointer!important;flex:none!important}
+#hdrTitle .tBig{font-size:30px!important;line-height:1!important;margin:0!important;font-weight:900!important;letter-spacing:-.5px!important;background:linear-gradient(180deg,#FFD700,#FFC800)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important;white-space:nowrap!important}
 #hdrTitle .tBig:before{content:"XIII";display:block;font-size:13px!important;letter-spacing:4px!important;color:#FFC800!important;-webkit-text-fill-color:#FFC800!important;margin-bottom:2px!important}
-#hdrTitle .tVald{font-size:16px!important;font-style:italic!important;font-weight:600!important;color:#fff!important}
+#hdrTitle .tVald{font-size:22px!important;font-style:italic!important;font-weight:600!important;color:#fff!important;line-height:1.1!important}
 #hdrTitle .tSub{display:none!important}
-#c5Bg{height:340px!important}
+#c5Bg{height:270px!important;margin:0 0 10px!important;border-radius:18px!important;overflow:hidden!important}
 #c5Bg img.active{animation:c5ken2 5s ease-out forwards!important}
 @keyframes c5ken2{from{transform:scale(1)}to{transform:scale(1.06)}}
 #bannerNotizie{position:absolute!important;left:14px!important;right:14px!important;bottom:120px!important;margin:0!important;height:auto!important;z-index:3!important}
@@ -10655,10 +10654,6 @@ header{display:flex!important;align-items:center!important;justify-content:space
           });
         }
       });
-      var bell=document.getElementById('headerBell');
-      if(!bell){
-        var h=document.querySelector('header'); if(h){ bell=document.createElement('div'); bell.id='headerBell'; bell.textContent='🔔'; bell.style.cssText='font-size:22px;cursor:pointer;min-width:36px;text-align:center'; bell.onclick=function(){ try{ show('notizie'); }catch(e){} }; h.appendChild(bell); }
-      }
     }catch(e){}
   }
   setInterval(riattacca, 1000); riattacca();

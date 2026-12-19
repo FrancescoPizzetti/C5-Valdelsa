@@ -251,7 +251,7 @@ div:has(> img){
 </div>
 <header>
 <div id="hdrTitle"></div>
-<div class="homeLogosRow" style="display:none">
+<div class="homeLogosRow" style="display:flex;gap:8px;align-items:center">
 <div class="homeLogo" id="headerLogo1"><span style="font-size:18px">🏆</span></div>
 <div class="homeLogo" id="headerLogo2"><span style="font-size:18px">⚽</span></div>
 </div>
@@ -10478,7 +10478,7 @@ body{padding-bottom:110px!important}
   function parseDataOra(data,ora){ try{ var s=String(data||''); var p=s.split(/[\/-]/); var gg,mm,aa; if(p[0].length===4){ aa=+p[0]; mm=+p[1]; gg=+p[2]; } else { gg=+p[0]; mm=+p[1]; aa=+p[2]; } var o=String(ora||'00:00').split(':'); return new Date(aa,mm-1,gg,+(o[0]||0),+(o[1]||0)); }catch(e){ return new Date(); } }
   function fmtData(d){ var mesi=['GEN','FEB','MAR','APR','MAG','GIU','LUG','AGO','SET','OTT','NOV','DIC']; var gg=['DOMENICA','LUNEDÌ','MARTEDÌ','MERCOLEDÌ','GIOVEDÌ','VENERDÌ','SABATO']; return gg[d.getDay()]+' '+pad(d.getDate())+' '+mesi[d.getMonth()]; }
   function logoImg(nome){ try{ var t=(window.teams||[]).find(function(x){ return x && (x.n===nome||x.nome===nome||x.name===nome); }); var src=t && (t.logo||t.img||t.scudetto||t.foto); if(src) return "<span class='rmLogo'><img src='"+src+"'></span>"; }catch(e){} return "<span class='rmLogo' style='font-weight:900;color:#000'>"+(nome||'').charAt(0)+"</span>"; }
-  function conta(){}
+  function conta(){ try{ var st=stagione(); var hdr=document.getElementById('hdrTitle'); if(hdr) hdr.innerHTML="<div class='tBig'>CAMPIONATO DI C5</div><div class='tVald'>della Valdelsa</div>"; }catch(e){} }
   function countdown(t){ function c(){ var diff=Math.max(0,t-new Date()); return {g:Math.floor(diff/86400000),h:Math.floor(diff%86400000/3600000),m:Math.floor(diff%3600000/60000),s:Math.floor(diff%60000/1000)}; } var x=c(); return "<div class='bmCount'><div><b>"+pad(x.g)+"</b><span>GIORNI</span></div><div><b>"+pad(x.h)+"</b><span>ORE</span></div><div><b>"+pad(x.m)+"</b><span>MIN</span></div><div><b>"+pad(x.s)+"</b><span>SEC</span></div></div>"; }
   function bigMatch(){
     try{
@@ -10545,15 +10545,16 @@ body{padding-bottom:110px!important}
 /* === V3.1 FIX === */
 #home{padding-top:0!important}
 header{padding:8px 12px 0!important;min-height:0!important}
-#hdrTitle{display:none!important}
+header{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;padding:10px 12px 8px!important}
+#hdrTitle{display:block!important;flex:1!important;text-align:center!important}
+#hdrTitle .tStagione{display:none!important}
+#hdrTitle .tBig{font-size:24px!important;line-height:1!important;margin:0!important;font-weight:900!important;background:linear-gradient(180deg,#FFD700,#FFC800)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
+#hdrTitle .tBig:before{content:"XIII";display:block;font-size:13px!important;letter-spacing:4px!important;color:#FFC800!important;-webkit-text-fill-color:#FFC800!important;margin-bottom:2px!important}
+#hdrTitle .tVald{font-size:16px!important;font-style:italic!important;font-weight:600!important;color:#fff!important}
+#hdrTitle .tSub{display:none!important}
 #c5Bg{height:340px!important}
 #c5Bg img.active{animation:c5ken2 5s ease-out forwards!important}
 @keyframes c5ken2{from{transform:scale(1)}to{transform:scale(1.06)}}
-#c5Bg .heroTitle{position:absolute;left:14px;right:14px;bottom:34px;z-index:4;text-align:left;pointer-events:none}
-#c5Bg .heroTitle .tStagione{display:inline-block;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:6px 12px;font-size:11px;letter-spacing:2px;color:#E5EDF7}
-#c5Bg .heroTitle .tBig{font-size:26px;line-height:1.05;margin:8px 0 2px;font-weight:900;background:linear-gradient(180deg,#FFD700,#FFC800);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
-#c5Bg .heroTitle .tVald{font-size:17px;font-style:italic;font-weight:600;color:#fff}
-#c5Bg .heroTitle .tSub{font-size:12px;color:#C9D6EA;margin-top:4px}
 #bannerNotizie{position:absolute!important;left:14px!important;right:14px!important;bottom:120px!important;margin:0!important;height:auto!important;z-index:3!important}
 #bannerNotizie .bannerCardTrasparente{position:static!important}
 #bigMatchHome{padding:12px!important}
@@ -10571,18 +10572,7 @@ header{padding:8px 12px 0!important;min-height:0!important}
   function rom(n){ var m=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']]; var s=''; for(var i=0;i<m.length;i++){ while(n>=m[i][0]){ s+=m[i][1]; n-=m[i][0]; } } return s; }
   function stagione(){ try{ var s=String(window.settings && settings.stagione || '2026/27'); var a=parseInt(s.split('/')[0],10); if(isNaN(a)) a=2026; return {txt:a+'/'+String(a+1).slice(2),edizione:a-2013}; }catch(e){ return {txt:'2026/27',edizione:13}; } }
   /* Titolo dentro la foto, non sopra */
-  function heroTitle(){
-    try{
-      var c5=document.getElementById('c5Bg'); if(!c5) return;
-      var old=c5.querySelector('.heroTitle'); if(old) old.remove();
-      var st=stagione();
-      var d=document.createElement('div'); d.className='heroTitle';
-      d.innerHTML="<div class='tStagione'>STAGIONE "+st.txt+"</div><div class='tBig'>"+rom(st.edizione)+" CAMPIONATO DI C5</div><div class='tVald'>della Valdelsa</div><div class='tSub'>Il futsal dilettantistico nel cuore della Valdelsa</div>";
-      c5.appendChild(d);
-      /* banner dentro la foto, sopra il titolo */
-      var banner=document.getElementById('bannerNotizie'); if(banner && banner.parentElement!==c5) c5.appendChild(banner);
-    }catch(e){}
-  }
+    function heroTitle(){ try{ var c5=document.getElementById('c5Bg'); if(c5){ var o=c5.querySelector('.heroTitle'); if(o) o.remove(); } }catch(e){} }
   /* Trasforma le .mCard vere di ridisegnaHome in righe render - così non si perdono coppe e bracket */
   function trasforma(boxId, tipo){
     try{
@@ -10644,6 +10634,34 @@ header{padding:8px 12px 0!important;min-height:0!important}
     }catch(e){}
   },800);
   setTimeout(function(){ heroTitle(); },800);
+})();
+</script>
+<script>
+/* === FIX SIMBOLI ADMIN 5 TAP === */
+(function(){
+  if(window.__fixTap) return; window.__fixTap=true;
+  function riattacca(){
+    try{
+      var l1=document.getElementById('headerLogo1');
+      var l2=document.getElementById('headerLogo2');
+      [l1,l2].forEach(function(l){
+        if(l && !l.dataset.tapOn){
+          l.dataset.tapOn='1';
+          l.style.display='flex';
+          l.style.pointerEvents='auto';
+          l.style.cursor='pointer';
+          l.addEventListener('click', function(){
+            if(typeof tapSegretoLogo==='function') tapSegretoLogo();
+          });
+        }
+      });
+      var bell=document.getElementById('headerBell');
+      if(!bell){
+        var h=document.querySelector('header'); if(h){ bell=document.createElement('div'); bell.id='headerBell'; bell.textContent='🔔'; bell.style.cssText='font-size:22px;cursor:pointer;min-width:36px;text-align:center'; bell.onclick=function(){ try{ show('notizie'); }catch(e){} }; h.appendChild(bell); }
+      }
+    }catch(e){}
+  }
+  setInterval(riattacca, 1000); riattacca();
 })();
 </script>
 </html>

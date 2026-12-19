@@ -26,7 +26,8 @@ header p{color:#ddd;font-size:11px;margin:0}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:40;display:none}
 .overlay.show{display:block}
 .wrap{max-width:920px;margin:auto;padding:8px 12px 16px}
-#home,#cal,#class,#ris,#albo,#notizie,#chiSiamo{padding-top:110px}
+#home{padding-top:0}
+#cal,#class,#ris,#albo,#notizie,#chiSiamo{padding-top:110px}
 .card{background:rgba(20,20,28,0.92);border:1px solid rgba(255,255,255,0.15);border-radius:14px;padding:10px 12px;margin-bottom:10px}
 .card h2{font-size:16px;margin:0 0 6px;line-height:1.2}
 .card.smallPad{padding:8px}
@@ -1023,9 +1024,11 @@ function renderCarousel(){
   box.style.display='block';
   var dotsHtml='';
   for(var d=0;d<settings.carousel.length;d++){ dotsHtml+='<span class="'+(d===c5Idx?'on':'')+'"></span>'; }
-  box.innerHTML=settings.carousel.map(function(src,i){
-    return '<img src="'+src+'" class="'+(i===c5Idx?'active':'')+'" loading="'+(i<2?'eager':'lazy')+'" alt="">';
-  }).join('')+'<div class="hero-dots">'+dotsHtml+'</div>';
+  var heroTitleEl=box.querySelector('.heroTitle'); var bannerEl=box.querySelector('#bannerNotizie');
+box.innerHTML=settings.carousel.map(function(src,i){
+  return '<img src="'+src+'" class="'+(i===c5Idx?'active':'')+'" loading="'+(i<2?'eager':'lazy')+'" alt="">';
+}).join('')+'<div class="hero-dots">'+dotsHtml+'</div>';
+if(heroTitleEl) box.appendChild(heroTitleEl); if(bannerEl) box.appendChild(bannerEl);
   box.onpointerdown=function(){c5Paused=true};
   box.onpointerup=function(){c5Paused=false};
   box.onpointerleave=function(){c5Paused=false};
@@ -5457,7 +5460,7 @@ return false;
   provaInserire();
 })();
 function p3home(c){try{document.getElementById('p3tabA').className=c==='A'?'on':'';document.getElementById('p3tabB').className=c==='B'?'on':'';document.getElementById('p3boxA').style.display=c==='A'?'block':'none';document.getElementById('p3boxB').style.display=c==='B'?'block':'none';}catch(e){}}
-function p3nav(btn){try{var b=document.querySelectorAll('.p3-bottom button');for(var i=0;i<b.length;i++)b[i].classList.remove('on');btn.classList.add('on');}catch(e){}}
+function p3nav(btn){try{var b=document.querySelectorAll('.p3-bottom button');for(var i=0;i<b.length;i++)b[i].classList.remove('on');var h=document.querySelector('.p3-bottom .p3-home-centrale');if(h) h.classList.add('on');}catch(e){}}
 </script>
 <div class="p3-bottom">
   <button type="button" onclick="show('class');p3nav(this)"><b>▂▃▅</b>Classifica</button>
@@ -10414,14 +10417,14 @@ body{background:linear-gradient(#0A1E3C,#071426)!important;font-family:Arial,Hel
 #hdrTitle .tVald{font-size:18px;font-style:italic;font-weight:600;color:#fff}
 #hdrTitle .tSub{font-size:12px;color:#C9D6EA;margin-top:6px}
 /* Carosello = hero, stessa altezza */
-#c5Bg{position:relative!important;inset:auto!important;height:320px!important;z-index:0!important;overflow:hidden!important;border-radius:18px!important;-webkit-mask-image:none!important;mask-image:none!important;margin:0 0 10px!important;display:block!important}
+#c5Bg{position:relative!important;inset:auto!important;height:340px!important;z-index:0!important;overflow:hidden!important;border-radius:18px!important;-webkit-mask-image:none!important;mask-image:none!important;margin:0 0 10px!important;display:block!important}
 #c5Bg img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important}
 #c5Bg:after{background:linear-gradient(to top,rgba(5,15,35,.95) 0%,rgba(5,15,35,.25) 45%,transparent 70%)!important}
 #c5Bg .hero-dots{position:absolute;left:0;right:0;bottom:10px;text-align:center;z-index:3}
 #c5Bg .hero-dots span{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 3px;background:rgba(255,255,255,.5)}
 #c5Bg .hero-dots span.on{background:#FFC800!important;width:22px;border-radius:99px}
 /* Banner trasparente dentro carosello */
-#bannerNotizie{position:relative!important;margin:-330px 0 10px!important;height:320px!important;pointer-events:none!important;background:transparent!important}
+#bannerNotizie{background:transparent!important}
 #bannerNotizie .card{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
 #bannerNotizie .bannerCardTrasparente{position:absolute;left:12px;right:12px;bottom:32px;z-index:2;pointer-events:auto;cursor:pointer}
 #bannerNotizie .bannerCardTrasparente .bCat{font-size:11px;color:#fff;opacity:.85}
@@ -10475,7 +10478,7 @@ body{padding-bottom:110px!important}
   function parseDataOra(data,ora){ try{ var s=String(data||''); var p=s.split(/[\/-]/); var gg,mm,aa; if(p[0].length===4){ aa=+p[0]; mm=+p[1]; gg=+p[2]; } else { gg=+p[0]; mm=+p[1]; aa=+p[2]; } var o=String(ora||'00:00').split(':'); return new Date(aa,mm-1,gg,+(o[0]||0),+(o[1]||0)); }catch(e){ return new Date(); } }
   function fmtData(d){ var mesi=['GEN','FEB','MAR','APR','MAG','GIU','LUG','AGO','SET','OTT','NOV','DIC']; var gg=['DOMENICA','LUNEDÌ','MARTEDÌ','MERCOLEDÌ','GIOVEDÌ','VENERDÌ','SABATO']; return gg[d.getDay()]+' '+pad(d.getDate())+' '+mesi[d.getMonth()]; }
   function logoImg(nome){ try{ var t=(window.teams||[]).find(function(x){ return x && (x.n===nome||x.nome===nome||x.name===nome); }); var src=t && (t.logo||t.img||t.scudetto||t.foto); if(src) return "<span class='rmLogo'><img src='"+src+"'></span>"; }catch(e){} return "<span class='rmLogo' style='font-weight:900;color:#000'>"+(nome||'').charAt(0)+"</span>"; }
-  function conta(){ try{ var st=stagione(); var hdr=document.getElementById('hdrTitle'); if(hdr) hdr.innerHTML="<div class='tStagione'>STAGIONE "+st.txt+"</div><div class='tBig'>"+rom(st.edizione)+" CAMPIONATO DI C5</div><div class='tVald'>della Valdelsa</div><div class='tSub'>Il futsal dilettantistico nel cuore della Valdelsa</div>"; }catch(e){} }
+  function conta(){}
   function countdown(t){ function c(){ var diff=Math.max(0,t-new Date()); return {g:Math.floor(diff/86400000),h:Math.floor(diff%86400000/3600000),m:Math.floor(diff%3600000/60000),s:Math.floor(diff%60000/1000)}; } var x=c(); return "<div class='bmCount'><div><b>"+pad(x.g)+"</b><span>GIORNI</span></div><div><b>"+pad(x.h)+"</b><span>ORE</span></div><div><b>"+pad(x.m)+"</b><span>MIN</span></div><div><b>"+pad(x.s)+"</b><span>SEC</span></div></div>"; }
   function bigMatch(){
     try{
@@ -10529,13 +10532,118 @@ body{padding-bottom:110px!important}
       if(c5 && home && c5.parentElement!==home) home.insertBefore(c5, home.firstChild);
       if(banner && c5 && banner.parentElement===home) home.insertBefore(banner, c5.nextSibling);
       /* menu in fondo al body + ordine Home centrale */
-      var menu=document.querySelector('.p3-bottom'); if(menu){ if(menu.parentElement!==document.body) document.body.appendChild(menu); var btns=menu.querySelectorAll('button'); if(btns.length===5 && !menu.dataset.v3){ menu.dataset.v3='1'; var homeBtn=btns[0]; homeBtn.classList.add('p3-home-centrale'); menu.innerHTML=''; menu.appendChild(btns[1]); menu.appendChild(btns[2]); menu.appendChild(homeBtn); menu.appendChild(btns[3]); menu.appendChild(btns[4]); } }
+      var menu=document.querySelector('.p3-bottom'); if(menu && menu.parentElement!==document.body) document.body.appendChild(menu);
       setTimeout(function(){ righe('upcomingMatches','prossime'); righe('pastMatches','ultime'); bigMatch(); },150);
     }catch(e){}
   }
   var _r=window.render; window.render=function(){ if(_r) _r(); applica(); };
   setTimeout(applica,800);
   setInterval(function(){ if(!document.getElementById('bigMatchHome') && document.getElementById('home') && !document.getElementById('home').classList.contains('hidden')) bigMatch(); },3000);
+})();
+</script>
+<style>
+/* === V3.1 FIX === */
+#home{padding-top:0!important}
+header{padding:8px 12px 0!important;min-height:0!important}
+#hdrTitle{display:none!important}
+#c5Bg{height:340px!important}
+#c5Bg img.active{animation:c5ken2 5s ease-out forwards!important}
+@keyframes c5ken2{from{transform:scale(1)}to{transform:scale(1.06)}}
+#c5Bg .heroTitle{position:absolute;left:14px;right:14px;bottom:34px;z-index:4;text-align:left;pointer-events:none}
+#c5Bg .heroTitle .tStagione{display:inline-block;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:6px 12px;font-size:11px;letter-spacing:2px;color:#E5EDF7}
+#c5Bg .heroTitle .tBig{font-size:26px;line-height:1.05;margin:8px 0 2px;font-weight:900;background:linear-gradient(180deg,#FFD700,#FFC800);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+#c5Bg .heroTitle .tVald{font-size:17px;font-style:italic;font-weight:600;color:#fff}
+#c5Bg .heroTitle .tSub{font-size:12px;color:#C9D6EA;margin-top:4px}
+#bannerNotizie{position:absolute!important;left:14px!important;right:14px!important;bottom:120px!important;margin:0!important;height:auto!important;z-index:3!important}
+#bannerNotizie .bannerCardTrasparente{position:static!important}
+#bigMatchHome{padding:12px!important}
+#bigMatchHome .bmTeams{font-size:14px!important}
+#bigMatchHome .bmCount div{padding:6px 0!important}
+.p3-bottom button.on{color:#C9D6EA!important}
+.p3-bottom button.p3-home-centrale.on{color:#0A1E3C!important;background:#FFC800!important}
+.p3-bottom button .calBadge{position:absolute;top:2px;right:14px;background:#EF4444;color:#fff;font-size:9px;font-weight:900;min-width:16px;height:16px;border-radius:99px;display:flex;align-items:center;justify-content:center}
+.p3-bottom button{position:relative!important}
+</style>
+<script>
+/* === V3.1 ENGINE - trasforma le card vere, non ricrea da matches === */
+(function(){
+  if(window.__v31) return; window.__v31=true;
+  function rom(n){ var m=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']]; var s=''; for(var i=0;i<m.length;i++){ while(n>=m[i][0]){ s+=m[i][1]; n-=m[i][0]; } } return s; }
+  function stagione(){ try{ var s=String(window.settings && settings.stagione || '2026/27'); var a=parseInt(s.split('/')[0],10); if(isNaN(a)) a=2026; return {txt:a+'/'+String(a+1).slice(2),edizione:a-2013}; }catch(e){ return {txt:'2026/27',edizione:13}; } }
+  /* Titolo dentro la foto, non sopra */
+  function heroTitle(){
+    try{
+      var c5=document.getElementById('c5Bg'); if(!c5) return;
+      var old=c5.querySelector('.heroTitle'); if(old) old.remove();
+      var st=stagione();
+      var d=document.createElement('div'); d.className='heroTitle';
+      d.innerHTML="<div class='tStagione'>STAGIONE "+st.txt+"</div><div class='tBig'>"+rom(st.edizione)+" CAMPIONATO DI C5</div><div class='tVald'>della Valdelsa</div><div class='tSub'>Il futsal dilettantistico nel cuore della Valdelsa</div>";
+      c5.appendChild(d);
+      /* banner dentro la foto, sopra il titolo */
+      var banner=document.getElementById('bannerNotizie'); if(banner && banner.parentElement!==c5) c5.appendChild(banner);
+    }catch(e){}
+  }
+  /* Trasforma le .mCard vere di ridisegnaHome in righe render - così non si perdono coppe e bracket */
+  function trasforma(boxId, tipo){
+    try{
+      var box=document.getElementById(boxId); if(!box) return;
+      var cards=box.querySelectorAll(':scope > .mCard');
+      if(!cards.length) return;
+      var out='';
+      cards.forEach(function(c){
+        var teams=c.querySelector('.mTeams'); if(!teams) return;
+        var nome=(teams.textContent||'').replace(/\s+/g,' ').trim();
+        var parts=nome.split(' vs '); var casa=(parts[0]||'').trim(); var tras=(parts[1]||'').trim();
+        var logoCasa=c.querySelector('.mTeams .logo'); var logoTras=c.querySelectorAll('.mTeams .logo')[1];
+        var lCasa=logoCasa?logoCasa.innerHTML:''; var lTras=logoTras?logoTras.innerHTML:'';
+        var meta=c.textContent||''; var oraM=meta.match(/(\d{2}:\d{2})/); var oraTxt=oraM?oraM[1]:'';
+        var dataM=meta.match(/(\d{2}\/\d{2}\/\d{4}|\d{2}\/\d{2})/); var dataTxt=dataM?dataM[1]:'';
+        var risEl=c.querySelector('.mRis'); var ris=risEl?risEl.textContent.replace(/\s+/g,' ').trim():'';
+        if(tipo==='prossime') out+="<div class='rowMatch'><div class='rmL'><span class='rmLogo'>"+lCasa+"</span><div><b>"+casa+"</b><div class='rmData'>"+dataTxt+"</div></div></div><div class='rmC'>VS</div><div class='rmR'><div style='text-align:right'><b>"+tras+"</b><div class='rmOra'>🕒 "+oraTxt+"</div></div><span class='rmLogo'>"+lTras+"</span></div></div>";
+        else out+="<div class='rowMatch'><div class='rmL'><span class='rmLogo'>"+lCasa+"</span><div><b>"+casa+"</b><div class='rmData'>"+dataTxt+"</div></div></div><div class='rmC rmRis'>"+ris+"</div><div class='rmR'><div style='text-align:right'><b>"+tras+"</b><div><span class='rmFT'>FT</span></div></div><span class='rmLogo'>"+lTras+"</span></div></div>";
+      });
+      if(out) box.innerHTML=out;
+    }catch(e){}
+  }
+  /* Big Match dalla prima Prossima vera, non da matches */
+  function bigMatchDaProssime(){
+    try{
+      var old=document.getElementById('bigMatchHome'); if(old) old.remove();
+      var box=document.getElementById('upcomingMatches'); if(!box) return;
+      /* usa la prima riga già trasformata / o la prima mCard prima di trasformare */
+      var first=box.querySelector('.rowMatch, .mCard'); if(!first) return;
+      /* se è già una rowMatch, la uso come sorgente, ma non la duplico */
+      var txt=first.textContent||'';
+      /* prendo casa/tras dalla riga */
+      var bolds=first.querySelectorAll('b'); if(bolds.length<2) return;
+      var casa=bolds[0].textContent.trim(); var tras=bolds[1].textContent.trim();
+      /* calcola etichetta da classifica */
+      var cl={}; try{ calc().forEach(function(x,i){ cl[x[0]]={pos:i+1,pti:x[1].pti}; }); }catch(e){}
+      var A=cl[casa]||{pos:99,pti:0}, B=cl[tras]||{pos:99,pti:0};
+      var lab='⭐ BIG MATCH', pill=A.pos+'a vs '+B.pos+'a';
+      if((A.pos<=2 && B.pos<=2) || (A.pos<=3 && B.pos<=3 && Math.abs(A.pti-B.pti)<=3)){ lab='🔥 SCONTRO AL VERTICE'; }
+      else if((A.pos>=3 && A.pos<=5) && (B.pos>=3 && B.pos<=5)){ lab='⭐ SFIDA CHAMPIONS'; }
+      else if((A.pos>=5 && A.pos<=7) && (B.pos>=5 && B.pos<=7)){ lab='🏆 SFIDA MITROPA'; }
+      else if(A.pos>=11 && B.pos>=11){ lab='⚠️ SFIDA SALVEZZA'; }
+      var d=document.createElement('div'); d.id='bigMatchHome';
+      d.innerHTML="<div class='bmTop'><span class='bmLabel'>"+lab+"</span><span class='bmPill'>"+pill+"</span></div><div class='bmTeams'><span style='display:flex;align-items:center;gap:8px'>"+first.querySelector('.rmL .rmLogo').outerHTML+casa+"</span><span class='bmVs'>VS</span><span style='display:flex;align-items:center;gap:8px'>"+tras+first.querySelector('.rmR .rmLogo').outerHTML+"</span></div><div class='bmMeta'>"+(first.querySelector('.rmData')?first.querySelector('.rmData').textContent:'')+" • "+(first.querySelector('.rmOra')?first.querySelector('.rmOra').textContent:'')+"</div>";
+      var card=document.querySelector('#home .card:has(#upcomingMatches)'); if(card) card.parentElement.insertBefore(d,card);
+    }catch(e){}
+  }
+  /* Aggancia DOPO ridisegnaHome, non dopo render */
+  if(typeof ridisegnaHome==='function' && !window.__v31Hook){
+    window.__v31Hook=true;
+    var _rh=ridisegnaHome;
+    ridisegnaHome=function(){ _rh(); setTimeout(function(){ trasforma('upcomingMatches','prossime'); trasforma('pastMatches','ultime'); bigMatchDaProssime(); heroTitle(); },50); };
+  }
+  /* Menu: badge 17 su Calendario, senza riordinare */
+  setTimeout(function(){
+    try{
+      var btns=document.querySelectorAll('.p3-bottom button');
+      btns.forEach(function(b){ if(b.textContent.indexOf('Calendario')>=0 && !b.querySelector('.calBadge')){ var s=document.createElement('span'); s.className='calBadge'; s.textContent='17'; b.appendChild(s); } });
+    }catch(e){}
+  },800);
+  setTimeout(function(){ heroTitle(); },800);
 })();
 </script>
 </html>

@@ -188,20 +188,19 @@ div:has(> img){
 /* Home match come mockup foto 2 */
 #home .card:has(#upcomingMatches) > p.small{display:none!important;}
 #home .card:has(#upcomingMatches) .p3-title .p3-btn{display:none!important;}
-
 #upcomingMatches .mCard, #pastMatches .mCard{
-  background:rgba(0,0,0,0.92)!important;
-  border:1px solid #c9a227!important;
+  background:#0F2547!important;
+  border:1px solid rgba(255,255,255,.10)!important;
   border-radius:14px!important;
-  padding:12px!important;
+  padding:10px 12px!important;
   display:flex!important;
   flex-direction:column!important;
-  gap:6px!important;
-  min-height:118px!important;
+  gap:4px!important;
+  min-height:0!important;
 }
-.mTop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
-.mOra{font-size:38px !important;font-weight:900;color:#facc15;line-height:1;}
-.mRis{font-size:36px;font-weight:900;color:#fff;line-height:1;text-align:center;}
+.mTop{display:none!important;}
+.mOra{font-size:12px!important;font-weight:900;color:#facc15;line-height:1;}
+.mRis{font-size:18px!important;font-weight:900;color:#fff;line-height:1;text-align:center;}
 #pastMatches .mRis{min-height:49px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
 #pastMatches .mDcr{font-size:11px;font-weight:800;letter-spacing:1px;line-height:1;margin-top:2px;color:#facc15;}
 .mComp{font-size:10px;font-weight:900;color:#fff;padding:5px 9px;border-radius:999px;white-space:nowrap;}
@@ -9643,7 +9642,7 @@ function disegnaBanner(x){
   for(var k=0;k<notizieBanner().length;k++){
     pallini += "<span style='display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 3px;background:"+(k===idxBanner?"#facc15":"#555")+"'></span>";
   }
-  var fotoBanner = '';
+  var fotoBanner = (x.foto || x.img || (typeof settings!=='undefined' && settings.carousel && settings.carousel[0]) || '');
 var h = "<div class='card' style='padding:0;cursor:pointer' onclick=\"apriNotiziaDaBanner("+x.id+")\"><div class='bannerFoto'>"+(fotoBanner?"<img src='"+fotoBanner+"'>":"<div style='height:100%;background:linear-gradient(135deg,#132E57,#0A1E3C)'></div>")+"<span class='bannerPill'>ULTIME NOTIZIE</span><div class='bannerTxt'><div class='small' style='color:#fff;opacity:.8'>"+escNotizia(x.categoria)+" • "+escNotizia(dataIT(x.data))+"</div><h2>"+escNotizia(x.titolo)+"</h2></div></div>";
   h += "<div style='display:flex;align-items:center;justify-content:space-between;padding:8px 4px 0'><div>"+pallini+"</div><div class='small' style='margin:0'>"+(idxBanner+1)+" di "+notizieBanner().length+"</div></div>";
   return h;
@@ -10452,6 +10451,29 @@ body{padding-bottom:100px!important}
 /* Scheda squadra */
 #sheetSquadra{position:fixed;left:0;right:0;bottom:0;z-index:200;background:#0F2547;border-radius:20px 20px 0 0;padding:16px 14px 90px;max-height:82vh;overflow-y:auto;display:none;box-shadow:0 -10px 40px rgba(0,0,0,.5)}
 #sheetSquadra .forma span{display:inline-flex;width:28px;height:28px;border-radius:99px;align-items:center;justify-content:center;font-weight:900;font-size:12px;margin-right:5px}
+/* === FIX FOTO 1: una sola foto, righe compatte, menù visibile === */
+#c5Bg{display:none!important}
+#installBanner{display:none!important}
+#bannerNotizie .card{background:transparent!important;border:0!important;padding:0!important}
+.bannerFoto{height:250px!important;border-radius:18px!important}
+.bannerFoto img{width:100%!important;height:100%!important;object-fit:cover!important}
+.bannerTxt h2{font-size:20px!important;line-height:1.15!important}
+/* Card partite compatte come Foto 1 - non più nere giganti */
+#upcomingMatches .mCard,#pastMatches .mCard{background:#0F2547!important;border:1px solid rgba(255,255,255,.10)!important;border-radius:14px!important;padding:10px 12px!important;min-height:0!important;flex-direction:column!important;gap:4px!important}
+#upcomingMatches .mCard .mTop,#pastMatches .mCard .mTop{display:none!important}
+#upcomingMatches .mCard .mOra,#pastMatches .mCard .mOra{font-size:12px!important}
+#pastMatches .mCard .mRis{font-size:18px!important;min-height:0!important}
+#pastMatches .mCard .mTeams{font-size:13px!important}
+#upcomingMatches .mCard div[style*="border-top"],#pastMatches .mCard div[style*="border-top"]{display:none!important}
+#upcomingMatches .mCard .badge,#pastMatches .mCard .badge{display:none!important}
+/* Big Match sopra Prossime, compatto */
+#bigMatchHome{margin:0 0 10px!important;padding:12px!important}
+/* Menù pill sempre visibile, con safe-area */
+.p3-bottom{position:fixed!important;left:12px!important;right:12px!important;bottom:max(12px,env(safe-area-inset-bottom))!important;width:auto!important;max-width:520px!important;margin:0 auto!important;min-height:64px!important;height:auto!important;border-radius:99px!important;background:#0F2547!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 12px 30px rgba(0,0,0,.55)!important;z-index:9999!important;display:grid!important;grid-template-columns:1fr 1fr 1.25fr 1fr 1fr!important;padding:6px!important}
+.p3-bottom button{height:auto!important;min-height:48px!important;padding:4px 0!important;margin:0!important}
+.p3-bottom button b{width:auto!important;height:20px!important;font-size:18px!important}
+.p3-bottom button.p3-home-centrale{width:56px!important;height:56px!important;min-height:56px!important;margin:-22px auto 0!important}
+body{padding-bottom:110px!important}
 </style>
 <script>
 /* Big Match automatico + Pill Capocannonieri + Scheda Squadra */

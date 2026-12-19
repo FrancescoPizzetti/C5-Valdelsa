@@ -10532,7 +10532,9 @@ header .homeLogosRow{display:none!important}
 #home{padding-top:0!important}
 #bannerNotizie{margin:0 0 10px!important}
 #bannerNotizie .card{background:transparent!important;border:0!important;padding:0!important}
-.bannerFoto{position:relative!important;height:250px!important;border-radius:18px!important;overflow:hidden!important}
+#bannerNotizie{margin:-8px -12px 10px!important}
+.bannerFoto{position:relative!important;height:320px!important;border-radius:0!important;overflow:hidden!important}
+.bannerFoto .bannerPill{display:none!important}
 .bannerFoto img{width:100%!important;height:100%!important;object-fit:cover!important}
 .bannerFoto:after{content:""!important;position:absolute!important;inset:0!important;background:linear-gradient(to top,rgba(5,15,35,.96) 0%,rgba(5,15,35,.30) 45%,transparent 70%)!important}
 .bannerTxt{position:absolute!important;left:12px!important;right:12px!important;bottom:12px!important;z-index:2!important}
@@ -10540,6 +10542,7 @@ header .homeLogosRow{display:none!important}
 .bannerPill{position:absolute!important;top:10px!important;right:10px!important;z-index:2!important;background:#FFC800!important;color:#0A1E3C!important;font-size:10px!important;font-weight:900!important;padding:6px 10px!important;border-radius:99px!important}
 /* Card Home come render */
 #home .card{background:#132E57!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:16px!important;padding:12px!important}
+#home .card:has(#upcomingMatches), #home .card:has(#pastMatches){background:transparent!important;border:0!important;padding:0 4px!important}
 /* Big Match */
 #bigMatchHome{background:linear-gradient(135deg,#132E57,#1B3F74)!important;border:1.5px solid #FFC800!important;border-radius:18px!important;padding:14px!important;margin:0 0 10px!important}
 #bigMatchHome .bmTop{display:flex;justify-content:space-between;align-items:center}
@@ -10554,7 +10557,7 @@ header .homeLogosRow{display:none!important}
 #bigMatchHome .bmCount span{font-size:9px;color:#C9D6EA;letter-spacing:1px}
 /* Righe partite come render - non card */
 #upcomingMatches,#pastMatches{display:flex!important;flex-direction:column!important;gap:8px!important}
-.rowMatch{display:flex!important;align-items:center!important;gap:10px!important;background:#0F2547!important;border:1px solid rgba(255,255,255,.10)!important;border-radius:14px!important;padding:10px 12px!important}
+.rowMatch{display:flex!important;align-items:center!important;gap:10px!important;background:transparent!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.10)!important;border-radius:0!important;padding:12px 4px!important}
 .rowMatch .rmData{width:52px;flex:none;text-align:center}
 .rowMatch .rmData b{display:block;font-size:18px;color:#FFC800;line-height:1}
 .rowMatch .rmData span{font-size:10px;color:#C9D6EA}
@@ -10566,7 +10569,7 @@ header .homeLogosRow{display:none!important}
 .rowMatch .rmRis{font-size:17px;font-weight:900}
 .rowMatch .rmBadge{font-size:9px;background:#FFC800;color:#0A1E3C;padding:3px 7px;border-radius:99px;font-weight:900}
 /* Menù pill - sempre sopra tutto */
-.p3-bottom{position:fixed!important;left:12px!important;right:12px!important;bottom:max(12px,env(safe-area-inset-bottom))!important;width:auto!important;max-width:520px!important;margin:0 auto!important;height:64px!important;min-height:64px!important;border-radius:99px!important;background:#0F2547!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 12px 30px rgba(0,0,0,.55)!important;z-index:99999!important;display:grid!important;grid-template-columns:1fr 1fr 1.25fr 1fr 1fr!important;align-items:center!important;padding:6px!important}
+.p3-bottom{position:fixed!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;max-width:100%!important;margin:0!important;height:72px!important;min-height:72px!important;border-radius:0!important;background:#0A1E3C!important;border-top:1px solid rgba(255,255,255,.15)!important;
 .p3-bottom button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1px!important;height:48px!important;min-height:48px!important;padding:0!important;margin:0!important;background:transparent!important;color:#C9D6EA!important;font-size:10px!important;transform:none!important}
 .p3-bottom button b{font-size:18px!important;line-height:1!important}
 .p3-bottom button.on{color:#FFC800!important}
@@ -10586,11 +10589,13 @@ body{padding-bottom:110px!important}
     }catch(e){ return new Date(); }
   }
   function fmtData(d){ var mesi=['GEN','FEB','MAR','APR','MAG','GIU','LUG','AGO','SET','OTT','NOV','DIC']; return pad(d.getDate())+' '+mesi[d.getMonth()]; }
-  function countdownHTML(target){
-    function calc(){ var diff=Math.max(0, target - new Date()); var g=Math.floor(diff/86400000); var h=Math.floor(diff%86400000/3600000); var m=Math.floor(diff%3600000/60000); return {g:g,h:h,m:m}; }
-    var c=calc();
-    return "<div class='bmCount'><div><b>"+pad(c.g)+"</b><span>GIORNI</span></div><div><b>"+pad(c.h)+"</b><span>ORE</span></div><div><b>"+pad(c.m)+"</b><span>MIN</span></div></div>";
-  }
+  function giorniShort(d){ var g=['DOM','LUN','MAR','MER','GIO','VEN','SAB']; return g[d.getDay()]; }
+function logoSquadra(nome){ try{ var l=(window.teams||[]).find(function(t){ return t && t.nome===nome; }); if(l && (l.logo||l.img)) return "<img src='"+(l.logo||l.img)+"' style='width:42px;height:42px;object-fit:contain;border-radius:50%;background:#fff;padding:3px'>"; }catch(e){} return "<span style='width:42px;height:42px;border-radius:50%;background:#fff;color:#000;display:inline-flex;align-items:center;justify-content:center;font-weight:900'>"+(nome||'').charAt(0)+"</span>"; }
+function countdownHTML(target){
+  function calc(){ var diff=Math.max(0, target - new Date()); var g=Math.floor(diff/86400000); var h=Math.floor(diff%86400000/3600000); var m=Math.floor(diff%3600000/60000); var s=Math.floor(diff%60000/1000); return {g:g,h:h,m:m,s:s}; }
+  var c=calc();
+  return "<div class='bmCount'><div><b>"+pad(c.g)+"</b><span>GIORNI</span></div><div><b>"+pad(c.h)+"</b><span>ORE</span></div><div><b>"+pad(c.m)+"</b><span>MIN</span></div><div><b>"+pad(c.s)+"</b><span>SEC</span></div></div>";
+}
   function costruisciRighe(boxId, tipo){
     var box=document.getElementById(boxId); if(!box) return;
     var cards=box.querySelectorAll(':scope > .mCard');
@@ -10607,9 +10612,9 @@ body{padding-bottom:110px!important}
       var risEl=c.querySelector('.mRis'); var ris=risEl?risEl.textContent.replace(/\s+/g,' ').trim():'';
       var compEl=c.querySelector('.mComp'); var comp=compEl?compEl.textContent.trim():'SERIE A';
       if(tipo==='prossime'){
-        out+="<div class='rowMatch'><div class='rmData'><b>"+pad(d.getDate())+"</b><span>"+fmtData(d).split(' ')[1]+"</span></div><div class='rmMid'><b>"+casa+" vs "+tras+"</b><span>"+comp+" • "+(c.querySelector('div')? '': '')+(dataTxt||'')+"</span></div><div class='rmDx'><div class='rmOra'>"+(oraTxt||'')+"</div><div class='rmBadge'>DA GIOCARE</div></div></div>";
+      out+="<div class='rowMatch'><div style='flex:1'><div style='font-size:11px;color:#C9D6EA'>"+giorniShort(d)+" "+fmtData(d)+" • "+(oraTxt||'')+"</div><b style='font-size:14px'>"+casa+"</b></div><div style='font-weight:900;color:#FFC800'>VS</div><div style='flex:1;text-align:right'><b style='font-size:14px'>"+tras+"</b></div></div>";
       } else {
-        out+="<div class='rowMatch'><div class='rmData'><b>"+pad(d.getDate())+"</b><span>"+fmtData(d).split(' ')[1]+"</span></div><div class='rmMid'><b>"+casa+" vs "+tras+"</b><span>"+comp+" • "+(dataTxt||'')+"</span></div><div class='rmDx'><div class='rmRis'>"+(ris||'')+"</div></div></div>";
+      out+="<div class='rowMatch'><div style='flex:1'><div style='font-size:11px;color:#C9D6EA'>"+giorniShort(d)+" "+fmtData(d)+"</div><b style='font-size:14px'>"+casa+"</b></div><div style='font-size:20px;font-weight:900;color:#FFC800;min-width:70px;text-align:center'>"+(ris||'')+"</div><div style='flex:1;text-align:right'><b style='font-size:14px'>"+tras+"</b></div></div>";
       }
     });
     if(out){ box.innerHTML=out; box.dataset.v2='1'; }
@@ -10618,7 +10623,7 @@ body{padding-bottom:110px!important}
     try{
       var home=document.getElementById('home'); if(!home) return;
       var old=document.getElementById('bigMatchHome'); if(old) old.remove();
-      var list=(window.matches||[]).filter(function(m){ return m && m.stato==='Programmata' && m.data; });
+      var oggi=new Date(); oggi.setHours(0,0,0,0); var list=(window.matches||[]).filter(function(m){ return m && m.stato==='Programmata' && m.data && parseDataOra(m.data,m.ora)>=oggi; }); list.sort(function(a,b){ return parseDataOra(a.data,a.ora)-parseDataOra(b.data,b.ora); });
       if(!list.length) return;
       var cl={}; try{ calc().forEach(function(x,i){ cl[x[0]]={pos:i+1,pti:x[1].pti}; }); }catch(e){}
       var best=null, bestScore=-1, bestLabel='BIG MATCH';
@@ -10633,11 +10638,11 @@ body{padding-bottom:110px!important}
       if(!best) best=list[0];
       var target=parseDataOra(best.data, best.ora);
       var d=document.createElement('div'); d.id='bigMatchHome';
-      d.innerHTML="<div class='bmTop'><span class='bmLabel'>🔥 "+bestLabel+"</span><span class='bmLive'>LIVE • 2a GIORNATA</span></div><div class='bmTeams'><span>"+best.casa+"</span><span class='bmVs'>VS</span><span>"+best.tras+"</span></div><div class='bmMeta'>"+fmtData(target)+" • "+(best.ora||'')+" • 📍 "+(best.luogo||'')+"</div>"+countdownHTML(target);
+      var giorni=['DOMENICA','LUNEDÌ','MARTEDÌ','MERCOLEDÌ','GIOVEDÌ','VENERDÌ','SABATO']; d.innerHTML="<div class='bmTop'><span class='bmLabel'>🔥 "+bestLabel+"</span><span class='bmLive'>1a vs 2a</span></div><div class='bmTeams'><span style='display:flex;align-items:center;gap:8px'>"+logoSquadra(best.casa)+best.casa+"</span><span class='bmVs'>VS</span><span style='display:flex;align-items:center;gap:8px'>"+best.tras+logoSquadra(best.tras)+"</span></div><div class='bmMeta'>"+giorni[target.getDay()]+" "+fmtData(target)+" • "+(best.ora||'')+" • 📍 "+(best.luogo||'')+"</div>"+countdownHTML(target);
       d.onclick=function(){ try{ if(typeof apriDettaglioPartita==='function') apriDettaglioPartita(best); }catch(e){} };
-      var card=document.querySelector('#home .card'); if(card) card.parentElement.insertBefore(d, card);
-      /* aggiorna countdown ogni minuto */
-      setInterval(function(){ var el=document.getElementById('bigMatchHome'); if(el){ var c=el.querySelector('.bmCount'); if(c) c.outerHTML=countdownHTML(target); } }, 60000);
+      var card=document.querySelector('#home .card:has(#upcomingMatches)'); if(!card) card=document.querySelector('#home .card'); if(card) card.parentElement.insertBefore(d, card); var banner=document.getElementById('bannerNotizie'); if(banner) d.parentElement.insertBefore(banner, d);
+      /* aggiorna countdown ogni minuto */ a 
+      setInterval(function(){ var el=document.getElementById('bigMatchHome'); if(el){ var c=el.querySelector('.bmCount'); if(c) c.outerHTML=countdownHTML(target); } }, 1000);
     }catch(e){}
   }
   function applica(){
@@ -10645,7 +10650,7 @@ body{padding-bottom:110px!important}
       var up=document.getElementById('upcomingMatches'); if(up) up.dataset.v2='';
       var pa=document.getElementById('pastMatches'); if(pa) pa.dataset.v2='';
       /* lascia che ridisegnaHome riscriva le card, poi le converto */
-      setTimeout(function(){ costruisciRighe('upcomingMatches','prossime'); costruisciRighe('pastMatches','ultime'); bigMatch(); }, 150);
+      setTimeout(function(){ costruisciRighe('upcomingMatches','prossime'); costruisciRighe('pastMatches','ultime'); bigMatch(); var hdr=document.querySelector('header'); if(hdr && !hdr.dataset.v2){ hdr.dataset.v2='1'; hdr.innerHTML="<div style='text-align:center'><div style='font-size:11px;letter-spacing:2px;color:#C9D6EA'>STAGIONE 2026/2027</div><div style='font-size:26px;font-weight:900;line-height:1;margin:4px 0'>XIII CAMPIONATO <span style='color:#FFC800'>DI C5</span></div><div style='font-size:16px;font-style:italic;color:#fff'>della Valdelsa</div><div style='font-size:12px;color:#C9D6EA;margin-top:4px'>Futsal dilettantistico nel cuore della Valdelsa</div></div>"; } }, 150);
     }catch(e){}
   }
   var _r=window.render; window.render=function(){ if(_r) _r(); applica(); };

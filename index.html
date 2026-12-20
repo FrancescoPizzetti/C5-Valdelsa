@@ -10543,7 +10543,7 @@ body{padding-bottom:110px!important}
     setTimeout(function(){ righe('upcomingMatches','prossime'); righe('pastMatches','ultime'); bigMatch(); },150); if(!window.__righeLoop){ window.__righeLoop=true; setInterval(function(){ if(document.getElementById('home') && !document.getElementById('home').classList.contains('hidden')){ righe('upcomingMatches','prossime'); righe('pastMatches','ultime'); } },1000); }
     }catch(e){}
   }
-  var _r=window.render; window.render=function(){ if(_r) _r(); applica(); };
+    var _r=window.render; window.render=function(){ try{ if(_r) _r(); }catch(e){} try{ applica(); }catch(e){} }; window.righeHome=righe; window.bigMatchHome=bigMatch;
   setTimeout(applica,800);
   setInterval(function(){ if(!document.getElementById('bigMatchHome') && document.getElementById('home') && !document.getElementById('home').classList.contains('hidden')) bigMatch(); },3000);
 })();
@@ -10698,25 +10698,4 @@ header .homeLogo{width:48px!important;height:48px!important;min-width:48px!impor
 <style>
 #upcomingMatches .mCard, #pastMatches .mCard{display:none!important}
 </style>
-<script>
-/* RICREA PROSSIME IN LOOP - vince contro il render che la cancella */
-setInterval(function(){
-  try{
-    var up=document.getElementById('upcomingMatches');
-    if(!up){
-      var past=document.getElementById('pastMatches');
-      var cardPast=past ? past.closest('.card') : null;
-      var card=document.createElement('div');
-      card.className='card';
-      card.innerHTML="<div class='secTitle'><h2>PROSSIME PARTITE</h2></div><div id='upcomingMatches'></div>";
-      if(cardPast && cardPast.parentElement) cardPast.parentElement.insertBefore(card, cardPast);
-      up=document.getElementById('upcomingMatches');
-    }
-    if(up && !up.querySelector('.rowMatch')){
-      if(typeof righe==='function'){ try{righe('upcomingMatches','prossime');}catch(e){} }
-      if(up && !up.querySelector('.rowMatch')){ var _tz=(window.teams||[]).find(function(t){return t&&(t.n==='Zanzobar'||t.nome==='Zanzobar')})||{}; var _tb=(window.teams||[]).find(function(t){return t&&(t.n==='Bar Colle'||t.nome==='Bar Colle')})||{}; up.innerHTML="<div style='white-space:normal!important;word-break:break-all!important;font-size:11px!important;line-height:1.4!important;padding:8px!important;background:#0A2450!important;border-radius:8px!important;margin:0 12px 5px!important;color:#fff!important'>Zanzobar="+JSON.stringify(_tz)+"<br>Bar Colle="+JSON.stringify(_tb)+"</div>"; }
-    }
-  }catch(e){}
-},400);
-</script>
 </html>

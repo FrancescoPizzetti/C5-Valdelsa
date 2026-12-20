@@ -10526,7 +10526,7 @@ body{padding-bottom:110px!important}
                 if(tipo==='prossime') out+="<div class='rowMatch'><div class='rmTop'><div class='rmData'>"+fmtData(d)+"</div><span class='rmOra'><svg width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='#C7D3EA' stroke-width='2'><circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/></svg>"+(m.ora||'')+"</span></div><div class='rmMid'><div class='rmL'>"+logoImg(m.casa)+"<b>"+m.casa+"</b></div><div class='rmC'>VS</div><div class='rmR'>"+logoImg(m.tras)+"<b>"+m.tras+"</b></div></div></div>";
                 else out+="<div class='rowMatch ris'><div class='rmTop'><div class='rmData'>"+fmtData(d)+"</div><span class='rmFT'>FT</span></div><div class='rmMid'><div class='rmL'>"+logoImg(m.casa)+"<b>"+m.casa+"</b></div><div class='rmC rmRis'>"+(m.golC!=null?m.golC+'<i> - </i>'+m.golT:'')+"</div><div class='rmR'>"+logoImg(m.tras)+"<b>"+m.tras+"</b></div></div></div>";
       });
-      if(out) box.innerHTML=out;
+          if(out) box.innerHTML=out; else box.innerHTML="<div class='rowMatch'><div class='rmTop'><div class='rmData'>DEBUG</div></div><div class='rmMid'><div class='rmL'><b>matches=\"+(window.matches||[]).length+\" prossime=\"+arr.length+\"</b></div></div></div>";
     }catch(e){}
   }
   function applica(){

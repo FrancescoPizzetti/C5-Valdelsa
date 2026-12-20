@@ -10486,10 +10486,12 @@ body{padding-bottom:110px!important}
       var cl={}; try{ calc().forEach(function(x,i){ cl[x[0]]={pos:i+1,pti:x[1].pti}; }); }catch(e){}
       var best=null, bestScore=-1, bestLabel='BIG MATCH', bestPill='';
       list.slice(0,12).forEach(function(m){
-        var A=cl[m.casa]||{pos:99,pti:0}, B=cl[m.tras]||{pos:99,pti:0}; var s=0, lab='PARTITA SPETTACOLO', pill='';
+              var A=cl[m.casa]||{pos:99,pti:0}, B=cl[m.tras]||{pos:99,pti:0}; var s=0, lab='PARTITA SPETTACOLO', pill='';
+        var lega=''; try{ lega=typeof teamLeague==='function'?teamLeague(m.casa):''; }catch(e){}
+        var isB=(lega.indexOf('Serie B')===0);
         if((A.pos<=2 && B.pos<=2) || (A.pos<=3 && B.pos<=3 && Math.abs(A.pti-B.pti)<=3)){ s=100; lab='🔥 SCONTRO AL VERTICE'; pill=A.pos+'a vs '+B.pos+'a'; }
-        else if((A.pos>=3 && A.pos<=5) && (B.pos>=3 && B.pos<=5)){ s=90; lab='⭐ SFIDA CHAMPIONS'; pill=A.pos+'a vs '+B.pos+'a'; }
-        else if((A.pos>=5 && A.pos<=7) && (B.pos>=5 && B.pos<=7)){ s=85; lab='🏆 SFIDA MITROPA'; pill=A.pos+'a vs '+B.pos+'a'; }
+        else if((A.pos>=3 && A.pos<=5) && (B.pos>=3 && B.pos<=5)){ s=90; lab=isB?'🚀 SFIDA PROMOZIONE':'⭐ SFIDA CHAMPIONS'; pill=A.pos+'a vs '+B.pos+'a'; }
+        else if((A.pos>=5 && A.pos<=7) && (B.pos>=5 && B.pos<=7)){ s=85; lab=isB?'🎯 SFIDA PLAYOFF':'🏆 SFIDA MITROPA'; pill=A.pos+'a vs '+B.pos+'a'; }
         else if(A.pos>=11 && B.pos>=11){ s=80; lab='⚠️ SFIDA SALVEZZA'; pill=A.pos+'a vs '+B.pos+'a'; }
         else if(A.pos<=6 || B.pos<=6){ s=50; lab='⭐ BIG MATCH'; pill=A.pos+'a vs '+B.pos+'a'; }
         if(s>bestScore){ bestScore=s; best=m; bestLabel=lab; bestPill=pill; }
@@ -10498,7 +10500,7 @@ body{padding-bottom:110px!important}
       var target=parseDataOra(best.data,best.ora);
       var d=document.createElement('div'); d.id='bigMatchHome';
       var pillHtml=(bestPill||'').replace(/(\d+a)/g,'<i>$1</i>').replace('vs','<em> vs </em>');
-      d.innerHTML="<div class='bmTop'><span class='bmLabel'>"+bestLabel+"</span><span class='bmPill'>"+pillHtml+"</span></div><div class='bmTeams'><span class='bmTeam'>"+logoImg(best.casa)+"<b>"+best.casa+"</b></span><span class='bmVs'>VS</span><span class='bmTeam'><b>"+best.tras+"</b>"+logoImg(best.tras)+"</span></div><div class='bmMeta'>📅 "+fmtData(target)+" • "+(best.ora||'')+"</div>"+countdown(target);
+      d.innerHTML="<div class='bmTop'><span class='bmLabel'>"+bestLabel+"</span><span class='bmPill'>"+pillHtml+"</span></div><div class='bmTeams'><span class='bmTeam'>"+logoImg(best.casa)+"<b>"+best.casa+"</b></span><span class='bmVs'>VS</span><span class='bmTeam'><b>"+best.tras+"</b>"+logoImg(best.tras)+"</span></div><div class='bmMeta'>📅 "+fmtData(target)+"</div>"+countdown(target);
       d.onclick=function(){ try{ if(typeof apriDettaglioPartita==='function') apriDettaglioPartita(best); }catch(e){} };
       var card=document.querySelector('#home .card:has(#upcomingMatches)'); if(card) card.parentElement.insertBefore(d,card);
       setInterval(function(){ var el=document.getElementById('bigMatchHome'); if(el){ var c=el.querySelector('.bmCount'); if(c) c.outerHTML=countdown(target); } },1000);
@@ -10663,21 +10665,24 @@ header .homeLogo{width:48px!important;height:48px!important;min-width:48px!impor
 })();
 </script>
 <style>
-#bigMatchHome{padding:10px 12px 10px!important}
+#bigMatchHome{padding:10px 12px 10px!important;overflow:hidden!important}
+#bigMatchHome:before{content:"";position:absolute!important;inset:0!important;pointer-events:none!important;opacity:1!important;background:linear-gradient(115deg,transparent 8%,rgba(255,214,64,.35) 14%,rgba(255,214,64,.12) 20%,transparent 28%),linear-gradient(245deg,transparent 62%,rgba(255,214,64,.35) 76%,rgba(255,214,64,.12) 88%,transparent 96%)!important}
+#bigMatchHome:after{content:"";position:absolute!important;inset:0!important;pointer-events:none!important;opacity:.35!important;background:repeating-linear-gradient(115deg,transparent 0 58px,rgba(255,214,64,.35) 58px 59px,transparent 59px 118px),repeating-linear-gradient(25deg,transparent 0 88px,rgba(255,255,255,.18) 88px 89px,transparent 89px 178px)!important}
+#bigMatchHome .bmTop,#bigMatchHome .bmTeams,#bigMatchHome .bmMeta,#bigMatchHome .bmCount{position:relative!important;z-index:2!important}
 #bigMatchHome .bmLabel{font-size:13px!important;letter-spacing:1px!important}
-#bigMatchHome .bmLabel span{font-size:13px!important}
 #bigMatchHome .bmPill{font-size:13px!important;padding:4px 10px!important}
-#bigMatchHome .bmTeams{margin:8px 0 4px!important;gap:6px!important;flex-wrap:nowrap!important}
+#bigMatchHome .bmTeams{margin:6px 0 4px!important;gap:6px!important;flex-wrap:nowrap!important}
 #bigMatchHome .bmTeams .bmTeam{flex:1 1 0!important;min-width:0!important;gap:6px!important;white-space:nowrap!important}
-#bigMatchHome .bmTeams .bmTeam b{font-size:16px!important;line-height:1.1!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#bigMatchHome .bmTeams .bmTeam b{font-size:15px!important;font-weight:700!important;line-height:1.1!important;white-space:nowrap!important}
 #bigMatchHome .bmTeams .bmVs{min-width:44px!important;font-size:14px!important;gap:4px!important}
 #bigMatchHome .bmTeams .bmVs:before,#bigMatchHome .bmTeams .bmVs:after{width:10px!important}
 #bigMatchHome .rmLogo{width:36px!important;height:36px!important;min-width:36px!important;border-radius:10px!important}
 #bigMatchHome .rmLogo img{width:100%!important;height:100%!important;object-fit:contain!important}
 #bigMatchHome .bmMeta{font-size:13px!important;font-weight:500!important;margin:0 0 8px!important}
-#bigMatchHome .bmCount{gap:6px!important}
-#bigMatchHome .bmCount div{padding:6px 0 5px!important;border-radius:10px!important}
-#bigMatchHome .bmCount b{font-size:20px!important}
-#bigMatchHome .bmCount span{font-size:10px!important}
+#bigMatchHome .bmCount{background:rgba(2,8,20,.55)!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:99px!important;padding:4px!important;gap:0!important;overflow:hidden!important}
+#bigMatchHome .bmCount div{background:transparent!important;border:0!important;border-radius:0!important;padding:4px 0 3px!important}
+#bigMatchHome .bmCount div+div{border-left:1px solid rgba(255,255,255,.12)!important}
+#bigMatchHome .bmCount b{font-size:18px!important}
+#bigMatchHome .bmCount span{font-size:9px!important;opacity:.8!important}
 </style>
 </html>

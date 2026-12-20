@@ -10714,7 +10714,7 @@ setInterval(function(){
     }
     if(up && !up.querySelector('.rowMatch')){
       if(typeof righe==='function'){ try{righe('upcomingMatches','prossime');}catch(e){} }
-      if(up && !up.querySelector('.rowMatch')){ var _st={}; (window.matches||[]).forEach(function(m){ var s=String(m.stato||'VUOTO'); _st[s]=(_st[s]||0)+1; }); var _e1=(window.matches||[])[0]||{}; var _e2=(window.matches||[])[1]||{}; var _e3=(window.matches||[])[2]||{}; up.innerHTML="<div style='white-space:normal!important;word-break:break-all!important;font-size:11px!important;line-height:1.4!important;padding:8px!important;background:#0A2450!important;border-radius:8px!important;margin:0 12px 5px!important;color:#fff!important'>tot="+(window.matches||[]).length+"<br>stati="+JSON.stringify(_st)+"<br>es1 casa="+_e1.casa+"<br>es1 data=["+_e1.data+"]<br>es1 stato=["+_e1.stato+"]<br>es1 gol=["+_e1.golC+"-"+_e1.golT+"]<br>es2 data=["+_e2.data+"] stato=["+_e2.stato+"]<br>es3 data=["+_e3.data+"] stato=["+_e3.stato+"]</div>"; }
+      if(up && !up.querySelector('.rowMatch')){ var _pc=0,_pd=0,_pf=0,_exP='nessuna'; (window.matches||[]).forEach(function(m){ if(m.stato==='Programmata'){ _pc++; if(m.data){ _pd++; if(String(m.data)>='2026-12-21'){ _pf++; if(_exP==='nessuna') _exP=m.casa+'|'+m.tras+'|'+m.data; } } } }); up.innerHTML="<div style='white-space:normal!important;word-break:break-all!important;font-size:11px!important;line-height:1.4!important;padding:8px!important;background:#0A2450!important;border-radius:8px!important;margin:0 12px 5px!important;color:#fff!important'>Programmata tot="+_pc+"<br>Programmata con data="+_pd+"<br>Programmata future (data&gt;=21/12)="+_pf+"<br>es futuro="+_exP+"</div>"; }
     }
   }catch(e){}
 },400);

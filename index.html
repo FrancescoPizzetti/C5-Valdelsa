@@ -10594,7 +10594,7 @@ header .homeLogo{width:56px!important;height:56px!important;min-width:56px!impor
       if(out) box.innerHTML=out;
     }catch(e){}
   }
-    var _rh2=ridisegnaHome; ridisegnaHome=function(){ /* PROSSIME/ULTIME le gestisce solo righe(), cosi non lampeggiano */ try{heroTitle();}catch(e){} };
+var _rh2=ridisegnaHome; ridisegnaHome=function(){ try{heroTitle();}catch(e){} };
 }
   /* Menu: badge 17 su Calendario, senza riordinare */
   setTimeout(function(){
@@ -10692,5 +10692,8 @@ header .homeLogo{width:48px!important;height:48px!important;min-width:48px!impor
 #bigMatchHome .bmCount div+div{border-left:1px solid rgba(255,255,255,.08)!important}
 #bigMatchHome .bmCount b{font-size:10px!important;line-height:1!important;display:block!important}
 #bigMatchHome .bmCount span{font-size:5px!important;opacity:.8!important;line-height:1.2!important;margin-top:1px!important;display:block!important}
+</style>
+<style>
+#upcomingMatches .mCard, #pastMatches .mCard{display:none!important}
 </style>
 </html>

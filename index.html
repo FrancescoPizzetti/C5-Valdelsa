@@ -10529,8 +10529,10 @@ body{padding-bottom:110px!important}
           if(out) box.innerHTML=out; else box.innerHTML="<div class='rowMatch'><div class='rmTop'><div class='rmData'>DEBUG</div></div><div class='rmMid'><div class='rmL'><b>matches=\"+(window.matches||[]).length+\" prossime=\"+arr.length+\"</b></div></div></div>";
     }catch(e){}
   }
-  function applica(){
+    function applica(){
     try{
+      if(window.matches && !Array.isArray(window.matches)) window.matches=Object.values(window.matches);
+      if(window.coppaMatches && !Array.isArray(window.coppaMatches)) window.coppaMatches=Object.values(window.coppaMatches);
       conta();
       /* carosello dentro home, prima del banner */
       var c5=document.getElementById('c5Bg'); var banner=document.getElementById('bannerNotizie'); var home=document.getElementById('home');
@@ -10696,4 +10698,8 @@ header .homeLogo{width:48px!important;height:48px!important;min-width:48px!impor
 <style>
 #upcomingMatches .mCard, #pastMatches .mCard{display:none!important}
 </style>
+<script>
+/* TEST MOTORE - togliere dopo la prova */
+setTimeout(function(){ try{ var b=document.getElementById('upcomingMatches'); if(b && !b.querySelector('.rowMatch')) b.innerHTML="<div class='rowMatch'><div class='rmTop'><div class='rmData'>TEST</div></div><div class='rmMid'><div class='rmL'><b>MOTORE VIVO matches="+(window.matches?window.matches.length:'?')+"</b></div></div></div>"; }catch(e){} },2000);
+</script>
 </html>

@@ -10714,7 +10714,7 @@ setInterval(function(){
     }
     if(up && !up.querySelector('.rowMatch')){
       if(typeof righe==='function'){ try{righe('upcomingMatches','prossime');}catch(e){} }
-      if(up && !up.querySelector('.rowMatch')) up.innerHTML="<div class='rowMatch'><div class='rmTop'><div class='rmData'>DEBUG</div></div><div class='rmMid'><div class='rmL'><b>CARD RICREATA matches="+(window.matches?window.matches.length:'?')+"</b></div></div></div>";
+      if(up && !up.querySelector('.rowMatch')){ var _st={}; var _fut=0; var _ex=''; (window.matches||[]).forEach(function(m){ var s=String(m.stato||'VUOTO'); _st[s]=(_st[s]||0)+1; var _d=String(m.data||''); var _p=_d.split(/[\/-]/); var _aa=_p.length>=3?parseInt(_p[2],10):0; if(_aa>=2027) _fut++; if(!_ex && m.data) _ex=m.casa+'|'+m.tras+'|'+m.data+'|'+s; }); up.innerHTML="<div class='rowMatch'><div class='rmTop'><div class='rmData'>DEBUG</div></div><div class='rmMid'><div class='rmL'><b>tot="+(window.matches||[]).length+" fut2027="+_fut+" stati="+JSON.stringify(_st)+"</b></div></div></div><div class='rowMatch'><div class='rmMid'><div class='rmL'><b>es: "+_ex+"</b></div></div></div>"; }
     }
   }catch(e){}
 },400);

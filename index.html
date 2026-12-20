@@ -10443,7 +10443,20 @@ body{background:linear-gradient(#0A1E3C,#071426)!important;font-family:Arial,Hel
 #home .secTitle button{background:none;border:0;color:#8EA6C6;font-size:12px;cursor:pointer}
 /* Righe partite - card blu gradiente */
 #home #upcomingMatches,#home #pastMatches{display:flex!important;flex-direction:column!important;gap:8px!important}
-#home .rowMatch{display:flex!important;align-items:center!important;gap:10px!important;background:linear-gradient(135deg,#132E57,#0F2547)!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:14px!important;padding:12px!important;min-height:64px!important}
+#home .rowMatch{display:flex!important;flex-direction:column!important;gap:4px!important;background:linear-gradient(135deg,#132E57 0%,#0F2547 100%)!important;border:1px solid rgba(255,255,255,.12)!important;border-bottom:1px solid rgba(255,200,0,.35)!important;border-radius:14px!important;padding:10px 12px!important;min-height:64px!important;position:relative!important;overflow:hidden!important}
+#home .rowMatch:before{content:"";position:absolute!important;inset:0!important;pointer-events:none!important;background:linear-gradient(115deg,rgba(255,255,255,.08) 0%,transparent 30%)!important}
+#home .rowMatch .rmTop{display:flex!important;justify-content:space-between!important;align-items:center!important;position:relative!important;z-index:2!important}
+#home .rowMatch .rmData{font-size:11px!important;font-weight:500!important;letter-spacing:1px!important;color:#8EA6C6!important;text-transform:uppercase!important}
+#home .rowMatch .rmOra{background:rgba(0,0,0,.35)!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:99px!important;padding:3px 8px!important;font-size:13px!important;font-weight:900!important;color:#FFC800!important}
+#home .rowMatch .rmMid{display:flex!important;align-items:center!important;gap:10px!important;position:relative!important;z-index:2!important}
+#home .rowMatch .rmL{flex:1!important;display:flex!important;align-items:center!important;gap:10px!important;min-width:0!important}
+#home .rowMatch .rmR{flex:1!important;display:flex!important;align-items:center!important;gap:10px!important;justify-content:flex-end!important;min-width:0!important}
+#home .rowMatch b{font-size:15px!important;font-weight:700!important;color:#fff!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#home .rowMatch .rmC{font-size:14px!important;font-weight:900!important;color:#6B7280!important;min-width:36px!important;text-align:center!important}
+#home .rowMatch .rmRis{font-size:20px!important;font-weight:900!important;color:#fff!important}
+#home .rowMatch .rmRis i{font-style:normal!important;color:#FFC800!important}
+#home .rowMatch .rmLogo{width:34px!important;height:34px!important;min-width:34px!important;border-radius:50%!important;background:transparent!important;overflow:hidden!important}
+#home .rowMatch .rmFT{font-size:10px!important;background:#334155!important;color:#fff!important;padding:4px 8px!important;border-radius:99px!important;font-weight:900!important}
 #home .rowMatch .rmL{flex:1;display:flex;align-items:center;gap:10px;min-width:0}
 #home .rowMatch .rmC{font-weight:900;color:#C9D6EA;min-width:36px;text-align:center}
 #home .rowMatch .rmR{flex:1;display:flex;align-items:center;gap:10px;justify-content:flex-end;min-width:0}

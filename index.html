@@ -10538,7 +10538,7 @@ body{padding-bottom:110px!important}
       if(banner && c5 && banner.parentElement===home) home.insertBefore(banner, c5.nextSibling);
       /* menu in fondo al body + ordine Home centrale */
       var menu=document.querySelector('.p3-bottom'); if(menu && menu.parentElement!==document.body) document.body.appendChild(menu);
-      setTimeout(function(){ righe('upcomingMatches','prossime'); righe('pastMatches','ultime'); bigMatch(); },150);
+    setTimeout(function(){ righe('upcomingMatches','prossime'); righe('pastMatches','ultime'); bigMatch(); },150); if(!window.__righeLoop){ window.__righeLoop=true; setInterval(function(){ if(document.getElementById('home') && !document.getElementById('home').classList.contains('hidden')){ righe('upcomingMatches','prossime'); righe('pastMatches','ultime'); } },1000); }
     }catch(e){}
   }
   var _r=window.render; window.render=function(){ if(_r) _r(); applica(); };
@@ -10594,7 +10594,7 @@ header .homeLogo{width:56px!important;height:56px!important;min-width:56px!impor
       if(out) box.innerHTML=out;
     }catch(e){}
   }
-    var _rh2=ridisegnaHome; ridisegnaHome=function(){ try{_rh2();}catch(e){} setTimeout(function(){ trasforma('upcomingMatches','prossime'); trasforma('pastMatches','ultime'); heroTitle(); },50); };
+    var _rh2=ridisegnaHome; ridisegnaHome=function(){ /* PROSSIME/ULTIME le gestisce solo righe(), cosi non lampeggiano */ try{heroTitle();}catch(e){} };
 }
   /* Menu: badge 17 su Calendario, senza riordinare */
   setTimeout(function(){

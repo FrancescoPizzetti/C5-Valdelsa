@@ -10699,8 +10699,8 @@ header .homeLogo{width:48px!important;height:48px!important;min-width:48px!impor
 #upcomingMatches .mCard, #pastMatches .mCard{display:none!important}
 </style>
 <script>
-/* RICREA PROSSIME SE MANCA */
-setTimeout(function(){
+/* RICREA PROSSIME IN LOOP - vince contro il render che la cancella */
+setInterval(function(){
   try{
     var up=document.getElementById('upcomingMatches');
     if(!up){
@@ -10712,8 +10712,11 @@ setTimeout(function(){
       if(cardPast && cardPast.parentElement) cardPast.parentElement.insertBefore(card, cardPast);
       up=document.getElementById('upcomingMatches');
     }
-    if(up && !up.querySelector('.rowMatch')) up.innerHTML="<div class='rowMatch'><div class='rmTop'><div class='rmData'>DEBUG</div></div><div class='rmMid'><div class='rmL'><b>CARD RICREATA matches="+(window.matches?window.matches.length:'?')+"</b></div></div></div>";
+    if(up && !up.querySelector('.rowMatch')){
+      if(typeof righe==='function'){ try{righe('upcomingMatches','prossime');}catch(e){} }
+      if(up && !up.querySelector('.rowMatch')) up.innerHTML="<div class='rowMatch'><div class='rmTop'><div class='rmData'>DEBUG</div></div><div class='rmMid'><div class='rmL'><b>CARD RICREATA matches="+(window.matches?window.matches.length:'?')+"</b></div></div></div>";
+    }
   }catch(e){}
-},2000);
+},400);
 </script>
 </html>

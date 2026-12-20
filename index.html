@@ -10477,7 +10477,7 @@ body{padding-bottom:110px!important}
   function rom(n){ var m=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']]; var s=''; for(var i=0;i<m.length;i++){ while(n>=m[i][0]){ s+=m[i][1]; n-=m[i][0]; } } return s; }
   function stagione(){ try{ var s=String(window.settings && settings.stagione || '2026/27'); var a=parseInt(s.split('/')[0],10); if(isNaN(a)) a=2026; return {a:a,b:a+1,txt:a+'/'+String(a+1).slice(2),edizione:a-2013}; }catch(e){ return {a:2026,b:2027,txt:'2026/27',edizione:13}; } }
   function isRit(n){ try{ var t=(window.teams||[]).find(function(x){ return x && (x.n===n||x.nome===n||x.name===n); }); return !!(t && (t.ritirata||t.ritirato)); }catch(e){ return false; } }
-  function parseDataOra(data,ora){ try{ var s=String(data||''); var p=s.split(/[\/-]/); var gg,mm,aa; if(p[0].length===4){ aa=+p[0]; mm=+p[1]; gg=+p[2]; } else { gg=+p[0]; mm=+p[1]; aa=+p[2]; } var o=String(ora||'00:00').split(':'); return new Date(aa,mm-1,gg,+(o[0]||0),+(o[1]||0)); }catch(e){ return new Date(); } }
+  function parseDataOra(data,ora){ try{ var s=String(data||''); var p=s.split(/[\/-]/); var gg,mm,aa; if(p[0].length===4){ aa=+p[0]; mm=+p[1]; gg=+p[2]; } else { gg=+p[0]; mm=+p[1]; aa=+p[2]; } if(!aa||isNaN(aa)){ var oggi2=new Date(); aa=oggi2.getFullYear(); if(mm<9 && oggi2.getMonth()>=8) aa++; } var o=String(ora||'00:00').split(':'); return new Date(aa,mm-1,gg,+(o[0]||0),+(o[1]||0)); }catch(e){ return new Date(); } }
   function fmtData(d){ var mesi=['GEN','FEB','MAR','APR','MAG','GIU','LUG','AGO','SET','OTT','NOV','DIC']; var gg=['DOMENICA','LUNEDÌ','MARTEDÌ','MERCOLEDÌ','GIOVEDÌ','VENERDÌ','SABATO']; return gg[d.getDay()]+' '+pad(d.getDate())+' '+mesi[d.getMonth()]; }
   function logoImg(nome){ try{ var t=(window.teams||[]).find(function(x){ return x && (x.n===nome||x.nome===nome||x.name===nome); }); var src=t && (t.logo||t.img||t.scudetto||t.foto); if(src) return "<span class='rmLogo'><img src='"+src+"'></span>"; }catch(e){} return "<span class='rmLogo' style='font-weight:900;color:#000'>"+(nome||'').charAt(0)+"</span>"; }
   function conta(){ try{ var st=stagione(); var hdr=document.getElementById('hdrTitle'); if(hdr) hdr.innerHTML="<div class='tXIII'><span class='line l'></span><span>"+rom(st.edizione)+"</span><span class='line r'></span></div><div class='tBig'>CAMPIONATO DI C5</div><div class='tVald'>della Valdelsa</div>"; }catch(e){} }
@@ -10487,7 +10487,7 @@ body{padding-bottom:110px!important}
       var home=document.getElementById('home'); if(!home) return;
       var old=document.getElementById('bigMatchHome'); if(old) old.remove();
       var oggi=new Date(); oggi.setHours(0,0,0,0);
-      var list=(window.matches||[]).filter(function(m){ return m && m.stato==='Programmata' && m.data && parseDataOra(m.data,m.ora)>=oggi && !isRit(m.casa) && !isRit(m.tras); });
+      var list=(window.matches||[]).filter(function(m){ return m && (m.stato==='Programmata'||m.stato==='Da giocare'||!m.stato) && m.data && parseDataOra(m.data,m.ora)>=oggi && !isRit(m.casa) && !isRit(m.tras); });
       list.sort(function(a,b){ return parseDataOra(a.data,a.ora)-parseDataOra(b.data,b.ora); });
       if(!list.length) return;
       var cl={}; try{ calc().forEach(function(x,i){ cl[x[0]]={pos:i+1,pti:x[1].pti}; }); }catch(e){}
@@ -10517,7 +10517,7 @@ body{padding-bottom:110px!important}
     try{
       var box=document.getElementById(boxId); if(!box) return;
       var oggi=new Date(); oggi.setHours(0,0,0,0);
-      var arr=(window.matches||[]).filter(function(m){ if(!m||!m.data||isRit(m.casa)||isRit(m.tras)) return false; if(tipo==='prossime') return (m.stato==='Programmata'||m.stato==='Da giocare'||!m.stato) && parseDataOra(m.data,m.ora)>=oggi; return (m.stato==='Giocata'||m.golC!=null); });
+      var arr=(window.matches||[]).filter(function(m){ if(!m||!m.data||isRit(m.casa)||isRit(m.tras)) return false; if(tipo==='prossime') return (m.stato==='Programmata'||m.stato==='Da giocare'||!m.stato) && parseDataOra(m.data,m.ora)>=oggi; return (m.stato==='Giocata'||m.stato==='Disputata'||(m.golC!==''&&m.golC!=null&&m.golT!==''&&m.golT!=null)); });
       arr.sort(function(a,b){ return tipo==='prossime' ? parseDataOra(a.data,a.ora)-parseDataOra(b.data,b.ora) : parseDataOra(b.data,b.ora)-parseDataOra(a.data,a.ora); });
       arr=arr.slice(0,4);
       var out='';

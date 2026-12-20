@@ -10699,7 +10699,21 @@ header .homeLogo{width:48px!important;height:48px!important;min-width:48px!impor
 #upcomingMatches .mCard, #pastMatches .mCard{display:none!important}
 </style>
 <script>
-/* TEST MOTORE - togliere dopo la prova */
-setTimeout(function(){ try{ var b=document.getElementById('upcomingMatches'); if(b && !b.querySelector('.rowMatch')) b.innerHTML="<div class='rowMatch'><div class='rmTop'><div class='rmData'>TEST</div></div><div class='rmMid'><div class='rmL'><b>MOTORE VIVO matches="+(window.matches?window.matches.length:'?')+"</b></div></div></div>"; }catch(e){} },2000);
+/* RICREA PROSSIME SE MANCA */
+setTimeout(function(){
+  try{
+    var up=document.getElementById('upcomingMatches');
+    if(!up){
+      var past=document.getElementById('pastMatches');
+      var cardPast=past ? past.closest('.card') : null;
+      var card=document.createElement('div');
+      card.className='card';
+      card.innerHTML="<div class='secTitle'><h2>PROSSIME PARTITE</h2></div><div id='upcomingMatches'></div>";
+      if(cardPast && cardPast.parentElement) cardPast.parentElement.insertBefore(card, cardPast);
+      up=document.getElementById('upcomingMatches');
+    }
+    if(up && !up.querySelector('.rowMatch')) up.innerHTML="<div class='rowMatch'><div class='rmTop'><div class='rmData'>DEBUG</div></div><div class='rmMid'><div class='rmL'><b>CARD RICREATA matches="+(window.matches?window.matches.length:'?')+"</b></div></div></div>";
+  }catch(e){}
+},2000);
 </script>
 </html>

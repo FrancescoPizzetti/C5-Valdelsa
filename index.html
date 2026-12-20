@@ -10594,7 +10594,7 @@ header .homeLogo{width:56px!important;height:56px!important;min-width:56px!impor
       if(out) box.innerHTML=out;
     }catch(e){}
   }
-    ridisegnaHome=function(){ _rh(); setTimeout(function(){ trasforma('upcomingMatches','prossime'); trasforma('pastMatches','ultime'); heroTitle(); },50); };
+    var _rh2=ridisegnaHome; ridisegnaHome=function(){ try{_rh2();}catch(e){} setTimeout(function(){ trasforma('upcomingMatches','prossime'); trasforma('pastMatches','ultime'); heroTitle(); },50); };
 }
   /* Menu: badge 17 su Calendario, senza riordinare */
   setTimeout(function(){

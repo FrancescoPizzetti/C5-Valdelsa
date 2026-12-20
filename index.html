@@ -10417,17 +10417,26 @@ body{background:linear-gradient(#0A1E3C,#071426)!important;font-family:Arial,Hel
 #bannerNotizie .bannerCardTrasparente h2{color:#FFC800!important;font-size:20px;line-height:1.15;margin:4px 0;text-shadow:0 2px 8px rgba(0,0,0,.7)}
 #bannerNotizie .bannerCardTrasparente p{color:#fff;font-size:12px;opacity:.85;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Big Match */
-#bigMatchHome{background:linear-gradient(135deg,#132E57,#0F2547)!important;border:1.5px solid #FFC800!important;border-radius:18px!important;padding:14px!important;margin:0 0 10px!important}
-#bigMatchHome .bmTop{display:flex;justify-content:space-between;align-items:center}
-#bigMatchHome .bmLabel{color:#FFC800;font-size:11px;font-weight:900;letter-spacing:1px}
-#bigMatchHome .bmPill{background:#0A1E3C;border:1px solid rgba(255,255,255,.2);color:#fff;font-size:10px;font-weight:900;padding:5px 9px;border-radius:99px}
-#bigMatchHome .bmTeams{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 4px;font-size:15px;font-weight:900;text-align:center}
-#bigMatchHome .bmTeams .bmVs{color:#C9D6EA;font-size:14px;min-width:36px;text-align:center}
-#bigMatchHome .bmMeta{text-align:center;font-size:12px;color:#C9D6EA;margin-bottom:10px}
-#bigMatchHome .bmCount{display:flex;gap:8px;justify-content:center}
-#bigMatchHome .bmCount div{background:#0A1E3C;border-radius:10px;padding:8px 0;flex:1;text-align:center}
-#bigMatchHome .bmCount b{display:block;font-size:18px;color:#FFC800}
-#bigMatchHome .bmCount span{font-size:9px;color:#C9D6EA;letter-spacing:1px}
+#bigMatchHome{position:relative!important;overflow:hidden!important;background:linear-gradient(135deg,#050D1F 0%,#0A1A3A 50%,#050D1F 100%)!important;border:1.5px solid #F5C518!important;border-radius:18px!important;padding:14px 14px 12px!important;margin:0 0 10px!important;box-shadow:0 0 18px rgba(245,197,24,.25)!important}
+#bigMatchHome:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 10%,rgba(255,214,64,.18) 22%,transparent 32%),linear-gradient(245deg,transparent 68%,rgba(255,214,64,.16) 82%,transparent 92%)}
+#bigMatchHome .bmTop{display:flex;justify-content:space-between;align-items:center;position:relative}
+#bigMatchHome .bmLabel{color:#F5C518;font-size:18px;font-weight:900;letter-spacing:1.5px}
+#bigMatchHome .bmPill{background:rgba(0,0,0,.65)!important;border:1px solid rgba(245,197,24,.7)!important;color:#fff!important;font-size:18px!important;font-weight:900!important;padding:5px 12px!important;border-radius:99px!important}
+#bigMatchHome .bmPill i{font-style:normal;color:#F5C518}
+#bigMatchHome .bmPill em{font-style:normal;color:#9AA3B2;font-weight:700}
+#bigMatchHome .bmTeams{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 6px;font-size:28px;font-weight:800;text-align:center;position:relative;color:#fff}
+#bigMatchHome .bmTeams .bmTeam{flex:1;display:flex;align-items:center;gap:8px;min-width:0}
+#bigMatchHome .bmTeams .bmTeam:last-child{justify-content:flex-end;text-align:right}
+#bigMatchHome .bmTeams .bmTeam b{font-size:22px;line-height:1.1}
+#bigMatchHome .bmTeams .bmVs{display:flex;align-items:center;gap:8px;color:#6B7280;font-size:18px;font-weight:900;min-width:70px;justify-content:center}
+#bigMatchHome .bmTeams .bmVs:before,#bigMatchHome .bmTeams .bmVs:after{content:"";width:18px;height:1px;background:#3A4458}
+#bigMatchHome .bmMeta{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;color:#fff;margin:2px 0 10px;position:relative}
+#bigMatchHome .bmMeta:after{content:"";flex:1;height:1px;background:#2A3550}
+#bigMatchHome .bmCount{display:flex;gap:8px;justify-content:center;position:relative}
+#bigMatchHome .bmCount div{background:#0A1A3A!important;border:1px solid #1E2A44!important;border-radius:12px!important;padding:8px 0 7px!important;flex:1;text-align:center}
+#bigMatchHome .bmCount b{display:block;font-size:28px!important;line-height:1;color:#F5C518!important}
+#bigMatchHome .bmCount span{font-size:11px!important;color:#9AA3B2!important;letter-spacing:1px!important}
+#bigMatchHome .rmLogo{width:52px!important;height:52px!important;min-width:52px!important;border-radius:12px!important}
 /* Titoli sezioni */
 #home .secTitle{display:flex;justify-content:space-between;align-items:center;margin:14px 0 8px}
 #home .secTitle h2{margin:0;font-size:15px;font-weight:900;border-left:4px solid #FFC800;padding-left:8px}
@@ -10488,7 +10497,8 @@ body{padding-bottom:110px!important}
       if(!best){ best=list[0]; bestPill=''; }
       var target=parseDataOra(best.data,best.ora);
       var d=document.createElement('div'); d.id='bigMatchHome';
-      d.innerHTML="<div class='bmTop'><span class='bmLabel'>"+bestLabel+"</span><span class='bmPill'>"+(bestPill||'')+"</span></div><div class='bmTeams'><span style='display:flex;align-items:center;gap:8px'>"+logoImg(best.casa)+best.casa+"</span><span class='bmVs'>VS</span><span style='display:flex;align-items:center;gap:8px'>"+best.tras+logoImg(best.tras)+"</span></div><div class='bmMeta'>"+fmtData(target)+" • "+(best.ora||'')+" • 📍 "+(best.luogo||'')+"</div>"+countdown(target);
+      var pillHtml=(bestPill||'').replace(/(\d+a)/g,'<i>$1</i>').replace('vs','<em> vs </em>');
+      d.innerHTML="<div class='bmTop'><span class='bmLabel'>"+bestLabel+"</span><span class='bmPill'>"+pillHtml+"</span></div><div class='bmTeams'><span class='bmTeam'>"+logoImg(best.casa)+"<b>"+best.casa+"</b></span><span class='bmVs'>VS</span><span class='bmTeam'><b>"+best.tras+"</b>"+logoImg(best.tras)+"</span></div><div class='bmMeta'>📅 "+fmtData(target)+" • "+(best.ora||'')+"</div>"+countdown(target);
       d.onclick=function(){ try{ if(typeof apriDettaglioPartita==='function') apriDettaglioPartita(best); }catch(e){} };
       var card=document.querySelector('#home .card:has(#upcomingMatches)'); if(card) card.parentElement.insertBefore(d,card);
       setInterval(function(){ var el=document.getElementById('bigMatchHome'); if(el){ var c=el.querySelector('.bmCount'); if(c) c.outerHTML=countdown(target); } },1000);
@@ -10540,9 +10550,6 @@ header .homeLogo{width:56px!important;height:56px!important;min-width:56px!impor
 #c5Bg{height:205px!important;margin:0 12px 10px!important;border-radius:18px!important;overflow:hidden!important}
 #c5Bg img.active{animation:c5ken2 5s ease-out forwards!important}
 @keyframes c5ken2{from{transform:scale(1)}to{transform:scale(1.06)}}
-#bigMatchHome{padding:12px!important}
-#bigMatchHome .bmTeams{font-size:14px!important}
-#bigMatchHome .bmCount div{padding:6px 0!important}
 .p3-bottom button.on{color:#C9D6EA!important}
 .p3-bottom button.p3-home-centrale.on{color:#0A1E3C!important;background:#FFC800!important}
 .p3-bottom button .calBadge{position:absolute;top:2px;right:14px;background:#EF4444;color:#fff;font-size:9px;font-weight:900;min-width:16px;height:16px;border-radius:99px;display:flex;align-items:center;justify-content:center}
@@ -10578,37 +10585,8 @@ header .homeLogo{width:56px!important;height:56px!important;min-width:56px!impor
       if(out) box.innerHTML=out;
     }catch(e){}
   }
-  /* Big Match dalla prima Prossima vera, non da matches */
-  function bigMatchDaProssime(){
-    try{
-      var old=document.getElementById('bigMatchHome'); if(old) old.remove();
-      var box=document.getElementById('upcomingMatches'); if(!box) return;
-      /* usa la prima riga già trasformata / o la prima mCard prima di trasformare */
-      var first=box.querySelector('.rowMatch, .mCard'); if(!first) return;
-      /* se è già una rowMatch, la uso come sorgente, ma non la duplico */
-      var txt=first.textContent||'';
-      /* prendo casa/tras dalla riga */
-      var bolds=first.querySelectorAll('b'); if(bolds.length<2) return;
-      var casa=bolds[0].textContent.trim(); var tras=bolds[1].textContent.trim();
-      /* calcola etichetta da classifica */
-      var cl={}; try{ calc().forEach(function(x,i){ cl[x[0]]={pos:i+1,pti:x[1].pti}; }); }catch(e){}
-      var A=cl[casa]||{pos:99,pti:0}, B=cl[tras]||{pos:99,pti:0};
-      var lab='⭐ BIG MATCH', pill=A.pos+'a vs '+B.pos+'a';
-      if((A.pos<=2 && B.pos<=2) || (A.pos<=3 && B.pos<=3 && Math.abs(A.pti-B.pti)<=3)){ lab='🔥 SCONTRO AL VERTICE'; }
-      else if((A.pos>=3 && A.pos<=5) && (B.pos>=3 && B.pos<=5)){ lab='⭐ SFIDA CHAMPIONS'; }
-      else if((A.pos>=5 && A.pos<=7) && (B.pos>=5 && B.pos<=7)){ lab='🏆 SFIDA MITROPA'; }
-      else if(A.pos>=11 && B.pos>=11){ lab='⚠️ SFIDA SALVEZZA'; }
-      var d=document.createElement('div'); d.id='bigMatchHome';
-      d.innerHTML="<div class='bmTop'><span class='bmLabel'>"+lab+"</span><span class='bmPill'>"+pill+"</span></div><div class='bmTeams'><span style='display:flex;align-items:center;gap:8px'>"+first.querySelector('.rmL .rmLogo').outerHTML+casa+"</span><span class='bmVs'>VS</span><span style='display:flex;align-items:center;gap:8px'>"+tras+first.querySelector('.rmR .rmLogo').outerHTML+"</span></div><div class='bmMeta'>"+(first.querySelector('.rmData')?first.querySelector('.rmData').textContent:'')+" • "+(first.querySelector('.rmOra')?first.querySelector('.rmOra').textContent:'')+"</div>";
-      var card=document.querySelector('#home .card:has(#upcomingMatches)'); if(card) card.parentElement.insertBefore(d,card);
-    }catch(e){}
-  }
-  /* Aggancia DOPO ridisegnaHome, non dopo render */
-  if(typeof ridisegnaHome==='function' && !window.__v31Hook){
-    window.__v31Hook=true;
-    var _rh=ridisegnaHome;
-    ridisegnaHome=function(){ _rh(); setTimeout(function(){ trasforma('upcomingMatches','prossime'); trasforma('pastMatches','ultime'); bigMatchDaProssime(); heroTitle(); },50); };
-  }
+    ridisegnaHome=function(){ _rh(); setTimeout(function(){ trasforma('upcomingMatches','prossime'); trasforma('pastMatches','ultime'); heroTitle(); },50); };
+}
   /* Menu: badge 17 su Calendario, senza riordinare */
   setTimeout(function(){
     try{

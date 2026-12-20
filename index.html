@@ -10714,7 +10714,7 @@ setInterval(function(){
     }
     if(up && !up.querySelector('.rowMatch')){
       if(typeof righe==='function'){ try{righe('upcomingMatches','prossime');}catch(e){} }
-      if(up && !up.querySelector('.rowMatch')){ var _pc=0,_pd=0,_pf=0,_exP='nessuna'; (window.matches||[]).forEach(function(m){ if(m.stato==='Programmata'){ _pc++; if(m.data){ _pd++; if(String(m.data)>='2026-12-21'){ _pf++; if(_exP==='nessuna') _exP=m.casa+'|'+m.tras+'|'+m.data; } } } }); up.innerHTML="<div style='white-space:normal!important;word-break:break-all!important;font-size:11px!important;line-height:1.4!important;padding:8px!important;background:#0A2450!important;border-radius:8px!important;margin:0 12px 5px!important;color:#fff!important'>Programmata tot="+_pc+"<br>Programmata con data="+_pd+"<br>Programmata future (data&gt;=21/12)="+_pf+"<br>es futuro="+_exP+"</div>"; }
+      if(up && !up.querySelector('.rowMatch')){ var _tz=(window.teams||[]).find(function(t){return t&&(t.n==='Zanzobar'||t.nome==='Zanzobar')})||{}; var _tb=(window.teams||[]).find(function(t){return t&&(t.n==='Bar Colle'||t.nome==='Bar Colle')})||{}; up.innerHTML="<div style='white-space:normal!important;word-break:break-all!important;font-size:11px!important;line-height:1.4!important;padding:8px!important;background:#0A2450!important;border-radius:8px!important;margin:0 12px 5px!important;color:#fff!important'>Zanzobar="+JSON.stringify(_tz)+"<br>Bar Colle="+JSON.stringify(_tb)+"</div>"; }
     }
   }catch(e){}
 },400);

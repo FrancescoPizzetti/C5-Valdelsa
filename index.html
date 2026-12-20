@@ -262,7 +262,7 @@ div:has(> img){
 <p class="small" style="color:#333" id="installHint">Premi il bottone e segui le istruzioni.</p>
 </div>
 <div id="bannerNotizie"></div>
-<div id="upcomingMatches">CARICO...</div>
+<div class="card"><div class="secTitle"><h2>PROSSIME PARTITE</h2><button type="button" onclick="show('cal')">Vedi tutte ›</button></div><div id="nextMatch" style="display:none">Caricamento...</div><div id="upcomingMatches"></div></div>
 <div class="card"><div class="secTitle"><h2>ULTIME PARTITE</h2><button type="button" onclick="show('ris')">Vedi tutte ›</button></div><div id="pastMatches"></div></div>
 <div class="versionFooter">Versione 1.72 • by FCAM</div>
 </div>
@@ -10523,8 +10523,8 @@ body{padding-bottom:110px!important}
       var out='';
       arr.forEach(function(m){
         var d=parseDataOra(m.data,m.ora);
-                if(tipo==='prossime') out+="<div class='rowMatch'><div class='rmTop'><div class='rmData'>"+fmtData(d)+"</div><span class='rmOra'><svg width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='#C7D3EA' stroke-width='2'><circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/></svg>"+(m.ora||'')+"</span></div><div class='rmMid'><div class='rmL'>"+logoImg(m.casa)+"<b>"+m.casa+"</b></div><div class='rmC'>VS</div><div class='rmR'>"+logoImg(m.tras)+"<b>"+m.tras+"</b></div></div></div>";
-                else out+="<div class='rowMatch ris'><div class='rmTop'><div class='rmData'>"+fmtData(d)+"</div><span class='rmFT'>FT</span></div><div class='rmMid'><div class='rmL'>"+logoImg(m.casa)+"<b>"+m.casa+"</b></div><div class='rmC rmRis'>"+(m.golC!=null?m.golC+'<i> - </i>'+m.golT:'')+"</div><div class='rmR'>"+logoImg(m.tras)+"<b>"+m.tras+"</b></div></div></div>";
+        if(tipo==='prossime') out+="<div class='rowMatch' data-casa='"+m.casa+"' data-tras='"+m.tras+"' data-data='"+m.data+"' onclick=\"try{var mm=(window.matches||[]).find(function(x){return x&&x.casa=='\"+m.casa.replace(/'/g,"\\'")+"'&&x.tras=='\"+m.tras.replace(/'/g,"\\'")+"'&&String(x.data)=='"+m.data+"'}); if(mm&&typeof apriDettaglioPartita==='function') apriDettaglioPartita(mm);}catch(e){}\">"<div class='rmTop'><div class='rmData'>"+fmtData(d)+"</div><span class='rmOra'><svg width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='#C7D3EA' stroke-width='2'><circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/></svg>"+(m.ora||'')+"</span></div><div class='rmMid'><div class='rmL'>"+logoImg(m.casa)+"<b>"+m.casa+"</b></div><div class='rmC'>VS</div><div class='rmR'>"+logoImg(m.tras)+"<b>"+m.tras+"</b></div></div></div>";
+      else out+="<div class='rowMatch ris' data-casa='"+m.casa+"' data-tras='"+m.tras+"' data-data='"+m.data+"' onclick=\"try{var mm=(window.matches||[]).find(function(x){return x&&x.casa=='\"+m.casa.replace(/'/g,"\\'")+"'&&x.tras=='\"+m.tras.replace(/'/g,"\\'")+"'&&String(x.data)=='"+m.data+"'}); if(mm&&typeof apriDettaglioPartita==='function') apriDettaglioPartita(mm);}catch(e){}\">"
       });
           if(out) box.innerHTML=out; else box.innerHTML="<div class='rowMatch'><div class='rmTop'><div class='rmData'>DEBUG</div></div><div class='rmMid'><div class='rmL'><b>matches=\"+(window.matches||[]).length+\" prossime=\"+arr.length+\"</b></div></div></div>";
     }catch(e){}

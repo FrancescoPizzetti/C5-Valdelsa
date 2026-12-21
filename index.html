@@ -5480,7 +5480,7 @@ function dataIT(d){
   return d;
 }
 function fixDateItalian(){
-  var els = document.querySelectorAll('#upcomingMatches, #pastMatches, #cal, #home');
+    var els = document.querySelectorAll('#cal');
   els.forEach(function(box){
     box.innerHTML = box.innerHTML.replace(/(\d{4})-(\d{2})-(\d{2})/g, '$3/$2/$1');
   });
@@ -10541,7 +10541,7 @@ body{padding-bottom:110px!important}
       setTimeout(function(){ righe('upcomingMatches','prossime'); righe('pastMatches','ultime'); bigMatch(); },150);
     }catch(e){}
   }
-  var _r=window.render; window.render=function(){ if(_r) _r(); applica(); };
+    var _r=window.render; window.render=function(){ try{ if(_r) _r(); }catch(e){} try{ applica(); }catch(e){} };
   setTimeout(applica,800);
   setInterval(function(){ if(!document.getElementById('bigMatchHome') && document.getElementById('home') && !document.getElementById('home').classList.contains('hidden')) bigMatch(); },3000);
 })();
@@ -10594,7 +10594,7 @@ header .homeLogo{width:56px!important;height:56px!important;min-width:56px!impor
       if(out) box.innerHTML=out;
     }catch(e){}
   }
-    ridisegnaHome=function(){ _rh(); setTimeout(function(){ trasforma('upcomingMatches','prossime'); trasforma('pastMatches','ultime'); heroTitle(); },50); };
+    var _rh2=ridisegnaHome; ridisegnaHome=function(){ try{_rh2();}catch(e){} setTimeout(function(){ trasforma('upcomingMatches','prossime'); trasforma('pastMatches','ultime'); heroTitle(); },50); };
 }
   /* Menu: badge 17 su Calendario, senza riordinare */
   setTimeout(function(){

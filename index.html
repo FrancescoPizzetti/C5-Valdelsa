@@ -8405,12 +8405,13 @@ function caricaMeteoDett(m){
     if(el.closest("#cal, #calList, #calendario, .calendario")) return false;
     return !!el.closest("#mostraAltroScreen, #home, #upcomingMatches, #pastMatches, #nextMatch");
   }
-
-  function trovaCard(el){
+    function trovaCard(el){
     var cur = el;
     for(var i=0;i<8 && cur && cur !== document.body;i++){
       var cls = (cur.className || "").toString();
+      if(cls.indexOf("rowMatch")>=0) return cur;
       if(cls.indexOf("partitaSettimana")>=0 || cls.indexOf("mCard")>=0 || cls.indexOf("matchCard")>=0) return cur;
+      if(cur.classList && cur.classList.contains('card')) return null;
       var p = cur.parentElement;
       if(p){
         var vs = (p.textContent||"").match(/ vs /g);
@@ -8436,7 +8437,8 @@ function caricaMeteoDett(m){
 
       // 1) Nascondi solo in Home / Mostra Altro
       var nascoste = new Set();
-      document.querySelectorAll("#mostraAltroScreen b, #mostraAltroScreen div, #mostraAltroScreen span, #mostraAltroScreen p, #home b, #home div, #home span, #home p").forEach(function(el){
+        document.querySelectorAll("#mostraAltroScreen b, #mostraAltroScreen div, #mostraAltroScreen span, #mostraAltroScreen p, #home b, #home div, #home span, #home p").forEach(function(el){
+        if(el.closest('#nextMatch')) return;
         if(el.children.length > 0) return;
         var txt = el.textContent || "";
         if(txt.indexOf(" vs ") < 0) return;
@@ -10594,8 +10596,7 @@ header .homeLogo{width:56px!important;height:56px!important;min-width:56px!impor
       if(out) box.innerHTML=out;
     }catch(e){}
   }
-    var _rh2=ridisegnaHome; ridisegnaHome=function(){ try{heroTitle();}catch(e){} };
-}
+  var _rh2=ridisegnaHome; ridisegnaHome=function(){ try{heroTitle();}catch(e){} };
   /* Menu: badge 17 su Calendario, senza riordinare */
   setTimeout(function(){
     try{
